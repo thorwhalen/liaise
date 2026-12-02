@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="../../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1268,9 +1268,13 @@ window.runMermaid = runMermaid;</script>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">liaise</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span>
 
-    <span class="n">records</span> <span class="o">=</span> <span class="n">chat</span><span class="o">.</span><span class="n">log_lines</span><span class="p">(</span><span class="n">slug</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">last</span><span class="o">=</span><span class="n">last</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">kind</span> <span class="ow">or</span> <span class="p">()),</span> <span class="n">audit</span><span class="o">=</span><span class="n">audit</span><span class="p">)</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="n">chat</span><span class="o">.</span><span class="n">log_lines</span><span class="p">(</span>
+        <span class="n">slug</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">last</span><span class="o">=</span><span class="n">last</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">kind</span> <span class="ow">or</span> <span class="p">()),</span> <span class="n">audit</span><span class="o">=</span><span class="n">audit</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="n">json</span><span class="p">:</span>
-        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json_module</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="n">json_module</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span>
+        <span class="p">)</span>
     <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chat</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"(nothing logged)"</span></div>
 
 
@@ -1388,8 +1392,16 @@ window.runMermaid = runMermaid;</script>
     <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">interval_minutes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_INTERVAL_MINUTES</span><span class="p">,</span>
     <span class="n">extra_env_vars</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">use_whenthen</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"liaise schedule install"</span><span class="p">,</span>
+    <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).</span>
+<span class="w">    </span><span class="sd">"""Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed</span>
+<span class="sd">    (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.</span>
+
+<span class="sd">    `source` and `quote`: whenthen: who asked, and the request in the words it was made.</span>
+<span class="sd">    `dry_run`: whenthen: show what would be scheduled and change nothing.</span>
 
 <span class="sd">    `extra_env_vars`: names of additional environment variables (beyond `PATH`, `HOME`,</span>
 <span class="sd">    and the configured ntfy topic variable) the job needs snapshotted into its</span>
@@ -1401,6 +1413,10 @@ window.runMermaid = runMermaid;</script>
         <span class="n">interval_minutes</span><span class="o">=</span><span class="n">interval_minutes</span><span class="p">,</span>
         <span class="n">ntfy_topic_env</span><span class="o">=</span><span class="n">global_config</span><span class="o">.</span><span class="n">notify</span><span class="o">.</span><span class="n">ntfy_topic_env</span><span class="p">,</span>
         <span class="n">extra_env_vars</span><span class="o">=</span><span class="n">extra_env_vars</span> <span class="ow">or</span> <span class="p">(),</span>
+        <span class="n">use_whenthen</span><span class="o">=</span><span class="n">use_whenthen</span><span class="p">,</span>
+        <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span>
+        <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
+        <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"installed: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span></div>
 

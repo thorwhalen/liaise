@@ -72,42 +72,42 @@ traceback.
 
 ### Functions
 
-| [`case_cancel_send`](#liaise.cli.case_cancel_send)(case_id, \*index[, reason, ...])   | Take CASE_ID's held message ID (or INDEX), or its only one, out of the delay outbox, unsent.                 |
-|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| [`case_list`](#liaise.cli.case_list)(\*[, state, root, store])                 | Every case in the ledger, a line each: its id, its state and its conversations.                              |
-| [`case_reject_draft`](#liaise.cli.case_reject_draft)(case_id, \*index[, reason, ...])  | Decline CASE_ID's draft INDEX, or its only one, recording `--reason`.                                        |
-| [`case_send_draft`](#liaise.cli.case_send_draft)(case_id, \*index[, edit, ...])      | Send a draft you approved: CASE_ID's draft INDEX, or its only one, through the gate.                         |
-| [`case_set_state`](#liaise.cli.case_set_state)(case_id, state, \*[, reason, ...])   | Move CASE_ID to STATE, as you: how a case in needs-owner, or deployed, moves on.                             |
-| [`case_show`](#liaise.cli.case_show)(case_id, \*[, root, store])               | CASE_ID as the ledger holds it: what a notification from liaise leaves out.                                  |
-| [`chat_log`](#liaise.cli.chat_log)(slug, \*[, root, last, kind, json, ...])   | The last records of the chat subject SLUG's audit log: events, edits, decisions, refusals, answers, posts.   |
-| [`chat_run`](#liaise.cli.chat_run)(slug, \*[, root, once, dry_run, ...])      | Run the chat subject SLUG: answer its channel at once, logging every event (`liaise.chat`).                  |
-| [`chat_show`](#liaise.cli.chat_show)(slug, \*[, root])                         | The chat subject SLUG as liaise reads it: the channel, who is answered, the fence, the limits.               |
-| [`confirm_at_terminal`](#liaise.cli.confirm_at_terminal)(preview)                        | Show `preview` and ask, at the operator's terminal, whether to send it; True for yes.                        |
-| [`edit_in_editor`](#liaise.cli.edit_in_editor)(text)                                | `text` as the operator leaves it in their editor: `$VISUAL`, `$EDITOR`, else vi.                             |
-| [`gate_report`](#liaise.cli.gate_report)(\*[, subject, since, root, store])      | What the outbound gate did, in counts: judged, released, rejected, per rule, and whether to enforce.         |
-| [`hold`](#liaise.cli.hold)(scope, \*[, mode, reason, root, store])        | Stop work in SCOPE until `liaise unhold`.                                                                    |
-| [`hook_install`](#liaise.cli.hook_install)(\*[, settings])                        | Add liaise's PreToolUse and PostToolUse hooks to Claude Code's settings (`~/.claude/settings.json`).         |
-| [`hook_status`](#liaise.cli.hook_status)(\*[, settings])                         | Whether liaise's hooks are in Claude Code's settings: installed, outdated or missing, per event.             |
-| [`hook_uninstall`](#liaise.cli.hook_uninstall)(\*[, settings])                      | Remove liaise's hooks from Claude Code's settings, keeping everything else.                                  |
-| [`message_list`](#liaise.cli.message_list)(\*[, state, root, store])              | Every message sent or held outside a case, a line each: id, state, and where it goes.                        |
-| [`message_reject_draft`](#liaise.cli.message_reject_draft)(message_id, \*[, ...])         | Decline a held message, recording `--reason`.                                                                |
-| [`message_send`](#liaise.cli.message_send)(recipient, \*[, ref, text, ...])       | Send a message to PERSON outside any case, through the gate, or hold it for the operator.                    |
-| [`message_send_draft`](#liaise.cli.message_send_draft)(message_id, \*[, edit, ...])     | Send a held message you approved, through the gate, as `liaise case send-draft` does.                        |
-| [`message_show`](#liaise.cli.message_show)(message_id, \*[, root, store])         | MESSAGE_ID as the ledger holds it: where it goes, why it is held, its text, its entries.                     |
-| [`migrate_config`](#liaise.cli.migrate_config)(\*[, root, apply])                   | Derive 0.1 subject files from a 0.0.x configuration, and print the plan.                                     |
-| [`review_list`](#liaise.cli.review_list)(\*[, subject, root, labeler, store])    | The open pull requests each reviewed subject's partners have, with their review state.                       |
-| [`review_post`](#liaise.cli.review_post)(repo, number, \*[, ...])                | Post a verdict the gate held for you, once you confirm it at a terminal.                                     |
-| [`review_show`](#liaise.cli.review_show)(repo, number, \*[, root, store])        | Every review of one pull request, then its case as `liaise case show` prints it.                             |
-| [`run`](#liaise.cli.run)(\*[, root, once, dry_run, subject, ...])        | One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.                     |
-| [`schedule_install`](#liaise.cli.schedule_install)(\*[, root, ...])                   | Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).                          |
-| [`schedule_status_cmd`](#liaise.cli.schedule_status_cmd)()                               | Whether the scheduled job is installed.                                                                      |
-| [`schedule_uninstall`](#liaise.cli.schedule_uninstall)()                                | Remove the scheduled job.                                                                                    |
-| [`setup`](#liaise.cli.setup)(subject, \*[, root, labeler])                 | Create SUBJECT's labels in each GitHub repository it binds.                                                  |
-| [`status`](#liaise.cli.status)(\*[, root, store, now])                      | What the ledger says, changing nothing: the last run, holds, runs, cases, what waits on you.                 |
-| [`subject_list`](#liaise.cli.subject_list)(\*[, root])                            | Every configured subject with its bindings, flagging an inactive one and any binding that could never match. |
-| [`subject_show`](#liaise.cli.subject_show)(slug, \*[, root])                      | The subject SLUG as liaise reads it, every default applied, and its binding problems.                        |
-| [`unhold`](#liaise.cli.unhold)(scope, \*[, root, store])                    | Lift the hold on SCOPE, whoever set it.                                                                      |
-| [`vet`](#liaise.cli.vet)(\*[, ref, to, cc, bcc, project, title, ...])    | Vet a draft for REF outside any case: the gate's verdict, the audience in words, the readers.                |
+| [`case_cancel_send`](#liaise.cli.case_cancel_send)(case_id, \*index[, reason, ...])   | Take CASE_ID's held message ID (or INDEX), or its only one, out of the delay outbox, unsent.                                                                                              |
+|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`case_list`](#liaise.cli.case_list)(\*[, state, root, store])                 | Every case in the ledger, a line each: its id, its state and its conversations.                                                                                                           |
+| [`case_reject_draft`](#liaise.cli.case_reject_draft)(case_id, \*index[, reason, ...])  | Decline CASE_ID's draft INDEX, or its only one, recording `--reason`.                                                                                                                     |
+| [`case_send_draft`](#liaise.cli.case_send_draft)(case_id, \*index[, edit, ...])      | Send a draft you approved: CASE_ID's draft INDEX, or its only one, through the gate.                                                                                                      |
+| [`case_set_state`](#liaise.cli.case_set_state)(case_id, state, \*[, reason, ...])   | Move CASE_ID to STATE, as you: how a case in needs-owner, or deployed, moves on.                                                                                                          |
+| [`case_show`](#liaise.cli.case_show)(case_id, \*[, root, store])               | CASE_ID as the ledger holds it: what a notification from liaise leaves out.                                                                                                               |
+| [`chat_log`](#liaise.cli.chat_log)(slug, \*[, root, last, kind, json, ...])   | The last records of the chat subject SLUG's audit log: events, edits, decisions, refusals, answers, posts.                                                                                |
+| [`chat_run`](#liaise.cli.chat_run)(slug, \*[, root, once, dry_run, ...])      | Run the chat subject SLUG: answer its channel at once, logging every event (`liaise.chat`).                                                                                               |
+| [`chat_show`](#liaise.cli.chat_show)(slug, \*[, root])                         | The chat subject SLUG as liaise reads it: the channel, who is answered, the fence, the limits.                                                                                            |
+| [`confirm_at_terminal`](#liaise.cli.confirm_at_terminal)(preview)                        | Show `preview` and ask, at the operator's terminal, whether to send it; True for yes.                                                                                                     |
+| [`edit_in_editor`](#liaise.cli.edit_in_editor)(text)                                | `text` as the operator leaves it in their editor: `$VISUAL`, `$EDITOR`, else vi.                                                                                                          |
+| [`gate_report`](#liaise.cli.gate_report)(\*[, subject, since, root, store])      | What the outbound gate did, in counts: judged, released, rejected, per rule, and whether to enforce.                                                                                      |
+| [`hold`](#liaise.cli.hold)(scope, \*[, mode, reason, root, store])        | Stop work in SCOPE until `liaise unhold`.                                                                                                                                                 |
+| [`hook_install`](#liaise.cli.hook_install)(\*[, settings])                        | Add liaise's PreToolUse and PostToolUse hooks to Claude Code's settings (`~/.claude/settings.json`).                                                                                      |
+| [`hook_status`](#liaise.cli.hook_status)(\*[, settings])                         | Whether liaise's hooks are in Claude Code's settings: installed, outdated or missing, per event.                                                                                          |
+| [`hook_uninstall`](#liaise.cli.hook_uninstall)(\*[, settings])                      | Remove liaise's hooks from Claude Code's settings, keeping everything else.                                                                                                               |
+| [`message_list`](#liaise.cli.message_list)(\*[, state, root, store])              | Every message sent or held outside a case, a line each: id, state, and where it goes.                                                                                                     |
+| [`message_reject_draft`](#liaise.cli.message_reject_draft)(message_id, \*[, ...])         | Decline a held message, recording `--reason`.                                                                                                                                             |
+| [`message_send`](#liaise.cli.message_send)(recipient, \*[, ref, text, ...])       | Send a message to PERSON outside any case, through the gate, or hold it for the operator.                                                                                                 |
+| [`message_send_draft`](#liaise.cli.message_send_draft)(message_id, \*[, edit, ...])     | Send a held message you approved, through the gate, as `liaise case send-draft` does.                                                                                                     |
+| [`message_show`](#liaise.cli.message_show)(message_id, \*[, root, store])         | MESSAGE_ID as the ledger holds it: where it goes, why it is held, its text, its entries.                                                                                                  |
+| [`migrate_config`](#liaise.cli.migrate_config)(\*[, root, apply])                   | Derive 0.1 subject files from a 0.0.x configuration, and print the plan.                                                                                                                  |
+| [`review_list`](#liaise.cli.review_list)(\*[, subject, root, labeler, store])    | The open pull requests each reviewed subject's partners have, with their review state.                                                                                                    |
+| [`review_post`](#liaise.cli.review_post)(repo, number, \*[, ...])                | Post a verdict the gate held for you, once you confirm it at a terminal.                                                                                                                  |
+| [`review_show`](#liaise.cli.review_show)(repo, number, \*[, root, store])        | Every review of one pull request, then its case as `liaise case show` prints it.                                                                                                          |
+| [`run`](#liaise.cli.run)(\*[, root, once, dry_run, subject, ...])        | One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.                                                                                                  |
+| [`schedule_install`](#liaise.cli.schedule_install)(\*[, root, ...])                   | Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux. |
+| [`schedule_status_cmd`](#liaise.cli.schedule_status_cmd)()                               | Whether the scheduled job is installed.                                                                                                                                                   |
+| [`schedule_uninstall`](#liaise.cli.schedule_uninstall)()                                | Remove the scheduled job.                                                                                                                                                                 |
+| [`setup`](#liaise.cli.setup)(subject, \*[, root, labeler])                 | Create SUBJECT's labels in each GitHub repository it binds.                                                                                                                               |
+| [`status`](#liaise.cli.status)(\*[, root, store, now])                      | What the ledger says, changing nothing: the last run, holds, runs, cases, what waits on you.                                                                                              |
+| [`subject_list`](#liaise.cli.subject_list)(\*[, root])                            | Every configured subject with its bindings, flagging an inactive one and any binding that could never match.                                                                              |
+| [`subject_show`](#liaise.cli.subject_show)(slug, \*[, root])                      | The subject SLUG as liaise reads it, every default applied, and its binding problems.                                                                                                     |
+| [`unhold`](#liaise.cli.unhold)(scope, \*[, root, store])                    | Lift the hold on SCOPE, whoever set it.                                                                                                                                                   |
+| [`vet`](#liaise.cli.vet)(\*[, ref, to, cc, bcc, project, title, ...])    | Vet a draft for REF outside any case: the gate's verdict, the audience in words, the readers.                                                                                             |
 
 ### liaise.cli.ALREADY_POSTED *= 'an earlier attempt had already posted it, so it was not posted again'*
 
@@ -517,9 +517,13 @@ alone, to see what a tick would do.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.schedule_install(, root=None, interval_minutes=2, extra_env_vars=None)
+### liaise.cli.schedule_install(, root=None, interval_minutes=2, extra_env_vars=None, use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
 
-Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).
+Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed
+(the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.
+
+`source` and `quote`: whenthen: who asked, and the request in the words it was made.
+`dry_run`: whenthen: show what would be scheduled and change nothing.
 
 `extra_env_vars`: names of additional environment variables (beyond `PATH`, `HOME`,
 and the configured ntfy topic variable) the job needs snapshotted into its

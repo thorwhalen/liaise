@@ -1,4 +1,4 @@
-> built 2026-11-23 08:44 UTC from 3673573 (main) · liaise 0.1.24. Details: build_info.json
+> built 2026-12-02 17:52 UTC from 0fa218e (main) · liaise 0.1.25. Details: build_info.json
 
 # index.html.md
 
@@ -253,7 +253,7 @@ A subject’s runs share its checkout (`workspace.path`, behind the `workspace=`
 
 **Notifications.** `liaise` has no dashboard. When something needs you (an escalation, a diverted or failed message, a run that failed or was lost, held effects, a refused start, a failed deploy, the daily cap), it pushes to the [ntfy](https://ntfy.sh) topic in `LIAISE_NTFY_TOPIC`, or in the variable `notify.ntfy_topic_env` names in `config.toml`. Unset, it is silent, never an error. Anyone who knows a topic’s name can read it, so no notification carries anything a case holds: not a draft, a message, the agent’s reasons or summary, nor a command’s output. A notification names the subject, the case, the event and its cause (an error class, the gate filter that diverted a message, a deploy’s exit code), and points at `liaise case show <case>`, which shows the rest on your machine. Titles, like bodies, carry no names: a title is fixed text with the subject or the case, never a person’s name or address, an issue’s title or a report’s subject.
 
-**Scheduling.** `liaise schedule install` sets up a launchd agent on macOS, or a systemd user timer on Linux, that runs `liaise run --once` every 2 minutes (`--interval-minutes` to change it). Both schedulers hand a job a nearly empty environment, so it snapshots `PATH`, `HOME` and the ntfy variable from your shell; install again after moving `gh` or `claude`. The job leaves detached runs alive when its tick exits (launchd’s `AbandonProcessGroup`, systemd’s `KillMode=process`). One tick runs at a time: the run lock is an operating-system lock on `state_dir/run.lock`, so a tick that finds another holding it does not start, and a lock goes away with the process that held it. `liaise case set-state` takes the lock too. `liaise schedule status` says `installed (outdated: re-run liaise schedule install)` for a job installed before 0.1, which lacks those settings.
+**Scheduling.** `liaise schedule install` runs `liaise run --once` every 2 minutes (`--interval-minutes` to change it): as a whenthen job when whenthen is installed (the launchd agent or systemd timer is then removed, and the ntfy variable goes into a private env file under the config folder, never onto a command line), else as a launchd agent on macOS or a systemd user timer on Linux. `liaise schedule status` reads the whenthen job first; `--use-whenthen false` keeps launchd or systemd. Both schedulers hand a job a nearly empty environment, so it snapshots `PATH`, `HOME` and the ntfy variable from your shell; install again after moving `gh` or `claude`. The job leaves detached runs alive when its tick exits (launchd’s `AbandonProcessGroup`, systemd’s `KillMode=process`). One tick runs at a time: the run lock is an operating-system lock on `state_dir/run.lock`, so a tick that finds another holding it does not start, and a lock goes away with the process that held it. `liaise case set-state` takes the lock too. `liaise schedule status` says `installed (outdated: re-run liaise schedule install)` for a job installed before 0.1, which lacks those settings.
 
 ### The chat loop
 
@@ -1088,42 +1088,42 @@ traceback.
 
 ### Functions
 
-| [`case_cancel_send`](_autosummary/liaise.cli.html.md#liaise.cli.case_cancel_send)(case_id, \*index[, reason, ...])   | Take CASE_ID's held message ID (or INDEX), or its only one, out of the delay outbox, unsent.                 |
-|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| [`case_list`](_autosummary/liaise.cli.html.md#liaise.cli.case_list)(\*[, state, root, store])                 | Every case in the ledger, a line each: its id, its state and its conversations.                              |
-| [`case_reject_draft`](_autosummary/liaise.cli.html.md#liaise.cli.case_reject_draft)(case_id, \*index[, reason, ...])  | Decline CASE_ID's draft INDEX, or its only one, recording `--reason`.                                        |
-| [`case_send_draft`](_autosummary/liaise.cli.html.md#liaise.cli.case_send_draft)(case_id, \*index[, edit, ...])      | Send a draft you approved: CASE_ID's draft INDEX, or its only one, through the gate.                         |
-| [`case_set_state`](_autosummary/liaise.cli.html.md#liaise.cli.case_set_state)(case_id, state, \*[, reason, ...])   | Move CASE_ID to STATE, as you: how a case in needs-owner, or deployed, moves on.                             |
-| [`case_show`](_autosummary/liaise.cli.html.md#liaise.cli.case_show)(case_id, \*[, root, store])               | CASE_ID as the ledger holds it: what a notification from liaise leaves out.                                  |
-| [`chat_log`](_autosummary/liaise.cli.html.md#liaise.cli.chat_log)(slug, \*[, root, last, kind, json, ...])   | The last records of the chat subject SLUG's audit log: events, edits, decisions, refusals, answers, posts.   |
-| [`chat_run`](_autosummary/liaise.cli.html.md#liaise.cli.chat_run)(slug, \*[, root, once, dry_run, ...])      | Run the chat subject SLUG: answer its channel at once, logging every event (`liaise.chat`).                  |
-| [`chat_show`](_autosummary/liaise.cli.html.md#liaise.cli.chat_show)(slug, \*[, root])                         | The chat subject SLUG as liaise reads it: the channel, who is answered, the fence, the limits.               |
-| [`confirm_at_terminal`](_autosummary/liaise.cli.html.md#liaise.cli.confirm_at_terminal)(preview)                        | Show `preview` and ask, at the operator's terminal, whether to send it; True for yes.                        |
-| [`edit_in_editor`](_autosummary/liaise.cli.html.md#liaise.cli.edit_in_editor)(text)                                | `text` as the operator leaves it in their editor: `$VISUAL`, `$EDITOR`, else vi.                             |
-| [`gate_report`](_autosummary/liaise.cli.html.md#liaise.cli.gate_report)(\*[, subject, since, root, store])      | What the outbound gate did, in counts: judged, released, rejected, per rule, and whether to enforce.         |
-| [`hold`](_autosummary/liaise.cli.html.md#liaise.cli.hold)(scope, \*[, mode, reason, root, store])        | Stop work in SCOPE until `liaise unhold`.                                                                    |
-| [`hook_install`](_autosummary/liaise.cli.html.md#liaise.cli.hook_install)(\*[, settings])                        | Add liaise's PreToolUse and PostToolUse hooks to Claude Code's settings (`~/.claude/settings.json`).         |
-| [`hook_status`](_autosummary/liaise.cli.html.md#liaise.cli.hook_status)(\*[, settings])                         | Whether liaise's hooks are in Claude Code's settings: installed, outdated or missing, per event.             |
-| [`hook_uninstall`](_autosummary/liaise.cli.html.md#liaise.cli.hook_uninstall)(\*[, settings])                      | Remove liaise's hooks from Claude Code's settings, keeping everything else.                                  |
-| [`message_list`](_autosummary/liaise.cli.html.md#liaise.cli.message_list)(\*[, state, root, store])              | Every message sent or held outside a case, a line each: id, state, and where it goes.                        |
-| [`message_reject_draft`](_autosummary/liaise.cli.html.md#liaise.cli.message_reject_draft)(message_id, \*[, ...])         | Decline a held message, recording `--reason`.                                                                |
-| [`message_send`](_autosummary/liaise.cli.html.md#liaise.cli.message_send)(recipient, \*[, ref, text, ...])       | Send a message to PERSON outside any case, through the gate, or hold it for the operator.                    |
-| [`message_send_draft`](_autosummary/liaise.cli.html.md#liaise.cli.message_send_draft)(message_id, \*[, edit, ...])     | Send a held message you approved, through the gate, as `liaise case send-draft` does.                        |
-| [`message_show`](_autosummary/liaise.cli.html.md#liaise.cli.message_show)(message_id, \*[, root, store])         | MESSAGE_ID as the ledger holds it: where it goes, why it is held, its text, its entries.                     |
-| [`migrate_config`](_autosummary/liaise.cli.html.md#liaise.cli.migrate_config)(\*[, root, apply])                   | Derive 0.1 subject files from a 0.0.x configuration, and print the plan.                                     |
-| [`review_list`](_autosummary/liaise.cli.html.md#liaise.cli.review_list)(\*[, subject, root, labeler, store])    | The open pull requests each reviewed subject's partners have, with their review state.                       |
-| [`review_post`](_autosummary/liaise.cli.html.md#liaise.cli.review_post)(repo, number, \*[, ...])                | Post a verdict the gate held for you, once you confirm it at a terminal.                                     |
-| [`review_show`](_autosummary/liaise.cli.html.md#liaise.cli.review_show)(repo, number, \*[, root, store])        | Every review of one pull request, then its case as `liaise case show` prints it.                             |
-| [`run`](_autosummary/liaise.cli.html.md#liaise.cli.run)(\*[, root, once, dry_run, subject, ...])        | One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.                     |
-| [`schedule_install`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_install)(\*[, root, ...])                   | Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).                          |
-| [`schedule_status_cmd`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_status_cmd)()                               | Whether the scheduled job is installed.                                                                      |
-| [`schedule_uninstall`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_uninstall)()                                | Remove the scheduled job.                                                                                    |
-| [`setup`](_autosummary/liaise.cli.html.md#liaise.cli.setup)(subject, \*[, root, labeler])                 | Create SUBJECT's labels in each GitHub repository it binds.                                                  |
-| [`status`](_autosummary/liaise.cli.html.md#liaise.cli.status)(\*[, root, store, now])                      | What the ledger says, changing nothing: the last run, holds, runs, cases, what waits on you.                 |
-| [`subject_list`](_autosummary/liaise.cli.html.md#liaise.cli.subject_list)(\*[, root])                            | Every configured subject with its bindings, flagging an inactive one and any binding that could never match. |
-| [`subject_show`](_autosummary/liaise.cli.html.md#liaise.cli.subject_show)(slug, \*[, root])                      | The subject SLUG as liaise reads it, every default applied, and its binding problems.                        |
-| [`unhold`](_autosummary/liaise.cli.html.md#liaise.cli.unhold)(scope, \*[, root, store])                    | Lift the hold on SCOPE, whoever set it.                                                                      |
-| [`vet`](_autosummary/liaise.cli.html.md#liaise.cli.vet)(\*[, ref, to, cc, bcc, project, title, ...])    | Vet a draft for REF outside any case: the gate's verdict, the audience in words, the readers.                |
+| [`case_cancel_send`](_autosummary/liaise.cli.html.md#liaise.cli.case_cancel_send)(case_id, \*index[, reason, ...])   | Take CASE_ID's held message ID (or INDEX), or its only one, out of the delay outbox, unsent.                                                                                              |
+|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`case_list`](_autosummary/liaise.cli.html.md#liaise.cli.case_list)(\*[, state, root, store])                 | Every case in the ledger, a line each: its id, its state and its conversations.                                                                                                           |
+| [`case_reject_draft`](_autosummary/liaise.cli.html.md#liaise.cli.case_reject_draft)(case_id, \*index[, reason, ...])  | Decline CASE_ID's draft INDEX, or its only one, recording `--reason`.                                                                                                                     |
+| [`case_send_draft`](_autosummary/liaise.cli.html.md#liaise.cli.case_send_draft)(case_id, \*index[, edit, ...])      | Send a draft you approved: CASE_ID's draft INDEX, or its only one, through the gate.                                                                                                      |
+| [`case_set_state`](_autosummary/liaise.cli.html.md#liaise.cli.case_set_state)(case_id, state, \*[, reason, ...])   | Move CASE_ID to STATE, as you: how a case in needs-owner, or deployed, moves on.                                                                                                          |
+| [`case_show`](_autosummary/liaise.cli.html.md#liaise.cli.case_show)(case_id, \*[, root, store])               | CASE_ID as the ledger holds it: what a notification from liaise leaves out.                                                                                                               |
+| [`chat_log`](_autosummary/liaise.cli.html.md#liaise.cli.chat_log)(slug, \*[, root, last, kind, json, ...])   | The last records of the chat subject SLUG's audit log: events, edits, decisions, refusals, answers, posts.                                                                                |
+| [`chat_run`](_autosummary/liaise.cli.html.md#liaise.cli.chat_run)(slug, \*[, root, once, dry_run, ...])      | Run the chat subject SLUG: answer its channel at once, logging every event (`liaise.chat`).                                                                                               |
+| [`chat_show`](_autosummary/liaise.cli.html.md#liaise.cli.chat_show)(slug, \*[, root])                         | The chat subject SLUG as liaise reads it: the channel, who is answered, the fence, the limits.                                                                                            |
+| [`confirm_at_terminal`](_autosummary/liaise.cli.html.md#liaise.cli.confirm_at_terminal)(preview)                        | Show `preview` and ask, at the operator's terminal, whether to send it; True for yes.                                                                                                     |
+| [`edit_in_editor`](_autosummary/liaise.cli.html.md#liaise.cli.edit_in_editor)(text)                                | `text` as the operator leaves it in their editor: `$VISUAL`, `$EDITOR`, else vi.                                                                                                          |
+| [`gate_report`](_autosummary/liaise.cli.html.md#liaise.cli.gate_report)(\*[, subject, since, root, store])      | What the outbound gate did, in counts: judged, released, rejected, per rule, and whether to enforce.                                                                                      |
+| [`hold`](_autosummary/liaise.cli.html.md#liaise.cli.hold)(scope, \*[, mode, reason, root, store])        | Stop work in SCOPE until `liaise unhold`.                                                                                                                                                 |
+| [`hook_install`](_autosummary/liaise.cli.html.md#liaise.cli.hook_install)(\*[, settings])                        | Add liaise's PreToolUse and PostToolUse hooks to Claude Code's settings (`~/.claude/settings.json`).                                                                                      |
+| [`hook_status`](_autosummary/liaise.cli.html.md#liaise.cli.hook_status)(\*[, settings])                         | Whether liaise's hooks are in Claude Code's settings: installed, outdated or missing, per event.                                                                                          |
+| [`hook_uninstall`](_autosummary/liaise.cli.html.md#liaise.cli.hook_uninstall)(\*[, settings])                      | Remove liaise's hooks from Claude Code's settings, keeping everything else.                                                                                                               |
+| [`message_list`](_autosummary/liaise.cli.html.md#liaise.cli.message_list)(\*[, state, root, store])              | Every message sent or held outside a case, a line each: id, state, and where it goes.                                                                                                     |
+| [`message_reject_draft`](_autosummary/liaise.cli.html.md#liaise.cli.message_reject_draft)(message_id, \*[, ...])         | Decline a held message, recording `--reason`.                                                                                                                                             |
+| [`message_send`](_autosummary/liaise.cli.html.md#liaise.cli.message_send)(recipient, \*[, ref, text, ...])       | Send a message to PERSON outside any case, through the gate, or hold it for the operator.                                                                                                 |
+| [`message_send_draft`](_autosummary/liaise.cli.html.md#liaise.cli.message_send_draft)(message_id, \*[, edit, ...])     | Send a held message you approved, through the gate, as `liaise case send-draft` does.                                                                                                     |
+| [`message_show`](_autosummary/liaise.cli.html.md#liaise.cli.message_show)(message_id, \*[, root, store])         | MESSAGE_ID as the ledger holds it: where it goes, why it is held, its text, its entries.                                                                                                  |
+| [`migrate_config`](_autosummary/liaise.cli.html.md#liaise.cli.migrate_config)(\*[, root, apply])                   | Derive 0.1 subject files from a 0.0.x configuration, and print the plan.                                                                                                                  |
+| [`review_list`](_autosummary/liaise.cli.html.md#liaise.cli.review_list)(\*[, subject, root, labeler, store])    | The open pull requests each reviewed subject's partners have, with their review state.                                                                                                    |
+| [`review_post`](_autosummary/liaise.cli.html.md#liaise.cli.review_post)(repo, number, \*[, ...])                | Post a verdict the gate held for you, once you confirm it at a terminal.                                                                                                                  |
+| [`review_show`](_autosummary/liaise.cli.html.md#liaise.cli.review_show)(repo, number, \*[, root, store])        | Every review of one pull request, then its case as `liaise case show` prints it.                                                                                                          |
+| [`run`](_autosummary/liaise.cli.html.md#liaise.cli.run)(\*[, root, once, dry_run, subject, ...])        | One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.                                                                                                  |
+| [`schedule_install`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_install)(\*[, root, ...])                   | Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux. |
+| [`schedule_status_cmd`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_status_cmd)()                               | Whether the scheduled job is installed.                                                                                                                                                   |
+| [`schedule_uninstall`](_autosummary/liaise.cli.html.md#liaise.cli.schedule_uninstall)()                                | Remove the scheduled job.                                                                                                                                                                 |
+| [`setup`](_autosummary/liaise.cli.html.md#liaise.cli.setup)(subject, \*[, root, labeler])                 | Create SUBJECT's labels in each GitHub repository it binds.                                                                                                                               |
+| [`status`](_autosummary/liaise.cli.html.md#liaise.cli.status)(\*[, root, store, now])                      | What the ledger says, changing nothing: the last run, holds, runs, cases, what waits on you.                                                                                              |
+| [`subject_list`](_autosummary/liaise.cli.html.md#liaise.cli.subject_list)(\*[, root])                            | Every configured subject with its bindings, flagging an inactive one and any binding that could never match.                                                                              |
+| [`subject_show`](_autosummary/liaise.cli.html.md#liaise.cli.subject_show)(slug, \*[, root])                      | The subject SLUG as liaise reads it, every default applied, and its binding problems.                                                                                                     |
+| [`unhold`](_autosummary/liaise.cli.html.md#liaise.cli.unhold)(scope, \*[, root, store])                    | Lift the hold on SCOPE, whoever set it.                                                                                                                                                   |
+| [`vet`](_autosummary/liaise.cli.html.md#liaise.cli.vet)(\*[, ref, to, cc, bcc, project, title, ...])    | Vet a draft for REF outside any case: the gate's verdict, the audience in words, the readers.                                                                                             |
 
 ### liaise.cli.ALREADY_POSTED *= 'an earlier attempt had already posted it, so it was not posted again'*
 
@@ -1533,9 +1533,13 @@ alone, to see what a tick would do.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.schedule_install(, root=None, interval_minutes=2, extra_env_vars=None)
+### liaise.cli.schedule_install(, root=None, interval_minutes=2, extra_env_vars=None, use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
 
-Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).
+Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed
+(the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.
+
+`source` and `quote`: whenthen: who asked, and the request in the words it was made.
+`dry_run`: whenthen: show what would be scheduled and change nothing.
 
 `extra_env_vars`: names of additional environment variables (beyond `PATH`, `HOME`,
 and the configured ntfy topic variable) the job needs snapshotted into its
@@ -2186,7 +2190,7 @@ Whether `text` holds one of `literals`, or the rule has none.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### liaise.detect.SECRET_RULES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[SecretRule, ...]* *= (SecretRule(rule='github-token', pattern='gh[pousr]_[A-Za-z0-9]{20,}', literals=('ghp_', 'gho_', 'ghu_', 'ghs_', 'ghr_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='github-fine-grained-token', pattern='github_pat_\\\\w{20,}', literals=('github_pat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sk-api-key', pattern='sk-[\\\\w-]{20,}', literals=('sk-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key', pattern='AKIA[0-9A-Z]{16}\\\\b', literals=('AKIA',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-token', pattern='hf_[A-Za-z0-9]{30,}', literals=('hf_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-token', pattern='xox[baprs]-[A-Za-z0-9-]{10,}', literals=('xoxb-', 'xoxa-', 'xoxp-', 'xoxr-', 'xoxs-'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='private-key', pattern='-----BEGIN (?:(?:[A-Z0-9]{1,16} ){0,4}PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----', literals=('-----BEGIN ',), word_start=False, wrappable=False, ignore_case=False), SecretRule(rule='gitlab-token', pattern='glpat-[\\\\w-]{20}', literals=('glpat-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='google-api-key', pattern='AIza[\\\\w-]{35}', literals=('AIza',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='npm-token', pattern='(?i:npm_[a-z0-9]{36})', literals=('npm_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='pypi-token', pattern='pypi-AgEIcHlwaS5vcmc[\\\\w-]{50,1000}', literals=('pypi-AgEIcHlwaS5vcmc',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sendgrid-api-key', pattern='SG\\\\.[A-Za-z0-9=_.-]{66}', literals=('SG.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='age-secret-key', pattern='AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}', literals=('AGE-SECRET-KEY-1',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='telegram-bot-token', pattern='[0-9]{5,16}:A[\\\\w-]{34}(?![\\\\w-])', literals=(':A',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='stripe-key', pattern='(?:sk|rk)_(?:test|live|prod)_[A-Za-z0-9]{10,99}', literals=('k_test_', 'k_live_', 'k_prod_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='shopify-token', pattern='shpat_[a-fA-F0-9]{32}', literals=('shpat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='digitalocean-token', pattern='dop_v1_[a-f0-9]{64}', literals=('dop_v1_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-webhook', pattern='(?:https?://)?hooks\\\\.slack\\\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}', literals=('hooks.slack.com/',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-app-token', pattern='(?i:xapp-\\\\d-[A-Z0-9]{1,64}-\\\\d{1,16}-[a-z0-9]{1,128})', literals=('xapp-',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='doppler-token', pattern='dp\\\\.pt\\\\.[A-Za-z0-9]{43}', literals=('dp.pt.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='linear-api-key', pattern='lin_api_[A-Za-z0-9]{40}', literals=('lin_api_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-org-token', pattern='api_org_[A-Za-z]{34}', literals=('api_org_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key-id', pattern='(?:A3T[A-Z0-9]|ASIA|ABIA|ACCA)[A-Z2-7]{16}\\\\b', literals=('A3T', 'ASIA', 'ABIA', 'ACCA'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='postman-api-key', pattern='PMAK-[A-Fa-f0-9]{24}-[A-Fa-f0-9]{34}', literals=('PMAK-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='grafana-service-account-token', pattern='(?i:glsa_[a-z0-9]{32}_[a-f0-9]{8})', literals=('glsa_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='perplexity-api-key', pattern='pplx-[A-Za-z0-9]{48}', literals=('pplx-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sentry-user-token', pattern='sntryu_[a-f0-9]{64}', literals=('sntryu_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='pulumi-token', pattern='pul-[a-f0-9]{40}', literals=('pul-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='vault-token', pattern='hvs\\\\.[\\\\w-]{90,120}', literals=('hvs.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='1password-service-account-token', pattern='ops_eyJ[A-Za-z0-9+/]{250,}={0,3}', literals=('ops_eyJ',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='jwt', pattern='ey[A-Za-z0-9]{17,4096}\\\\.ey[A-Za-z0-9/\\\\\\\\_-]{17,4096}\\\\.(?:[A-Za-z0-9/\\\\\\\\_-]{10,4096}={0,2})?', literals=('.ey',), word_start=True, wrappable=False, ignore_case=False))*
+### liaise.detect.SECRET_RULES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[SecretRule, ...]* *= (SecretRule(rule='github-token', pattern='gh[pousr]_[A-Za-z0-9]{20,}', literals=('ghp_', 'gho_', 'ghu_', 'ghs_', 'ghr_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='github-fine-grained-token', pattern='github_pat_\\\\w{20,}', literals=('github_pat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sk-api-key', pattern='sk-[\\\\w-]{20,}', literals=('sk-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key', pattern='AKIA[0-9A-Z]{16}\\\\b', literals=('AKIA',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-token', pattern='hf_[A-Za-z0-9]{30,}', literals=('hf_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-token', pattern='xox[baprs]-[A-Za-z0-9-]{10,}', literals=('xoxb-', 'xoxa-', 'xoxp-', 'xoxr-', 'xoxs-'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='private-key', pattern='-----BEGIN (?:(?:[A-Z0-9]{1,16} ){0,4}PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----', literals=('-----BEGIN ',), word_start=False, wrappable=False, ignore_case=False), SecretRule(rule='gitlab-token', pattern='glpat-[\\\\w-]{20}', literals=('glpat-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='google-api-key', pattern='AIza[\\\\w-]{35}', literals=('AIza',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='npm-token', pattern='(?i:npm_[a-z0-9]{36})', literals=('npm_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='pypi-token', pattern='pypi-AgEIcHlwaS5vcmc[\\\\w-]{50,1000}', literals=('pypi-AgEIcHlwaS5vcmc',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sendgrid-api-key', pattern='SG\\\\.[A-Za-z0-9=_.-]{66}', literals=('SG.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='age-secret-key', pattern='AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}', literals=('AGE-SECRET-KEY-1',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='telegram-bot-token', pattern='[0-9]{5,16}:A[\\\\w-]{34}(?![\\\\w-])', literals=(':A',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='stripe-key', pattern='(?:sk|rk)_(?:test|live|prod)_[A-Za-z0-9]{10,99}', literals=('k_test_', 'k_live_', 'k_prod_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='shopify-token', pattern='shpat_[a-fA-F0-9]{32}', literals=('shpat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='digitalocean-token', pattern='dop_v1_[a-f0-9]{64}', literals=('dop_v1_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-webhook', pattern='(?:https?://)?hooks\\\\.slack\\\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}', literals=('hooks.slack.com/',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-app-token', pattern='(?i:xapp-\\\\d-[A-Z0-9]{1,64}-\\\\d{1,16}-[a-z0-9]{1,128})', literals=('xapp-',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='doppler-token', pattern='dp\\\\.pt\\\\.[A-Za-z0-9]{43}', literals=('dp.pt.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='linear-api-key', pattern='lin_api_[A-Za-z0-9]{40}', literals=('lin_api_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-org-token', pattern='api_org_[A-Za-z]{34}', literals=('api_org_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key-id', pattern='(?:A3T[A-Z0-9]|ASIA|ABIA|ACCA)[A-Z2-7]{16}\\\\b', literals=('A3T', 'ASIA', 'ABIA', 'ACCA'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='postman-api-key', pattern='PMAK-[A-Fa-f0-9]{24}-[A-Fa-f0-9]{34}', literals=('PMAK-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='grafana-service-account-token', pattern='(?i:glsa_[a-z0-9]{32}_[a-f0-9]{8})', literals=('glsa_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='perplexity-api-key', pattern='pplx-[A-Za-z0-9]{48}', literals=('pplx-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sentry-user-token', pattern='sntryu_[a-f0-9]{64}', literals=('sntryu_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='pulumi-token', pattern='pul-[a-f0-9]{40}', literals=('pul-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='vault-token', pattern='hvs\\\\.[\\\\w-]{90,120}', literals=('hvs.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='1password-service-account-token', pattern='ops_eyJ[A-Za-z0-9+/]{250,}={0,3}', literals=('ops_eyJ',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='jwt', pattern='ey[A-Za-z0-9]{17,4096}\\\\.ey[A-Za-z0-9/\\\\\\\\_-]{17,4096}\\\\.(?:[A-Za-z0-9/\\\\\\\\_-]{10,4096}={0,2})?', literals=('.ey',), word_start=True, wrappable=False, ignore_case=False), SecretRule(rule='azure-sas', pattern='[?&]sig=[A-Za-z0-9%+/=]{40,}', literals=('sig=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-storage-account-key', pattern='AccountKey=[A-Za-z0-9+/=]{80,100}', literals=('AccountKey=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-shared-access-key', pattern='SharedAccessKey=[A-Za-z0-9+/=]{40,50}', literals=('SharedAccessKey=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-connection-sas', pattern='SharedAccessSignature=[^;\\\\s]{20,}', literals=('SharedAccessSignature=',), word_start=False, wrappable=True, ignore_case=False))*
 
 config2py’s shared table
 (`config2py.SECRET_RULES`, where the gitleaks notice is reproduced beside it): the
@@ -2609,7 +2613,7 @@ An `exfiltration` finding for each IPv4 or IPv6 address in
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`Finding`](_autosummary/liaise.detect.html.md#liaise.detect.Finding)]
 
-### liaise.detect.secret_detector(rules=(SecretRule(rule='github-token', pattern='gh[pousr]_[A-Za-z0-9]{20,}', literals=('ghp_', 'gho_', 'ghu_', 'ghs_', 'ghr_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='github-fine-grained-token', pattern='github_pat_\\\\w{20,}', literals=('github_pat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sk-api-key', pattern='sk-[\\\\w-]{20,}', literals=('sk-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key', pattern='AKIA[0-9A-Z]{16}\\\\b', literals=('AKIA',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-token', pattern='hf_[A-Za-z0-9]{30,}', literals=('hf_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-token', pattern='xox[baprs]-[A-Za-z0-9-]{10,}', literals=('xoxb-', 'xoxa-', 'xoxp-', 'xoxr-', 'xoxs-'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='private-key', pattern='-----BEGIN (?:(?:[A-Z0-9]{1,16} ){0,4}PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----', literals=('-----BEGIN ',), word_start=False, wrappable=False, ignore_case=False), SecretRule(rule='gitlab-token', pattern='glpat-[\\\\w-]{20}', literals=('glpat-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='google-api-key', pattern='AIza[\\\\w-]{35}', literals=('AIza',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='npm-token', pattern='(?i:npm_[a-z0-9]{36})', literals=('npm_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='pypi-token', pattern='pypi-AgEIcHlwaS5vcmc[\\\\w-]{50,1000}', literals=('pypi-AgEIcHlwaS5vcmc',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sendgrid-api-key', pattern='SG\\\\.[A-Za-z0-9=_.-]{66}', literals=('SG.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='age-secret-key', pattern='AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}', literals=('AGE-SECRET-KEY-1',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='telegram-bot-token', pattern='[0-9]{5,16}:A[\\\\w-]{34}(?![\\\\w-])', literals=(':A',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='stripe-key', pattern='(?:sk|rk)_(?:test|live|prod)_[A-Za-z0-9]{10,99}', literals=('k_test_', 'k_live_', 'k_prod_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='shopify-token', pattern='shpat_[a-fA-F0-9]{32}', literals=('shpat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='digitalocean-token', pattern='dop_v1_[a-f0-9]{64}', literals=('dop_v1_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-webhook', pattern='(?:https?://)?hooks\\\\.slack\\\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}', literals=('hooks.slack.com/',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-app-token', pattern='(?i:xapp-\\\\d-[A-Z0-9]{1,64}-\\\\d{1,16}-[a-z0-9]{1,128})', literals=('xapp-',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='doppler-token', pattern='dp\\\\.pt\\\\.[A-Za-z0-9]{43}', literals=('dp.pt.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='linear-api-key', pattern='lin_api_[A-Za-z0-9]{40}', literals=('lin_api_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-org-token', pattern='api_org_[A-Za-z]{34}', literals=('api_org_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key-id', pattern='(?:A3T[A-Z0-9]|ASIA|ABIA|ACCA)[A-Z2-7]{16}\\\\b', literals=('A3T', 'ASIA', 'ABIA', 'ACCA'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='postman-api-key', pattern='PMAK-[A-Fa-f0-9]{24}-[A-Fa-f0-9]{34}', literals=('PMAK-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='grafana-service-account-token', pattern='(?i:glsa_[a-z0-9]{32}_[a-f0-9]{8})', literals=('glsa_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='perplexity-api-key', pattern='pplx-[A-Za-z0-9]{48}', literals=('pplx-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sentry-user-token', pattern='sntryu_[a-f0-9]{64}', literals=('sntryu_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='pulumi-token', pattern='pul-[a-f0-9]{40}', literals=('pul-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='vault-token', pattern='hvs\\\\.[\\\\w-]{90,120}', literals=('hvs.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='1password-service-account-token', pattern='ops_eyJ[A-Za-z0-9+/]{250,}={0,3}', literals=('ops_eyJ',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='jwt', pattern='ey[A-Za-z0-9]{17,4096}\\\\.ey[A-Za-z0-9/\\\\\\\\_-]{17,4096}\\\\.(?:[A-Za-z0-9/\\\\\\\\_-]{10,4096}={0,2})?', literals=('.ey',), word_start=True, wrappable=False, ignore_case=False)))
+### liaise.detect.secret_detector(rules=(SecretRule(rule='github-token', pattern='gh[pousr]_[A-Za-z0-9]{20,}', literals=('ghp_', 'gho_', 'ghu_', 'ghs_', 'ghr_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='github-fine-grained-token', pattern='github_pat_\\\\w{20,}', literals=('github_pat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sk-api-key', pattern='sk-[\\\\w-]{20,}', literals=('sk-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key', pattern='AKIA[0-9A-Z]{16}\\\\b', literals=('AKIA',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-token', pattern='hf_[A-Za-z0-9]{30,}', literals=('hf_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-token', pattern='xox[baprs]-[A-Za-z0-9-]{10,}', literals=('xoxb-', 'xoxa-', 'xoxp-', 'xoxr-', 'xoxs-'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='private-key', pattern='-----BEGIN (?:(?:[A-Z0-9]{1,16} ){0,4}PRIVATE KEY|PGP PRIVATE KEY BLOCK)-----', literals=('-----BEGIN ',), word_start=False, wrappable=False, ignore_case=False), SecretRule(rule='gitlab-token', pattern='glpat-[\\\\w-]{20}', literals=('glpat-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='google-api-key', pattern='AIza[\\\\w-]{35}', literals=('AIza',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='npm-token', pattern='(?i:npm_[a-z0-9]{36})', literals=('npm_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='pypi-token', pattern='pypi-AgEIcHlwaS5vcmc[\\\\w-]{50,1000}', literals=('pypi-AgEIcHlwaS5vcmc',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sendgrid-api-key', pattern='SG\\\\.[A-Za-z0-9=_.-]{66}', literals=('SG.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='age-secret-key', pattern='AGE-SECRET-KEY-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}', literals=('AGE-SECRET-KEY-1',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='telegram-bot-token', pattern='[0-9]{5,16}:A[\\\\w-]{34}(?![\\\\w-])', literals=(':A',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='stripe-key', pattern='(?:sk|rk)_(?:test|live|prod)_[A-Za-z0-9]{10,99}', literals=('k_test_', 'k_live_', 'k_prod_'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='shopify-token', pattern='shpat_[a-fA-F0-9]{32}', literals=('shpat_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='digitalocean-token', pattern='dop_v1_[a-f0-9]{64}', literals=('dop_v1_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-webhook', pattern='(?:https?://)?hooks\\\\.slack\\\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{43,56}', literals=('hooks.slack.com/',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='slack-app-token', pattern='(?i:xapp-\\\\d-[A-Z0-9]{1,64}-\\\\d{1,16}-[a-z0-9]{1,128})', literals=('xapp-',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='doppler-token', pattern='dp\\\\.pt\\\\.[A-Za-z0-9]{43}', literals=('dp.pt.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='linear-api-key', pattern='lin_api_[A-Za-z0-9]{40}', literals=('lin_api_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='hugging-face-org-token', pattern='api_org_[A-Za-z]{34}', literals=('api_org_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='aws-access-key-id', pattern='(?:A3T[A-Z0-9]|ASIA|ABIA|ACCA)[A-Z2-7]{16}\\\\b', literals=('A3T', 'ASIA', 'ABIA', 'ACCA'), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='postman-api-key', pattern='PMAK-[A-Fa-f0-9]{24}-[A-Fa-f0-9]{34}', literals=('PMAK-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='grafana-service-account-token', pattern='(?i:glsa_[a-z0-9]{32}_[a-f0-9]{8})', literals=('glsa_',), word_start=True, wrappable=True, ignore_case=True), SecretRule(rule='perplexity-api-key', pattern='pplx-[A-Za-z0-9]{48}', literals=('pplx-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='sentry-user-token', pattern='sntryu_[a-f0-9]{64}', literals=('sntryu_',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='pulumi-token', pattern='pul-[a-f0-9]{40}', literals=('pul-',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='vault-token', pattern='hvs\\\\.[\\\\w-]{90,120}', literals=('hvs.',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='1password-service-account-token', pattern='ops_eyJ[A-Za-z0-9+/]{250,}={0,3}', literals=('ops_eyJ',), word_start=True, wrappable=True, ignore_case=False), SecretRule(rule='jwt', pattern='ey[A-Za-z0-9]{17,4096}\\\\.ey[A-Za-z0-9/\\\\\\\\_-]{17,4096}\\\\.(?:[A-Za-z0-9/\\\\\\\\_-]{10,4096}={0,2})?', literals=('.ey',), word_start=True, wrappable=False, ignore_case=False), SecretRule(rule='azure-sas', pattern='[?&]sig=[A-Za-z0-9%+/=]{40,}', literals=('sig=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-storage-account-key', pattern='AccountKey=[A-Za-z0-9+/=]{80,100}', literals=('AccountKey=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-shared-access-key', pattern='SharedAccessKey=[A-Za-z0-9+/=]{40,50}', literals=('SharedAccessKey=',), word_start=False, wrappable=True, ignore_case=False), SecretRule(rule='azure-connection-sas', pattern='SharedAccessSignature=[^;\\\\s]{20,}', literals=('SharedAccessSignature=',), word_start=False, wrappable=True, ignore_case=False)))
 
 A detector of `rules`: a `secret` finding for each match, severity 5.
 
@@ -9938,17 +9942,30 @@ needs. Re-run install after moving any of those.
 
 ### Module Attributes
 
-| [`LAUNCHD_DETACH_SETTING`](_autosummary/liaise.schedule.html.md#liaise.schedule.LAUNCHD_DETACH_SETTING)   | What a job file carries so the detached runs a tick starts outlive that tick.                                |
-|---------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| [`OUTDATED_SCHEDULE_NOTE`](_autosummary/liaise.schedule.html.md#liaise.schedule.OUTDATED_SCHEDULE_NOTE)   | How [`schedule_status()`](_autosummary/liaise.schedule.html.md#liaise.schedule.schedule_status) says the installed job is such a job. |
+| [`WHENTHEN_TIMEOUT`](_autosummary/liaise.schedule.html.md#liaise.schedule.WHENTHEN_TIMEOUT)       | A tick starts detached runs and exits within seconds; this only stops a hung tick.                           |
+|-------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| [`DFLT_JOB_ENV_FILE`](_autosummary/liaise.schedule.html.md#liaise.schedule.DFLT_JOB_ENV_FILE)      | a file only the owner can read.                                                                              |
+| [`LAUNCHD_DETACH_SETTING`](_autosummary/liaise.schedule.html.md#liaise.schedule.LAUNCHD_DETACH_SETTING) | What a job file carries so the detached runs a tick starts outlive that tick.                                |
+| [`OUTDATED_SCHEDULE_NOTE`](_autosummary/liaise.schedule.html.md#liaise.schedule.OUTDATED_SCHEDULE_NOTE) | How [`schedule_status()`](_autosummary/liaise.schedule.html.md#liaise.schedule.schedule_status) says the installed job is such a job. |
 
 ### Functions
 
-| [`install_schedule`](_autosummary/liaise.schedule.html.md#liaise.schedule.install_schedule)(\*[, root, ...])                  | Install (or replace) the scheduled job.                                    |
-|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| [`job_environment`](_autosummary/liaise.schedule.html.md#liaise.schedule.job_environment)(\*[, extra_env_vars, ...])         | The environment to pin into the installed job.                             |
-| [`schedule_status`](_autosummary/liaise.schedule.html.md#liaise.schedule.schedule_status)(\*[, system, launchd_dir, ...])    | Whether the scheduled job is installed, where, and whether it is outdated. |
-| [`uninstall_schedule`](_autosummary/liaise.schedule.html.md#liaise.schedule.uninstall_schedule)(\*[, system, launchd_dir, ...]) | Remove the scheduled job.                                                  |
+| [`install_schedule`](_autosummary/liaise.schedule.html.md#liaise.schedule.install_schedule)(\*[, root, ...])                  | Install (or replace) the scheduled job.                                                       |
+|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| [`install_whenthen_schedule`](_autosummary/liaise.schedule.html.md#liaise.schedule.install_whenthen_schedule)(\*[, root, ...])         | Register the whenthen job `liaise-run` and take over from the launchd agent or systemd timer. |
+| [`job_environment`](_autosummary/liaise.schedule.html.md#liaise.schedule.job_environment)(\*[, extra_env_vars, ...])         | The environment to pin into the installed job.                                                |
+| [`schedule_status`](_autosummary/liaise.schedule.html.md#liaise.schedule.schedule_status)(\*[, system, launchd_dir, ...])    | Whether the scheduled job is installed, where, and whether it is outdated.                    |
+| [`uninstall_schedule`](_autosummary/liaise.schedule.html.md#liaise.schedule.uninstall_schedule)(\*[, system, launchd_dir, ...]) | Remove the scheduled job (the whenthen job too, unless `whenthen=False`).                     |
+| [`whenthen_available`](_autosummary/liaise.schedule.html.md#liaise.schedule.whenthen_available)()                               | Whether `python -m whenthen --help` works under this interpreter (never required).            |
+| [`whenthen_status`](_autosummary/liaise.schedule.html.md#liaise.schedule.whenthen_status)()                                  | The whenthen job's state in one line, or `None` when there is no such job.                    |
+| [`write_job_env_file`](_autosummary/liaise.schedule.html.md#liaise.schedule.write_job_env_file)(names, \*[, path, environ])     | Write `NAME=value` for each of `names` set in the shell to a file only the owner can read.    |
+
+### liaise.schedule.DFLT_JOB_ENV_FILE *= PosixPath('/home/runner/.config/liaise/job.env')*
+
+a file only the owner can read.
+
+* **Type:**
+  Where the secrets a whenthen job needs live (the ntfy topic)
 
 ### liaise.schedule.LAUNCHD_DETACH_SETTING *= re.compile('<key>AbandonProcessGroup</key>\\\\s\*<true/>')*
 
@@ -9959,9 +9976,17 @@ installed by 0.0.x has neither, and must be installed again.
 
 How [`schedule_status()`](_autosummary/liaise.schedule.html.md#liaise.schedule.schedule_status) says the installed job is such a job.
 
-### liaise.schedule.install_schedule(, root=None, interval_minutes=2, system=None, launchd_dir=None, launchd_log_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=())
+### liaise.schedule.WHENTHEN_TIMEOUT *= '10m'*
+
+A tick starts detached runs and exits within seconds; this only stops a hung tick.
+
+### liaise.schedule.install_schedule(, root=None, interval_minutes=2, system=None, launchd_dir=None, launchd_log_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
 
 Install (or replace) the scheduled job. Returns the path(s) written.
+
+With whenthen installed (`use_whenthen=None` asks; `False` forces launchd or
+systemd) the job is the whenthen job `liaise-run` and the launchd agent or systemd
+timer is removed; returns its echo line. `source` and `quote` are recorded with it.
 
 `system` overrides `platform.system()` (a seam for tests); `launchd_dir`
 / `launchd_log_dir` / `systemd_dir` override the real locations under
@@ -9970,6 +9995,16 @@ Install (or replace) the scheduled job. Returns the path(s) written.
 `ntfy_topic_env` should be this installation’s actual configured
 `notify.ntfy_topic_env` (M-4) — a custom variable name that never reaches
 here means every scheduled-run notification silently disappears.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### liaise.schedule.install_whenthen_schedule(, root=None, interval_minutes=2, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), env_file=None, source='liaise schedule install', quote='', dry_run=False, load=True)
+
+Register the whenthen job `liaise-run` and take over from the launchd agent or systemd timer.
+
+Order: vocabulary entry, dry run, remove the old agent, add the job; when the add
+fails the old agent is installed again. Returns the job’s echo line.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -9994,17 +10029,42 @@ Whether the scheduled job is installed, where, and whether it is outdated.
 `installed (outdated: re-run liaise schedule install)` for a job that would kill the
 detached runs its tick starts: a plist without `AbandonProcessGroup`, or a service
 unit without `KillMode=process`, as a job installed by 0.0.x is. The files are only
-read; the scheduler itself is never asked.
+read; the scheduler itself is never asked, except that a whenthen job is reported first.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.schedule.uninstall_schedule(, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True)
+### liaise.schedule.uninstall_schedule(, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, whenthen=True)
 
-Remove the scheduled job. Idempotent — a no-op if nothing was installed.
+Remove the scheduled job (the whenthen job too, unless `whenthen=False`). Idempotent.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### liaise.schedule.whenthen_available()
+
+Whether `python -m whenthen --help` works under this interpreter (never required).
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
+### liaise.schedule.whenthen_status()
+
+The whenthen job’s state in one line, or `None` when there is no such job.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### liaise.schedule.write_job_env_file(names, , path=None, environ=None)
+
+Write `NAME=value` for each of `names` set in the shell to a file only the owner can read.
+
+Secrets (the ntfy topic) never go on a whenthen command line: they would be stored in
+the job record. An existing file is left as it is when the shell has none of the names.
+Returns the file, or `None` when there is nothing to carry.
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 
 # _autosummary/liaise.subjects.html.md
@@ -11824,18 +11884,18 @@ The shared checkout `subject` works in, or None when its file names no workspace
 
 # About this build
 
-This documentation was built on **2026-11-23 08:44 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/36735739c78629500755269ff5765ba1b3004734"><code>3673573</code></a> on branch <code>main</code>, for **liaise 0.1.24** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-02 17:52 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/0fa218e381bc7e0457dcf0f0c1729e194d36f045"><code>0fa218e</code></a> on branch <code>main</code>, for **liaise 0.1.25** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.24) is behind the latest release on PyPI (0.1.25): `pip install liaise` gives newer code than these docs describe.
+- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install liaise` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/36735739c78629500755269ff5765ba1b3004734"><code>36735739c78629500755269ff5765ba1b3004734</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/0fa218e381bc7e0457dcf0f0c1729e194d36f045"><code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -11846,9 +11906,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/liaise</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/45140818136">45140818136</a>    |
+| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/46934787876">46934787876</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>36735739c78629500755269ff5765ba1b3004734</code> (in the history of the built commit) |
+| Event commit | <code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -11873,13 +11933,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/liaise/0.1.25/">0.1.25</a>, newer than the documented version (0.1.24).
+Latest release: <a href="https://pypi.org/project/liaise/0.1.26/">0.1.26</a>, newer than the documented version (0.1.25).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 36735739c78629500755269ff5765ba1b3004734
+git checkout 0fa218e381bc7e0457dcf0f0c1729e194d36f045
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

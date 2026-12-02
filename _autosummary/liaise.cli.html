@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -597,7 +597,7 @@ traceback.</p>
 <td><p>One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.cli.schedule_install" title="liaise.cli.schedule_install"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schedule_install</span></code></a>(*[, root, ...])</p></td>
-<td><p>Install the scheduled <code class="code docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">run</span> <span class="pre">--once</span></code> job (launchd on macOS, systemd on Linux).</p></td>
+<td><p>Install the scheduled <code class="code docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">run</span> <span class="pre">--once</span></code> job: a whenthen job when whenthen is installed (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.cli.schedule_status_cmd" title="liaise.cli.schedule_status_cmd"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schedule_status_cmd</span></code></a>()</p></td>
 <td><p>Whether the scheduled job is installed.</p></td>
@@ -1141,8 +1141,11 @@ alone, to see what a tick would do.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="liaise.cli.schedule_install">
-<span class="sig-prename descclassname"><span class="pre">liaise.cli.</span></span><span class="sig-name descname"><span class="pre">schedule_install</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval_minutes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_env_vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/cli.html#schedule_install"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.cli.schedule_install" title="Link to this definition">#</a></dt>
-<dd><p>Install the scheduled <code class="code docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">run</span> <span class="pre">--once</span></code> job (launchd on macOS, systemd on Linux).</p>
+<span class="sig-prename descclassname"><span class="pre">liaise.cli.</span></span><span class="sig-name descname"><span class="pre">schedule_install</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interval_minutes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_env_vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_whenthen</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'liaise</span> <span class="pre">schedule</span> <span class="pre">install'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quote</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dry_run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/cli.html#schedule_install"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.cli.schedule_install" title="Link to this definition">#</a></dt>
+<dd><p>Install the scheduled <code class="code docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">run</span> <span class="pre">--once</span></code> job: a whenthen job when whenthen is installed
+(the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.</p>
+<p><code class="code docutils literal notranslate"><span class="pre">source</span></code> and <code class="code docutils literal notranslate"><span class="pre">quote</span></code>: whenthen: who asked, and the request in the words it was made.
+<code class="code docutils literal notranslate"><span class="pre">dry_run</span></code>: whenthen: show what would be scheduled and change nothing.</p>
 <p><code class="code docutils literal notranslate"><span class="pre">extra_env_vars</span></code>: names of additional environment variables (beyond <code class="code docutils literal notranslate"><span class="pre">PATH</span></code>, <code class="code docutils literal notranslate"><span class="pre">HOME</span></code>,
 and the configured ntfy topic variable) the job needs snapshotted into its
 environment, such as one a deploy command reads.</p>

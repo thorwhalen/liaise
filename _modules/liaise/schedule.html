@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=ebdbb45b"></script>
+    <script src="../../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.24" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -724,20 +724,28 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">platform</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Sequence</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_CONFIG_ROOT</span><span class="p">,</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span>
 
 <span class="n">DFLT_LAUNCHD_LABEL</span> <span class="o">=</span> <span class="s2">"com.liaise.run"</span>
 <span class="n">DFLT_SYSTEMD_UNIT</span> <span class="o">=</span> <span class="s2">"liaise-run"</span>
 <span class="n">DFLT_INTERVAL_MINUTES</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">WHENTHEN_JOB</span> <span class="o">=</span> <span class="s2">"liaise-run"</span>
+<span class="n">WHENTHEN_INTENT_FILE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="s2">"intents"</span> <span class="o">/</span> <span class="s2">"liaise-run.json"</span>
+<span class="c1">#: A tick starts detached runs and exits within seconds; this only stops a hung tick.</span>
+<span class="n">WHENTHEN_TIMEOUT</span> <span class="o">=</span> <span class="s2">"10m"</span>
+<span class="c1">#: Where the secrets a whenthen job needs live (the ntfy topic): a file only the owner can read.</span>
+<span class="n">DFLT_JOB_ENV_FILE</span> <span class="o">=</span> <span class="n">DFLT_CONFIG_ROOT</span> <span class="o">/</span> <span class="s2">"job.env"</span>
 
 <span class="n">DFLT_LAUNCHD_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Library"</span> <span class="o">/</span> <span class="s2">"LaunchAgents"</span>
 <span class="n">DFLT_LAUNCHD_LOG_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"Library"</span> <span class="o">/</span> <span class="s2">"Logs"</span>
@@ -872,6 +880,168 @@ window.runMermaid = runMermaid;</script>
 <span class="s2">"""</span>
 
 
+<span class="c1"># ---- whenthen: the fleet's scheduler, preferred when it is installed ----</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_whenthen</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""``python -m whenthen &lt;args&gt;`` under this interpreter: ``(exit code, parsed JSON or text)``."""</span>
+    <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"whenthen"</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+    <span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span><span class="n">done</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">done</span><span class="o">.</span><span class="n">returncode</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">done</span><span class="o">.</span><span class="n">returncode</span><span class="p">,</span> <span class="n">out</span>
+
+
+<div class="viewcode-block" id="whenthen_available">
+<a class="viewcode-back" href="../../_autosummary/liaise.schedule.html#liaise.schedule.whenthen_available">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">whenthen_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``python -m whenthen --help`` works under this interpreter (never required)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"whenthen"</span><span class="p">,</span> <span class="s2">"--help"</span><span class="p">],</span>
+            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="n">done</span><span class="o">.</span><span class="n">returncode</span> <span class="o">==</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="write_job_env_file">
+<a class="viewcode-back" href="../../_autosummary/liaise.schedule.html#liaise.schedule.write_job_env_file">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_job_env_file</span><span class="p">(</span>
+    <span class="n">names</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">environ</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Write ``NAME=value`` for each of ``names`` set in the shell to a file only the owner can read.</span>
+
+<span class="sd">    Secrets (the ntfy topic) never go on a whenthen command line: they would be stored in</span>
+<span class="sd">    the job record. An existing file is left as it is when the shell has none of the names.</span>
+<span class="sd">    Returns the file, or ``None`` when there is nothing to carry.</span>
+<span class="sd">    """</span>
+    <span class="n">environ</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span> <span class="k">if</span> <span class="n">environ</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">environ</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span> <span class="k">else</span> <span class="n">DFLT_JOB_ENV_FILE</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">n</span><span class="p">,</span> <span class="n">environ</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="k">if</span> <span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">path</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_WRONLY</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_CREAT</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_TRUNC</span><span class="p">,</span> <span class="mo">0o600</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
+        <span class="n">handle</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">))</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">chmod</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="mo">0o600</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_whenthen_add_args</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">interval_minutes</span><span class="p">,</span> <span class="n">env_file</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">quote</span><span class="p">,</span> <span class="n">dry_run</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="n">what</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">[</span><span class="s2">"--command"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">shlex</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_liaise_command</span><span class="p">(</span><span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">))]</span>
+        <span class="k">if</span> <span class="n">root</span>
+        <span class="k">else</span> <span class="p">[</span><span class="s2">"--intent"</span><span class="p">,</span> <span class="n">WHENTHEN_JOB</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"add"</span><span class="p">,</span> <span class="n">WHENTHEN_JOB</span><span class="p">,</span> <span class="o">*</span><span class="n">what</span><span class="p">,</span>
+        <span class="s2">"--every"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">interval_minutes</span><span class="si">}</span><span class="s2">m"</span><span class="p">,</span>
+        <span class="s2">"--timeout"</span><span class="p">,</span> <span class="n">WHENTHEN_TIMEOUT</span><span class="p">,</span>
+        <span class="s2">"--source"</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span>
+        <span class="s2">"--quote"</span><span class="p">,</span> <span class="n">quote</span> <span class="ow">or</span> <span class="s2">"run liaise on a schedule"</span><span class="p">,</span>
+        <span class="s2">"--replace"</span><span class="p">,</span>
+    <span class="p">]</span>  <span class="c1"># fmt: skip</span>
+    <span class="k">if</span> <span class="n">env_file</span><span class="p">:</span>
+        <span class="n">args</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--env-file"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">env_file</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">args</span> <span class="o">+</span> <span class="p">([</span><span class="s2">"--dry-run"</span><span class="p">]</span> <span class="k">if</span> <span class="n">dry_run</span> <span class="k">else</span> <span class="p">[])</span>
+
+
+<div class="viewcode-block" id="install_whenthen_schedule">
+<a class="viewcode-back" href="../../_autosummary/liaise.schedule.html#liaise.schedule.install_whenthen_schedule">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">install_whenthen_schedule</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">root</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">interval_minutes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_INTERVAL_MINUTES</span><span class="p">,</span>
+    <span class="n">system</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">launchd_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">systemd_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_LAUNCHD_LABEL</span><span class="p">,</span>
+    <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_SYSTEMD_UNIT</span><span class="p">,</span>
+    <span class="n">ntfy_topic_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span><span class="p">,</span>
+    <span class="n">extra_env_vars</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">env_file</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"liaise schedule install"</span><span class="p">,</span>
+    <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Register the whenthen job ``liaise-run`` and take over from the launchd agent or systemd timer.</span>
+
+<span class="sd">    Order: vocabulary entry, dry run, remove the old agent, add the job; when the add</span>
+<span class="sd">    fails the old agent is installed again. Returns the job's echo line.</span>
+<span class="sd">    """</span>
+    <span class="n">_whenthen</span><span class="p">(</span><span class="s2">"intent-add"</span><span class="p">,</span> <span class="s2">"--from"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">WHENTHEN_INTENT_FILE</span><span class="p">),</span> <span class="s2">"--replace"</span><span class="p">)</span>
+    <span class="n">env_path</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">dry_run</span> <span class="k">else</span> <span class="n">write_job_env_file</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">ntfy_topic_env</span><span class="p">,</span> <span class="o">*</span><span class="n">extra_env_vars</span><span class="p">],</span> <span class="n">path</span><span class="o">=</span><span class="n">env_file</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
+        <span class="n">env_path</span> <span class="o">=</span> <span class="n">env_file</span> <span class="ow">or</span> <span class="p">(</span><span class="n">DFLT_JOB_ENV_FILE</span> <span class="k">if</span> <span class="n">DFLT_JOB_ENV_FILE</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">interval_minutes</span><span class="o">=</span><span class="n">interval_minutes</span><span class="p">,</span> <span class="n">env_file</span><span class="o">=</span><span class="n">env_path</span><span class="p">,</span>
+        <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
+    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+    <span class="n">code</span><span class="p">,</span> <span class="n">dry</span> <span class="o">=</span> <span class="n">_whenthen</span><span class="p">(</span><span class="o">*</span><span class="n">_whenthen_add_args</span><span class="p">(</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"whenthen refused the job: </span><span class="si">{</span><span class="n">dry</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">echo</span> <span class="o">=</span> <span class="n">dry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"echo"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dry</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">dry</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"(dry run, nothing installed) </span><span class="si">{</span><span class="n">echo</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">had_old</span> <span class="o">=</span> <span class="n">_old_scheduler_present</span><span class="p">(</span>
+        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span>
+    <span class="p">)</span>
+    <span class="n">uninstall_schedule</span><span class="p">(</span>
+        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">whenthen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+    <span class="n">code</span><span class="p">,</span> <span class="n">added</span> <span class="o">=</span> <span class="n">_whenthen</span><span class="p">(</span><span class="o">*</span><span class="n">_whenthen_add_args</span><span class="p">(</span><span class="o">**</span><span class="n">args</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">had_old</span><span class="p">:</span>
+            <span class="n">install_schedule</span><span class="p">(</span>
+                <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">interval_minutes</span><span class="o">=</span><span class="n">interval_minutes</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+                <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+                <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span> <span class="n">ntfy_topic_env</span><span class="o">=</span><span class="n">ntfy_topic_env</span><span class="p">,</span>
+                <span class="n">extra_env_vars</span><span class="o">=</span><span class="n">extra_env_vars</span><span class="p">,</span> <span class="n">use_whenthen</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"whenthen could not add the job: </span><span class="si">{</span><span class="n">added</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">added</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"echo"</span><span class="p">,</span> <span class="n">echo</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">added</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="n">echo</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_old_scheduler_present</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="n">system</span> <span class="o">=</span> <span class="n">system</span> <span class="ow">or</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">system</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">launchd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">launchd_dir</span> <span class="k">else</span> <span class="n">DFLT_LAUNCHD_DIR</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">.plist"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">systemd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">systemd_dir</span> <span class="k">else</span> <span class="n">DFLT_SYSTEMD_DIR</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">.timer"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+
+
+<div class="viewcode-block" id="whenthen_status">
+<a class="viewcode-back" href="../../_autosummary/liaise.schedule.html#liaise.schedule.whenthen_status">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">whenthen_status</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The whenthen job's state in one line, or ``None`` when there is no such job."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">whenthen_available</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">code</span><span class="p">,</span> <span class="n">shown</span> <span class="o">=</span> <span class="n">_whenthen</span><span class="p">(</span><span class="s2">"show"</span><span class="p">,</span> <span class="n">WHENTHEN_JOB</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">code</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">shown</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"scheduled by whenthen: job </span><span class="si">{</span><span class="n">WHENTHEN_JOB</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">shown</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'state'</span><span class="p">)</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">shown</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'when'</span><span class="p">)</span><span class="si">}</span><span class="s2">; next </span><span class="si">{</span><span class="n">shown</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'next'</span><span class="p">)</span><span class="si">}</span><span class="s2">; last </span><span class="si">{</span><span class="n">shown</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'last'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="install_schedule">
 <a class="viewcode-back" href="../../_autosummary/liaise.schedule.html#liaise.schedule.install_schedule">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">install_schedule</span><span class="p">(</span>
@@ -887,8 +1057,16 @@ window.runMermaid = runMermaid;</script>
     <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
     <span class="n">ntfy_topic_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span><span class="p">,</span>
     <span class="n">extra_env_vars</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">use_whenthen</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"liaise schedule install"</span><span class="p">,</span>
+    <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Install (or replace) the scheduled job. Returns the path(s) written.</span>
+
+<span class="sd">    With whenthen installed (``use_whenthen=None`` asks; ``False`` forces launchd or</span>
+<span class="sd">    systemd) the job is the whenthen job ``liaise-run`` and the launchd agent or systemd</span>
+<span class="sd">    timer is removed; returns its echo line. ``source`` and ``quote`` are recorded with it.</span>
 
 <span class="sd">    `system` overrides `platform.system()` (a seam for tests); `launchd_dir`</span>
 <span class="sd">    / `launchd_log_dir` / `systemd_dir` override the real locations under</span>
@@ -898,6 +1076,15 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    `notify.ntfy_topic_env` (M-4) — a custom variable name that never reaches</span>
 <span class="sd">    here means every scheduled-run notification silently disappears.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">use_whenthen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">use_whenthen</span> <span class="o">=</span> <span class="n">load</span> <span class="ow">and</span> <span class="n">interval_minutes</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">whenthen_available</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">use_whenthen</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">install_whenthen_schedule</span><span class="p">(</span>
+            <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">interval_minutes</span><span class="o">=</span><span class="n">interval_minutes</span><span class="p">,</span> <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+            <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span>
+            <span class="n">ntfy_topic_env</span><span class="o">=</span><span class="n">ntfy_topic_env</span><span class="p">,</span> <span class="n">extra_env_vars</span><span class="o">=</span><span class="n">extra_env_vars</span><span class="p">,</span>
+            <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">,</span> <span class="n">load</span><span class="o">=</span><span class="n">load</span><span class="p">,</span>
+        <span class="p">)</span>  <span class="c1"># fmt: skip</span>
     <span class="n">system</span> <span class="o">=</span> <span class="n">system</span> <span class="ow">or</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
     <span class="n">program_args</span> <span class="o">=</span> <span class="n">_liaise_command</span><span class="p">(</span><span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>
     <span class="n">env</span> <span class="o">=</span> <span class="n">job_environment</span><span class="p">(</span><span class="n">extra_env_vars</span><span class="o">=</span><span class="n">extra_env_vars</span><span class="p">,</span> <span class="n">ntfy_topic_env</span><span class="o">=</span><span class="n">ntfy_topic_env</span><span class="p">)</span>
@@ -1009,8 +1196,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">label</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_LAUNCHD_LABEL</span><span class="p">,</span>
     <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_SYSTEMD_UNIT</span><span class="p">,</span>
     <span class="n">load</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">whenthen</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Remove the scheduled job. Idempotent — a no-op if nothing was installed."""</span>
+<span class="w">    </span><span class="sd">"""Remove the scheduled job (the whenthen job too, unless ``whenthen=False``). Idempotent."""</span>
+    <span class="k">if</span> <span class="n">whenthen</span> <span class="ow">and</span> <span class="n">whenthen_status</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">_whenthen</span><span class="p">(</span><span class="s2">"rm"</span><span class="p">,</span> <span class="n">WHENTHEN_JOB</span><span class="p">)</span>
     <span class="n">system</span> <span class="o">=</span> <span class="n">system</span> <span class="ow">or</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">system</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
         <span class="n">launchd_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">launchd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">launchd_dir</span> <span class="k">else</span> <span class="n">DFLT_LAUNCHD_DIR</span>
@@ -1061,8 +1251,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``installed (outdated: re-run liaise schedule install)`` for a job that would kill the</span>
 <span class="sd">    detached runs its tick starts: a plist without ``AbandonProcessGroup``, or a service</span>
 <span class="sd">    unit without ``KillMode=process``, as a job installed by 0.0.x is. The files are only</span>
-<span class="sd">    read; the scheduler itself is never asked.</span>
+<span class="sd">    read; the scheduler itself is never asked, except that a whenthen job is reported first.</span>
 <span class="sd">    """</span>
+    <span class="n">job</span> <span class="o">=</span> <span class="n">whenthen_status</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">job</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">job</span>
     <span class="n">system</span> <span class="o">=</span> <span class="n">system</span> <span class="ow">or</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">system</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
         <span class="n">path</span> <span class="o">=</span> <span class="p">(</span>

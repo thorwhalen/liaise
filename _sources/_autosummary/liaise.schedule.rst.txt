@@ -8,6 +8,8 @@ liaise.schedule
 
    .. autosummary::
    
+      WHENTHEN_TIMEOUT
+      DFLT_JOB_ENV_FILE
       LAUNCHD_DETACH_SETTING
       OUTDATED_SCHEDULE_NOTE
    
@@ -16,7 +18,11 @@ liaise.schedule
    .. autosummary::
    
       install_schedule
+      install_whenthen_schedule
       job_environment
       schedule_status
       uninstall_schedule
+      whenthen_available
+      whenthen_status
+      write_job_env_file
    
