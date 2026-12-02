@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=4fa33042"></script>
+    <script src="../../_static/documentation_options.js?v=785bba28"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.25" />
+  <meta name="docsearch:version" content="0.1.26" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -982,11 +982,15 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    fails the old agent is installed again. Returns the job's echo line.</span>
 <span class="sd">    """</span>
     <span class="n">_whenthen</span><span class="p">(</span><span class="s2">"intent-add"</span><span class="p">,</span> <span class="s2">"--from"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">WHENTHEN_INTENT_FILE</span><span class="p">),</span> <span class="s2">"--replace"</span><span class="p">)</span>
-    <span class="n">env_path</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">dry_run</span> <span class="k">else</span> <span class="n">write_job_env_file</span><span class="p">(</span>
-        <span class="p">[</span><span class="n">ntfy_topic_env</span><span class="p">,</span> <span class="o">*</span><span class="n">extra_env_vars</span><span class="p">],</span> <span class="n">path</span><span class="o">=</span><span class="n">env_file</span>
+    <span class="n">env_path</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">dry_run</span>
+        <span class="k">else</span> <span class="n">write_job_env_file</span><span class="p">([</span><span class="n">ntfy_topic_env</span><span class="p">,</span> <span class="o">*</span><span class="n">extra_env_vars</span><span class="p">],</span> <span class="n">path</span><span class="o">=</span><span class="n">env_file</span><span class="p">)</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
-        <span class="n">env_path</span> <span class="o">=</span> <span class="n">env_file</span> <span class="ow">or</span> <span class="p">(</span><span class="n">DFLT_JOB_ENV_FILE</span> <span class="k">if</span> <span class="n">DFLT_JOB_ENV_FILE</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">env_path</span> <span class="o">=</span> <span class="n">env_file</span> <span class="ow">or</span> <span class="p">(</span>
+            <span class="n">DFLT_JOB_ENV_FILE</span> <span class="k">if</span> <span class="n">DFLT_JOB_ENV_FILE</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
         <span class="n">root</span><span class="o">=</span><span class="n">root</span><span class="p">,</span> <span class="n">interval_minutes</span><span class="o">=</span><span class="n">interval_minutes</span><span class="p">,</span> <span class="n">env_file</span><span class="o">=</span><span class="n">env_path</span><span class="p">,</span>
         <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">,</span> <span class="n">quote</span><span class="o">=</span><span class="n">quote</span><span class="p">,</span>
@@ -998,7 +1002,11 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">"(dry run, nothing installed) </span><span class="si">{</span><span class="n">echo</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">had_old</span> <span class="o">=</span> <span class="n">_old_scheduler_present</span><span class="p">(</span>
-        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span>
+        <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span>
+        <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span>
+        <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span>
+        <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+        <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">uninstall_schedule</span><span class="p">(</span>
         <span class="n">system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="o">=</span><span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="o">=</span><span class="n">systemd_dir</span><span class="p">,</span>
@@ -1021,7 +1029,9 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_old_scheduler_present</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">system</span><span class="p">,</span> <span class="n">launchd_dir</span><span class="p">,</span> <span class="n">systemd_dir</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="n">system</span> <span class="o">=</span> <span class="n">system</span> <span class="ow">or</span> <span class="n">platform</span><span class="o">.</span><span class="n">system</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">system</span> <span class="o">==</span> <span class="s2">"Darwin"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="p">((</span><span class="n">Path</span><span class="p">(</span><span class="n">launchd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">launchd_dir</span> <span class="k">else</span> <span class="n">DFLT_LAUNCHD_DIR</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">.plist"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">launchd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">launchd_dir</span> <span class="k">else</span> <span class="n">DFLT_LAUNCHD_DIR</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">.plist"</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
     <span class="n">d</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">systemd_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">systemd_dir</span> <span class="k">else</span> <span class="n">DFLT_SYSTEMD_DIR</span>
     <span class="k">return</span> <span class="p">(</span><span class="n">d</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">unit</span><span class="si">}</span><span class="s2">.timer"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span>
 

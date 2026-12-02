@@ -1,4 +1,4 @@
-> built 2026-12-02 17:52 UTC from 0fa218e (main) · liaise 0.1.25. Details: build_info.json
+> built 2026-12-02 18:12 UTC from 8dfa257 (main) · liaise 0.1.26. Details: build_info.json
 
 # index.html.md
 
@@ -11884,20 +11884,18 @@ The shared checkout `subject` works in, or None when its file names no workspace
 
 # About this build
 
-This documentation was built on **2026-12-02 17:52 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/0fa218e381bc7e0457dcf0f0c1729e194d36f045"><code>0fa218e</code></a> on branch <code>main</code>, for **liaise 0.1.25** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-02 18:12 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa257</code></a> on branch <code>main</code>, for **liaise 0.1.26** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install liaise` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/0fa218e381bc7e0457dcf0f0c1729e194d36f045"><code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa2577ee478b319178a4c58acdcf50db00cb39</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
-| Tags at this commit | none                                                                                                                                                     |
+| Tags at this commit | <code>0.1.26</code>                                                                                                                                      |
 | Working tree        | clean                                                                                                                                                    |
 | Remote              | <code>https://github.com/thorwhalen/liaise</code>                                                                                                        |
 
@@ -11906,7 +11904,7 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/liaise</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/46934787876">46934787876</a>    |
+| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/46936130466">46936130466</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
 | Event commit | <code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code> (in the history of the built commit) |
 
@@ -11933,13 +11931,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/liaise/0.1.26/">0.1.26</a>, newer than the documented version (0.1.25).
+Latest release: <a href="https://pypi.org/project/liaise/0.1.26/">0.1.26</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 0fa218e381bc7e0457dcf0f0c1729e194d36f045
+git checkout 8dfa2577ee478b319178a4c58acdcf50db00cb39
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
