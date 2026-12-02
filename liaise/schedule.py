@@ -257,11 +257,15 @@ def install_whenthen_schedule(
     fails the old agent is installed again. Returns the job's echo line.
     """
     _whenthen("intent-add", "--from", str(WHENTHEN_INTENT_FILE), "--replace")
-    env_path = None if dry_run else write_job_env_file(
-        [ntfy_topic_env, *extra_env_vars], path=env_file
+    env_path = (
+        None
+        if dry_run
+        else write_job_env_file([ntfy_topic_env, *extra_env_vars], path=env_file)
     )
     if dry_run:
-        env_path = env_file or (DFLT_JOB_ENV_FILE if DFLT_JOB_ENV_FILE.exists() else None)
+        env_path = env_file or (
+            DFLT_JOB_ENV_FILE if DFLT_JOB_ENV_FILE.exists() else None
+        )
     args = dict(
         root=root, interval_minutes=interval_minutes, env_file=env_path,
         source=source, quote=quote,
@@ -273,7 +277,11 @@ def install_whenthen_schedule(
     if dry_run:
         return f"(dry run, nothing installed) {echo}"
     had_old = _old_scheduler_present(
-        system=system, launchd_dir=launchd_dir, systemd_dir=systemd_dir, label=label, unit=unit
+        system=system,
+        launchd_dir=launchd_dir,
+        systemd_dir=systemd_dir,
+        label=label,
+        unit=unit,
     )
     uninstall_schedule(
         system=system, launchd_dir=launchd_dir, systemd_dir=systemd_dir,
@@ -295,7 +303,9 @@ def install_whenthen_schedule(
 def _old_scheduler_present(*, system, launchd_dir, systemd_dir, label, unit) -> bool:
     system = system or platform.system()
     if system == "Darwin":
-        return ((Path(launchd_dir) if launchd_dir else DFLT_LAUNCHD_DIR) / f"{label}.plist").exists()
+        return (
+            (Path(launchd_dir) if launchd_dir else DFLT_LAUNCHD_DIR) / f"{label}.plist"
+        ).exists()
     d = Path(systemd_dir) if systemd_dir else DFLT_SYSTEMD_DIR
     return (d / f"{unit}.timer").exists()
 
