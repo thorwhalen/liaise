@@ -7,6 +7,7 @@ scheduler state untouched.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -210,7 +211,8 @@ def test_whenthen_job_replaces_the_launchd_agent(tmp_path, fake_whenthen, monkey
     assert "a-secret-topic" not in " ".join(add)  # the secret is in the file, not on the line
     env_file = tmp_path / "job.env"
     assert env_file.read_text() == "LIAISE_NTFY_TOPIC=a-secret-topic\n"
-    assert oct(env_file.stat().st_mode & 0o777) == "0o600"
+    if os.name == "posix":  # Windows has no owner-only mode bits
+        assert oct(env_file.stat().st_mode & 0o777) == "0o600"
 
 
 def test_failed_whenthen_add_installs_the_old_agent_again(tmp_path, fake_whenthen):
