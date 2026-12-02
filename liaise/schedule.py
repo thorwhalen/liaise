@@ -10,20 +10,28 @@ needs. Re-run install after moving any of those.
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
-from liaise.config import DFLT_NTFY_TOPIC_ENV
+from liaise.config import DFLT_CONFIG_ROOT, DFLT_NTFY_TOPIC_ENV
 
 DFLT_LAUNCHD_LABEL = "com.liaise.run"
 DFLT_SYSTEMD_UNIT = "liaise-run"
 DFLT_INTERVAL_MINUTES = 2
+WHENTHEN_JOB = "liaise-run"
+WHENTHEN_INTENT_FILE = Path(__file__).parent / "data" / "intents" / "liaise-run.json"
+#: A tick starts detached runs and exits within seconds; this only stops a hung tick.
+WHENTHEN_TIMEOUT = "10m"
+#: Where the secrets a whenthen job needs live (the ntfy topic): a file only the owner can read.
+DFLT_JOB_ENV_FILE = DFLT_CONFIG_ROOT / "job.env"
 
 DFLT_LAUNCHD_DIR = Path.home() / "Library" / "LaunchAgents"
 DFLT_LAUNCHD_LOG_DIR = Path.home() / "Library" / "Logs"
@@ -155,6 +163,156 @@ WantedBy=timers.target
 """
 
 
+# ---- whenthen: the fleet's scheduler, preferred when it is installed ----
+
+
+def _whenthen(*args: str) -> tuple[int, object]:
+    """``python -m whenthen <args>`` under this interpreter: ``(exit code, parsed JSON or text)``."""
+    done = subprocess.run(
+        [sys.executable, "-m", "whenthen", *args], capture_output=True, text=True
+    )
+    out = (done.stdout or "").strip() or (done.stderr or "").strip()
+    try:
+        return done.returncode, json.loads(out)
+    except ValueError:
+        return done.returncode, out
+
+
+def whenthen_available() -> bool:
+    """Whether ``python -m whenthen --help`` works under this interpreter (never required)."""
+    try:
+        done = subprocess.run(
+            [sys.executable, "-m", "whenthen", "--help"],
+            capture_output=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0
+
+
+def write_job_env_file(
+    names: Sequence[str], *, path: Optional[Path] = None, environ=None
+) -> Optional[Path]:
+    """Write ``NAME=value`` for each of ``names`` set in the shell to a file only the owner can read.
+
+    Secrets (the ntfy topic) never go on a whenthen command line: they would be stored in
+    the job record. An existing file is left as it is when the shell has none of the names.
+    Returns the file, or ``None`` when there is nothing to carry.
+    """
+    environ = os.environ if environ is None else environ
+    path = Path(path) if path else DFLT_JOB_ENV_FILE
+    pairs = [(n, environ[n]) for n in dict.fromkeys(names) if environ.get(n)]
+    if not pairs:
+        return path if path.exists() else None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as handle:
+        handle.write("".join(f"{n}={v}\n" for n, v in pairs))
+    os.chmod(path, 0o600)
+    return path
+
+
+def _whenthen_add_args(
+    *, root, interval_minutes, env_file, source, quote, dry_run
+) -> list[str]:
+    what = (
+        ["--command", " ".join(shlex.quote(a) for a in _liaise_command(root=root))]
+        if root
+        else ["--intent", WHENTHEN_JOB]
+    )
+    args = [
+        "add", WHENTHEN_JOB, *what,
+        "--every", f"{interval_minutes}m",
+        "--timeout", WHENTHEN_TIMEOUT,
+        "--source", source,
+        "--quote", quote or "run liaise on a schedule",
+        "--replace",
+    ]  # fmt: skip
+    if env_file:
+        args += ["--env-file", str(env_file)]
+    return args + (["--dry-run"] if dry_run else [])
+
+
+def install_whenthen_schedule(
+    *,
+    root: Optional[str] = None,
+    interval_minutes: int = DFLT_INTERVAL_MINUTES,
+    system: Optional[str] = None,
+    launchd_dir: Optional[Path] = None,
+    systemd_dir: Optional[Path] = None,
+    label: str = DFLT_LAUNCHD_LABEL,
+    unit: str = DFLT_SYSTEMD_UNIT,
+    ntfy_topic_env: str = DFLT_NTFY_TOPIC_ENV,
+    extra_env_vars: Sequence[str] = (),
+    env_file: Optional[Path] = None,
+    source: str = "liaise schedule install",
+    quote: str = "",
+    dry_run: bool = False,
+    load: bool = True,
+) -> str:
+    """Register the whenthen job ``liaise-run`` and take over from the launchd agent or systemd timer.
+
+    Order: vocabulary entry, dry run, remove the old agent, add the job; when the add
+    fails the old agent is installed again. Returns the job's echo line.
+    """
+    _whenthen("intent-add", "--from", str(WHENTHEN_INTENT_FILE), "--replace")
+    env_path = None if dry_run else write_job_env_file(
+        [ntfy_topic_env, *extra_env_vars], path=env_file
+    )
+    if dry_run:
+        env_path = env_file or (DFLT_JOB_ENV_FILE if DFLT_JOB_ENV_FILE.exists() else None)
+    args = dict(
+        root=root, interval_minutes=interval_minutes, env_file=env_path,
+        source=source, quote=quote,
+    )  # fmt: skip
+    code, dry = _whenthen(*_whenthen_add_args(**args, dry_run=True))
+    if code != 0:
+        raise RuntimeError(f"whenthen refused the job: {dry}")
+    echo = dry.get("echo", "") if isinstance(dry, dict) else str(dry)
+    if dry_run:
+        return f"(dry run, nothing installed) {echo}"
+    had_old = _old_scheduler_present(
+        system=system, launchd_dir=launchd_dir, systemd_dir=systemd_dir, label=label, unit=unit
+    )
+    uninstall_schedule(
+        system=system, launchd_dir=launchd_dir, systemd_dir=systemd_dir,
+        label=label, unit=unit, load=load, whenthen=False,
+    )  # fmt: skip
+    code, added = _whenthen(*_whenthen_add_args(**args, dry_run=False))
+    if code != 0:
+        if had_old:
+            install_schedule(
+                root=root, interval_minutes=interval_minutes, system=system,
+                launchd_dir=launchd_dir, systemd_dir=systemd_dir, label=label,
+                unit=unit, load=load, ntfy_topic_env=ntfy_topic_env,
+                extra_env_vars=extra_env_vars, use_whenthen=False,
+            )  # fmt: skip
+        raise RuntimeError(f"whenthen could not add the job: {added}")
+    return added.get("echo", echo) if isinstance(added, dict) else echo
+
+
+def _old_scheduler_present(*, system, launchd_dir, systemd_dir, label, unit) -> bool:
+    system = system or platform.system()
+    if system == "Darwin":
+        return ((Path(launchd_dir) if launchd_dir else DFLT_LAUNCHD_DIR) / f"{label}.plist").exists()
+    d = Path(systemd_dir) if systemd_dir else DFLT_SYSTEMD_DIR
+    return (d / f"{unit}.timer").exists()
+
+
+def whenthen_status() -> Optional[str]:
+    """The whenthen job's state in one line, or ``None`` when there is no such job."""
+    if not whenthen_available():
+        return None
+    code, shown = _whenthen("show", WHENTHEN_JOB)
+    if code != 0 or not isinstance(shown, dict):
+        return None
+    return (
+        f"scheduled by whenthen: job {WHENTHEN_JOB}, {shown.get('state')}, "
+        f"{shown.get('when')}; next {shown.get('next')}; last {shown.get('last')}"
+    )
+
+
 def install_schedule(
     *,
     root: Optional[str] = None,
@@ -168,8 +326,16 @@ def install_schedule(
     load: bool = True,
     ntfy_topic_env: str = DFLT_NTFY_TOPIC_ENV,
     extra_env_vars: Sequence[str] = (),
+    use_whenthen: Optional[bool] = None,
+    source: str = "liaise schedule install",
+    quote: str = "",
+    dry_run: bool = False,
 ) -> str:
     """Install (or replace) the scheduled job. Returns the path(s) written.
+
+    With whenthen installed (``use_whenthen=None`` asks; ``False`` forces launchd or
+    systemd) the job is the whenthen job ``liaise-run`` and the launchd agent or systemd
+    timer is removed; returns its echo line. ``source`` and ``quote`` are recorded with it.
 
     `system` overrides `platform.system()` (a seam for tests); `launchd_dir`
     / `launchd_log_dir` / `systemd_dir` override the real locations under
@@ -179,6 +345,15 @@ def install_schedule(
     `notify.ntfy_topic_env` (M-4) — a custom variable name that never reaches
     here means every scheduled-run notification silently disappears.
     """
+    if use_whenthen is None:
+        use_whenthen = load and interval_minutes >= 1 and whenthen_available()
+    if use_whenthen:
+        return install_whenthen_schedule(
+            root=root, interval_minutes=interval_minutes, system=system,
+            launchd_dir=launchd_dir, systemd_dir=systemd_dir, label=label, unit=unit,
+            ntfy_topic_env=ntfy_topic_env, extra_env_vars=extra_env_vars,
+            source=source, quote=quote, dry_run=dry_run, load=load,
+        )  # fmt: skip
     system = system or platform.system()
     program_args = _liaise_command(root=root)
     env = job_environment(extra_env_vars=extra_env_vars, ntfy_topic_env=ntfy_topic_env)
@@ -287,8 +462,11 @@ def uninstall_schedule(
     label: str = DFLT_LAUNCHD_LABEL,
     unit: str = DFLT_SYSTEMD_UNIT,
     load: bool = True,
+    whenthen: bool = True,
 ) -> str:
-    """Remove the scheduled job. Idempotent — a no-op if nothing was installed."""
+    """Remove the scheduled job (the whenthen job too, unless ``whenthen=False``). Idempotent."""
+    if whenthen and whenthen_status() is not None:
+        _whenthen("rm", WHENTHEN_JOB)
     system = system or platform.system()
     if system == "Darwin":
         launchd_dir = Path(launchd_dir) if launchd_dir else DFLT_LAUNCHD_DIR
@@ -336,8 +514,11 @@ def schedule_status(
     ``installed (outdated: re-run liaise schedule install)`` for a job that would kill the
     detached runs its tick starts: a plist without ``AbandonProcessGroup``, or a service
     unit without ``KillMode=process``, as a job installed by 0.0.x is. The files are only
-    read; the scheduler itself is never asked.
+    read; the scheduler itself is never asked, except that a whenthen job is reported first.
     """
+    job = whenthen_status()
+    if job:
+        return job
     system = system or platform.system()
     if system == "Darwin":
         path = (

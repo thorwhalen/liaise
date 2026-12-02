@@ -7,9 +7,12 @@ scheduler state untouched.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
+
+from liaise import schedule as schedule_module
 
 from liaise.schedule import (
     DFLT_LAUNCHD_LABEL,
@@ -19,6 +22,12 @@ from liaise.schedule import (
     schedule_status,
     uninstall_schedule,
 )
+
+
+@pytest.fixture(autouse=True)
+def _no_real_whenthen(monkeypatch):
+    """Never the real whenthen or its jobs; the whenthen tests below use a fake."""
+    monkeypatch.setattr(schedule_module, "whenthen_available", lambda: False)
 
 
 def test_job_environment_carries_path_and_home(monkeypatch):
@@ -140,3 +149,105 @@ def test_schedule_status_says_a_unit_without_kill_mode_process_is_outdated(tmp_p
     service = systemd_dir / f"{DFLT_SYSTEMD_UNIT}.service"
     service.write_text(service.read_text().replace("KillMode=process\n", ""))
     assert schedule_status(system="Linux", systemd_dir=systemd_dir).startswith(OUTDATED)
+
+
+# ---- whenthen ----
+
+
+class FakeWhenthen:
+    def __init__(self, fail_add=False):
+        self.calls, self.fail_add, self.job = [], fail_add, False
+
+    def __call__(self, *args):
+        self.calls.append(args)
+        if args[0] == "add" and "--dry-run" in args:
+            return 0, {"echo": "liaise-run: runs x every 2m"}
+        if args[0] == "add":
+            if self.fail_add:
+                return 1, "boom"
+            self.job = True
+            return 0, {"echo": "liaise-run: runs x every 2m"}
+        if args[0] == "show":
+            if not self.job:
+                return 1, "no such job"
+            return 0, {"state": "active", "when": "every 2m", "next": "n", "last": "ok"}
+        if args[0] == "rm":
+            self.job = False
+        return 0, {}
+
+    def adds(self):
+        return [c for c in self.calls if c[0] == "add" and "--dry-run" not in c]
+
+
+@pytest.fixture
+def fake_whenthen(monkeypatch):
+    fake = FakeWhenthen()
+    monkeypatch.setattr(schedule_module, "_whenthen", fake)
+    monkeypatch.setattr(schedule_module, "whenthen_available", lambda: True)
+    return fake
+
+
+def _dirs(tmp_path):
+    return dict(
+        system="Darwin",
+        launchd_dir=tmp_path / "LaunchAgents",
+        launchd_log_dir=tmp_path / "Logs",
+    )
+
+
+def test_whenthen_job_replaces_the_launchd_agent(tmp_path, fake_whenthen, monkeypatch):
+    monkeypatch.setenv("LIAISE_NTFY_TOPIC", "a-secret-topic")
+    monkeypatch.setattr(schedule_module, "DFLT_JOB_ENV_FILE", tmp_path / "job.env")
+    old = Path(install_schedule(load=False, use_whenthen=False, **_dirs(tmp_path)))
+    assert old.exists()
+    echo = schedule_module.install_whenthen_schedule(
+        **{k: v for k, v in _dirs(tmp_path).items() if k != "launchd_log_dir"},
+        env_file=tmp_path / "job.env", source="s", quote="q", load=False,
+    )
+    assert "liaise-run" in echo and not old.exists()
+    (add,) = fake_whenthen.adds()
+    assert add[add.index("--intent") + 1] == "liaise-run"
+    assert add[add.index("--env-file") + 1] == str(tmp_path / "job.env")
+    assert "a-secret-topic" not in " ".join(add)  # the secret is in the file, not on the line
+    env_file = tmp_path / "job.env"
+    assert env_file.read_text() == "LIAISE_NTFY_TOPIC=a-secret-topic\n"
+    if os.name == "posix":  # Windows has no owner-only mode bits
+        assert oct(env_file.stat().st_mode & 0o777) == "0o600"
+
+
+def test_failed_whenthen_add_installs_the_old_agent_again(tmp_path, fake_whenthen):
+    fake_whenthen.fail_add = True
+    old = Path(install_schedule(load=False, use_whenthen=False, **_dirs(tmp_path)))
+    with pytest.raises(RuntimeError):
+        schedule_module.install_whenthen_schedule(
+            **{k: v for k, v in _dirs(tmp_path).items() if k != "launchd_log_dir"},
+            env_file=tmp_path / "job.env", load=False,
+        )
+    assert old.exists()
+
+
+def test_status_reads_the_whenthen_job_first(fake_whenthen, tmp_path):
+    fake_whenthen.job = True
+    assert schedule_status(system="Darwin", launchd_dir=tmp_path).startswith(
+        "scheduled by whenthen"
+    )
+
+
+def test_uninstall_removes_the_whenthen_job(fake_whenthen, tmp_path):
+    fake_whenthen.job = True
+    uninstall_schedule(system="Darwin", launchd_dir=tmp_path, load=False)
+    assert fake_whenthen.job is False
+
+
+def test_job_env_file_is_left_alone_when_the_shell_has_nothing(tmp_path):
+    path = tmp_path / "job.env"
+    path.write_text("X=1\n")
+    assert schedule_module.write_job_env_file(["NOPE"], path=path, environ={}) == path
+    assert path.read_text() == "X=1\n"
+
+
+def test_intent_file_is_valid():
+    import json
+
+    d = json.loads(schedule_module.WHENTHEN_INTENT_FILE.read_text())
+    assert d["key"] == "liaise-run" and "{python}" in d["command"]
