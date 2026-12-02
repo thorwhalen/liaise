@@ -233,7 +233,7 @@ def test_status_reads_the_whenthen_job_first(fake_whenthen, tmp_path):
 
 def test_uninstall_removes_the_whenthen_job(fake_whenthen, tmp_path):
     fake_whenthen.job = True
-    uninstall_schedule(system="Darwin", launchd_dir=tmp_path)
+    uninstall_schedule(system="Darwin", launchd_dir=tmp_path, load=False)
     assert fake_whenthen.job is False
 
 

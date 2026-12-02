@@ -465,7 +465,7 @@ def uninstall_schedule(
     whenthen: bool = True,
 ) -> str:
     """Remove the scheduled job (the whenthen job too, unless ``whenthen=False``). Idempotent."""
-    if whenthen and load and whenthen_status() is not None:
+    if whenthen and whenthen_status() is not None:
         _whenthen("rm", WHENTHEN_JOB)
     system = system or platform.system()
     if system == "Darwin":
