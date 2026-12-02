@@ -637,8 +637,16 @@ def schedule_install(
     root: Optional[str] = None,
     interval_minutes: int = DFLT_INTERVAL_MINUTES,
     extra_env_vars: Optional[Sequence[str]] = None,
+    use_whenthen: Optional[bool] = None,
+    source: str = "liaise schedule install",
+    quote: str = "",
+    dry_run: bool = False,
 ) -> str:
-    """Install the scheduled `liaise run --once` job (launchd on macOS, systemd on Linux).
+    """Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed
+    (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.
+
+    `source` and `quote`: whenthen: who asked, and the request in the words it was made.
+    `dry_run`: whenthen: show what would be scheduled and change nothing.
 
     `extra_env_vars`: names of additional environment variables (beyond `PATH`, `HOME`,
     and the configured ntfy topic variable) the job needs snapshotted into its
@@ -650,6 +658,10 @@ def schedule_install(
         interval_minutes=interval_minutes,
         ntfy_topic_env=global_config.notify.ntfy_topic_env,
         extra_env_vars=extra_env_vars or (),
+        use_whenthen=use_whenthen,
+        source=source,
+        quote=quote,
+        dry_run=dry_run,
     )
     return f"installed: {path}"
 

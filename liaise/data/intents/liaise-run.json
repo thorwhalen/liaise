@@ -1,0 +1,7 @@
+{
+  "key": "liaise-run",
+  "command": "{python} -m liaise run --once",
+  "phrases": ["run liaise", "let liaise look for new work"],
+  "description": "One liaise tick: read the labelled issues and pull requests, start the runs that are due (detached), notify. Exit 0: done; 1: an error worth reading in the log.",
+  "contributed_by": "liaise"
+}
