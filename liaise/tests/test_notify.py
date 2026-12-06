@@ -18,6 +18,9 @@ from liaise.notify import (
     notice_body,
     notice_title,
     notify,
+    under_test,
+    ALLOW_UNDER_TEST_ENV,
+    UNDER_TEST_ENV,
 )
 
 
@@ -86,6 +89,7 @@ def test_notify_noops_when_topic_env_unset(monkeypatch):
 
 def test_notify_posts_when_topic_env_set(monkeypatch):
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")  # the transport is faked below
     with patch("liaise.notify.urllib.request.urlopen") as urlopen:
         sent = notify("title", "body", topic_env="LIAISE_TEST_TOPIC")
     assert sent is True
@@ -94,9 +98,30 @@ def test_notify_posts_when_topic_env_set(monkeypatch):
 
 def test_notify_never_raises_when_the_post_fails(monkeypatch):
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")
     with patch(
         "liaise.notify.urllib.request.urlopen",
         side_effect=urllib.error.URLError("unreachable"),
     ):
         sent = notify("title", "body", topic_env="LIAISE_TEST_TOPIC")
     assert sent is False
+
+
+def test_the_default_sender_sends_nothing_under_pytest_even_with_a_topic_and_no_fake(
+    monkeypatch,
+):
+    """The guard: a test that forgot its fake must not push (liaise#76)."""
+    monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
+    monkeypatch.delenv(ALLOW_UNDER_TEST_ENV, raising=False)
+    assert under_test()
+    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
+        assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC") is False
+    urlopen.assert_not_called()
+
+
+def test_the_owner_can_mark_a_process_as_under_test(monkeypatch):
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.delenv(UNDER_TEST_ENV, raising=False)
+    assert not under_test()
+    monkeypatch.setenv(UNDER_TEST_ENV, "1")
+    assert under_test()
