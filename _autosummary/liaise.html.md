@@ -1362,6 +1362,11 @@ Returns whether it actually sent. No-ops (returns False) when `topic_env`
 is unset. Never raises — a notification failure must not take down a run
 that otherwise succeeded. Build `body` with `notice_body()`.
 
+**Under test it does not send** (`under_test()`; `LIAISE_NOTIFY_ALLOW_UNDER_TEST=1`
+overrides it for a test that has faked the transport): a test that forgets to inject a
+fake `notify_fn`, or a patch that cannot reach a name bound at import, must never
+push a real notification. It returns False, as for an unset topic.
+
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 

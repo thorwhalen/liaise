@@ -1,4 +1,4 @@
-> built 2026-12-02 18:12 UTC from 8dfa257 (main) · liaise 0.1.26. Details: build_info.json
+> built 2026-12-06 00:06 UTC from 418dbac (main) · liaise 0.1.27. Details: build_info.json
 
 # index.html.md
 
@@ -251,7 +251,7 @@ A subject’s runs share its checkout (`workspace.path`, behind the `workspace=`
 
 **Budgets** are mandatory, per subject under `[policy.budget]`: `concurrent` runs (1), `timeout_minutes` per run (60, enforced), `max_turns` (200, stated in the prompt) and `daily_dispatches` (6). A case that is ready once the daily cap is used up moves to `budget`: the partner is told once, as any reply would be (a draft in draft mode), you are told once per subject per day, and the case starts again the next day. Runs that end in `auth_expired`, `quota_exhausted`, `rate_limited` or `unavailable` do not count.
 
-**Notifications.** `liaise` has no dashboard. When something needs you (an escalation, a diverted or failed message, a run that failed or was lost, held effects, a refused start, a failed deploy, the daily cap), it pushes to the [ntfy](https://ntfy.sh) topic in `LIAISE_NTFY_TOPIC`, or in the variable `notify.ntfy_topic_env` names in `config.toml`. Unset, it is silent, never an error. Anyone who knows a topic’s name can read it, so no notification carries anything a case holds: not a draft, a message, the agent’s reasons or summary, nor a command’s output. A notification names the subject, the case, the event and its cause (an error class, the gate filter that diverted a message, a deploy’s exit code), and points at `liaise case show <case>`, which shows the rest on your machine. Titles, like bodies, carry no names: a title is fixed text with the subject or the case, never a person’s name or address, an issue’s title or a report’s subject.
+**Notifications.** `liaise` has no dashboard. When something needs you (an escalation, a diverted or failed message, a run that failed or was lost, held effects, a refused start, a failed deploy, the daily cap), it pushes to the [ntfy](https://ntfy.sh) topic in `LIAISE_NTFY_TOPIC`, or in the variable `notify.ntfy_topic_env` names in `config.toml`. Unset, it is silent, never an error; under pytest (or with `LIAISE_NOTIFY_UNDER_TEST` set) it sends nothing at all, unless a test that has faked the transport sets `LIAISE_NOTIFY_ALLOW_UNDER_TEST=1`. Anyone who knows a topic’s name can read it, so no notification carries anything a case holds: not a draft, a message, the agent’s reasons or summary, nor a command’s output. A notification names the subject, the case, the event and its cause (an error class, the gate filter that diverted a message, a deploy’s exit code), and points at `liaise case show <case>`, which shows the rest on your machine. Titles, like bodies, carry no names: a title is fixed text with the subject or the case, never a person’s name or address, an issue’s title or a report’s subject.
 
 **Scheduling.** `liaise schedule install` runs `liaise run --once` every 2 minutes (`--interval-minutes` to change it): as a whenthen job when whenthen is installed (the launchd agent or systemd timer is then removed, and the ntfy variable goes into a private env file under the config folder, never onto a command line), else as a launchd agent on macOS or a systemd user timer on Linux. `liaise schedule status` reads the whenthen job first; `--use-whenthen false` keeps launchd or systemd. Both schedulers hand a job a nearly empty environment, so it snapshots `PATH`, `HOME` and the ntfy variable from your shell; install again after moving `gh` or `claude`. The job leaves detached runs alive when its tick exits (launchd’s `AbandonProcessGroup`, systemd’s `KillMode=process`). One tick runs at a time: the run lock is an operating-system lock on `state_dir/run.lock`, so a tick that finds another holding it does not start, and a lock goes away with the process that held it. `liaise case set-state` takes the lock too. `liaise schedule status` says `installed (outdated: re-run liaise schedule install)` for a job installed before 0.1, which lacks those settings.
 
@@ -5359,6 +5359,11 @@ POST `body` to the ntfy topic named by the `topic_env` environment variable.
 Returns whether it actually sent. No-ops (returns False) when `topic_env`
 is unset. Never raises — a notification failure must not take down a run
 that otherwise succeeded. Build `body` with `notice_body()`.
+
+**Under test it does not send** (`under_test()`; `LIAISE_NOTIFY_ALLOW_UNDER_TEST=1`
+overrides it for a test that has faked the transport): a test that forgets to inject a
+fake `notify_fn`, or a patch that cannot reach a name bound at import, must never
+push a real notification. It returns False, as for an unset topic.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
@@ -11884,18 +11889,20 @@ The shared checkout `subject` works in, or None when its file names no workspace
 
 # About this build
 
-This documentation was built on **2026-12-02 18:12 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa257</code></a> on branch <code>main</code>, for **liaise 0.1.26** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 00:06 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbac</code></a> on branch <code>main</code>, for **liaise 0.1.27** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install liaise` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa2577ee478b319178a4c58acdcf50db00cb39</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
-| Tags at this commit | <code>0.1.26</code>                                                                                                                                      |
+| Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
 | Remote              | <code>https://github.com/thorwhalen/liaise</code>                                                                                                        |
 
@@ -11904,15 +11911,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/liaise</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/46936130466">46936130466</a>    |
+| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/47585806252">47585806252</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code> (in the history of the built commit) |
+| Event commit | <code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -11931,14 +11938,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/liaise/0.1.26/">0.1.26</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/liaise/0.1.28/">0.1.28</a>, newer than the documented version (0.1.27).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 8dfa2577ee478b319178a4c58acdcf50db00cb39
-pip install "epythet==0.2.25"
+git checkout 418dbacb9fbe03f0e6366a27ce593dbe9dbdd543
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

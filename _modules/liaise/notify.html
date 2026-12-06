@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=785bba28"></script>
+    <script src="../../_static/documentation_options.js?v=dc233e31"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.26" />
+  <meta name="docsearch:version" content="0.1.27" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -748,6 +748,12 @@ window.runMermaid = runMermaid;</script>
 <span class="n">DFLT_TOPIC_ENV</span> <span class="o">=</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span>
 <span class="n">DFLT_NTFY_BASE_URL</span> <span class="o">=</span> <span class="s2">"https://ntfy.sh"</span>
 
+<span class="c1">#: Set in a process that must not send a real push (a test run, a rehearsal): any value.</span>
+<span class="n">UNDER_TEST_ENV</span> <span class="o">=</span> <span class="s2">"LIAISE_NOTIFY_UNDER_TEST"</span>
+<span class="c1">#: ``1`` lets :func:`notify` send although it is under test: for a test that has faked</span>
+<span class="c1">#: the transport (``liaise.notify.urllib.request.urlopen``) and checks what goes out.</span>
+<span class="n">ALLOW_UNDER_TEST_ENV</span> <span class="o">=</span> <span class="s2">"LIAISE_NOTIFY_ALLOW_UNDER_TEST"</span>
+
 <span class="c1">#: The events an operator notification is about, as its body names them.</span>
 <span class="n">NOTICE_ESCALATION</span> <span class="o">=</span> <span class="s2">"escalation"</span>
 <span class="n">NOTICE_NO_CHANNEL</span> <span class="o">=</span> <span class="s2">"no channel to reach the reporter"</span>
@@ -888,6 +894,16 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">under_test</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether this process is a test run: pytest is running a test, or the owner said so.</span>
+
+<span class="sd">    &gt;&gt;&gt; import os</span>
+<span class="sd">    &gt;&gt;&gt; under_test() == bool(os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get(UNDER_TEST_ENV))</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTEST_CURRENT_TEST"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">UNDER_TEST_ENV</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="notify">
 <a class="viewcode-back" href="../../_autosummary/liaise.html#liaise.notify">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span>
@@ -903,9 +919,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Returns whether it actually sent. No-ops (returns False) when `topic_env`</span>
 <span class="sd">    is unset. Never raises — a notification failure must not take down a run</span>
 <span class="sd">    that otherwise succeeded. Build `body` with :func:`notice_body`.</span>
+
+<span class="sd">    **Under test it does not send** (:func:`under_test`; ``LIAISE_NOTIFY_ALLOW_UNDER_TEST=1``</span>
+<span class="sd">    overrides it for a test that has faked the transport): a test that forgets to inject a</span>
+<span class="sd">    fake ``notify_fn``, or a patch that cannot reach a name bound at import, must never</span>
+<span class="sd">    push a real notification. It returns False, as for an unset topic.</span>
 <span class="sd">    """</span>
     <span class="n">topic</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">topic_env</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">topic</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">if</span> <span class="n">under_test</span><span class="p">()</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ALLOW_UNDER_TEST_ENV</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"1"</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>

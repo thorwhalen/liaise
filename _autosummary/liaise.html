@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=785bba28"></script>
+    <script src="../_static/documentation_options.js?v=dc233e31"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.26" />
+  <meta name="docsearch:version" content="0.1.27" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -2303,6 +2303,10 @@ Raises <a class="reference internal" href="liaise.config.html#liaise.config.Conf
 <p>Returns whether it actually sent. No-ops (returns False) when <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code>
 is unset. Never raises — a notification failure must not take down a run
 that otherwise succeeded. Build <code class="code docutils literal notranslate"><span class="pre">body</span></code> with <code class="xref py py-func docutils literal notranslate"><span class="pre">notice_body()</span></code>.</p>
+<p><strong>Under test it does not send</strong> (<code class="xref py py-func docutils literal notranslate"><span class="pre">under_test()</span></code>; <code class="docutils literal notranslate"><span class="pre">LIAISE_NOTIFY_ALLOW_UNDER_TEST=1</span></code>
+overrides it for a test that has faked the transport): a test that forgets to inject a
+fake <code class="docutils literal notranslate"><span class="pre">notify_fn</span></code>, or a patch that cannot reach a name bound at import, must never
+push a real notification. It returns False, as for an unset topic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>

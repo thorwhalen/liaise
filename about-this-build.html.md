@@ -2,18 +2,20 @@
 
 # About this build
 
-This documentation was built on **2026-12-02 18:12 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa257</code></a> on branch <code>main</code>, for **liaise 0.1.26** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 00:06 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbac</code></a> on branch <code>main</code>, for **liaise 0.1.27** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install liaise` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/8dfa2577ee478b319178a4c58acdcf50db00cb39"><code>8dfa2577ee478b319178a4c58acdcf50db00cb39</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
-| Tags at this commit | <code>0.1.26</code>                                                                                                                                      |
+| Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
 | Remote              | <code>https://github.com/thorwhalen/liaise</code>                                                                                                        |
 
@@ -22,15 +24,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/liaise</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/46936130466">46936130466</a>    |
+| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/47585806252">47585806252</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>0fa218e381bc7e0457dcf0f0c1729e194d36f045</code> (in the history of the built commit) |
+| Event commit | <code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +51,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/liaise/0.1.26/">0.1.26</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/liaise/0.1.28/">0.1.28</a>, newer than the documented version (0.1.27).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 8dfa2577ee478b319178a4c58acdcf50db00cb39
-pip install "epythet==0.2.25"
+git checkout 418dbacb9fbe03f0e6366a27ce593dbe9dbdd543
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
