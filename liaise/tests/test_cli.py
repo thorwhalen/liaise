@@ -183,6 +183,7 @@ def test_run_notifies_through_the_configured_ntfy_topic_variable(root, monkeypat
     config.write_text(config.read_text() + '\n[notify]\nntfy_topic_env = "EXAMPLE_NTFY_TOPIC"\n')
     monkeypatch.delenv("LIAISE_NTFY_TOPIC", raising=False)
     monkeypatch.setenv("EXAMPLE_NTFY_TOPIC", "example-topic")
+    monkeypatch.setenv("LIAISE_NOTIFY_ALLOW_UNDER_TEST", "1")  # urlopen is faked below
 
     class StartFails(EchoProcessor):
         def start(self, job):
@@ -442,3 +443,27 @@ def test_run_passes_its_resolver_workspace_and_triage_to_the_tick(root, monkeypa
 
     cli.run(root=str(root), once=True, dry_run=True, **_fakes(root))
     assert ("resolver" in seen, "workspace" in seen, seen["triage"]) == (False, False, None)  # the tick's own defaults
+
+
+def test_a_run_that_forgets_its_fake_notifier_sends_nothing_under_pytest(root, monkeypatch):
+    """The call site binds ``notify`` by name, so patching the module cannot reach it:
+    the guard in the sender is what holds (liaise#76)."""
+    config = root / "config.toml"
+    config.write_text(config.read_text() + '\n[notify]\nntfy_topic_env = "EXAMPLE_NTFY_TOPIC"\n')
+    monkeypatch.setenv("EXAMPLE_NTFY_TOPIC", "example-topic")
+    monkeypatch.delenv("LIAISE_NOTIFY_ALLOW_UNDER_TEST", raising=False)
+
+    class StartFails(EchoProcessor):
+        def start(self, job):
+            raise RuntimeError("the spawn failed")
+
+    github = FakeGitHubChannel(clock=lambda: NOW)
+    github.add_issue(
+        REPO, 1, author="pat", title="Search", body="Search skips accents.", labels=["partner:pat"],
+        created_at=NOW - timedelta(hours=1),
+    )
+    fakes = _fakes(root, registry=demo_registry(github=github), processor=StartFails())
+    del fakes["notify_fn"]
+    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
+        cli.run(root=str(root), once=True, store={}, **fakes)
+    urlopen.assert_not_called()

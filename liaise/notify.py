@@ -34,6 +34,12 @@ from liaise.model import require_one_of
 DFLT_TOPIC_ENV = DFLT_NTFY_TOPIC_ENV
 DFLT_NTFY_BASE_URL = "https://ntfy.sh"
 
+#: Set in a process that must not send a real push (a test run, a rehearsal): any value.
+UNDER_TEST_ENV = "LIAISE_NOTIFY_UNDER_TEST"
+#: ``1`` lets :func:`notify` send although it is under test: for a test that has faked
+#: the transport (``liaise.notify.urllib.request.urlopen``) and checks what goes out.
+ALLOW_UNDER_TEST_ENV = "LIAISE_NOTIFY_ALLOW_UNDER_TEST"
+
 #: The events an operator notification is about, as its body names them.
 NOTICE_ESCALATION = "escalation"
 NOTICE_NO_CHANNEL = "no channel to reach the reporter"
@@ -174,6 +180,16 @@ def notice_body(
     return "\n".join(lines)
 
 
+def under_test() -> bool:
+    """Whether this process is a test run: pytest is running a test, or the owner said so.
+
+    >>> import os
+    >>> under_test() == bool(os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get(UNDER_TEST_ENV))
+    True
+    """
+    return bool(os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get(UNDER_TEST_ENV))
+
+
 def notify(
     title: str,
     body: str,
@@ -187,9 +203,16 @@ def notify(
     Returns whether it actually sent. No-ops (returns False) when `topic_env`
     is unset. Never raises — a notification failure must not take down a run
     that otherwise succeeded. Build `body` with :func:`notice_body`.
+
+    **Under test it does not send** (:func:`under_test`; ``LIAISE_NOTIFY_ALLOW_UNDER_TEST=1``
+    overrides it for a test that has faked the transport): a test that forgets to inject a
+    fake ``notify_fn``, or a patch that cannot reach a name bound at import, must never
+    push a real notification. It returns False, as for an unset topic.
     """
     topic = os.environ.get(topic_env)
     if not topic:
+        return False
+    if under_test() and os.environ.get(ALLOW_UNDER_TEST_ENV) != "1":
         return False
     try:
         request = urllib.request.Request(
