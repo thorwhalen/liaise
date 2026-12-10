@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=be2741c3" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../../_static/documentation_options.js?v=34399df3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -951,7 +951,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="Finding">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Finding">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Finding">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Finding</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Something a detector found in a message: never the matched text.</span>
@@ -975,7 +975,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">part</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="Finding.to_dict">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Finding.to_dict">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Finding.to_dict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The finding as a JSON-ready dict; ``part`` only when it names one."""</span>
         <span class="k">return</span> <span class="p">{</span>
@@ -995,7 +995,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="FingerprintKeyError">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.FingerprintKeyError">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.FingerprintKeyError">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">FingerprintKeyError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The fingerprint key file exists but cannot be used."""</span></div>
 
@@ -1050,7 +1050,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="visible">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.visible">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.visible">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">visible</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``text`` with each invisible or control character written as ``&lt;U+XXXX&gt;``.</span>
 
@@ -1145,7 +1145,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="View">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.View">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.View">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">View</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``text`` derived from ``source``, and where each of its characters came from.</span>
@@ -1160,28 +1160,28 @@ window.runMermaid = runMermaid;</script>
     <span class="n">ends</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">array</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="View.start_of">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.View.start_of">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.View.start_of">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">start_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Where the source of ``text[index]`` starts."""</span>
         <span class="k">return</span> <span class="n">index</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">origins</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">origins</span><span class="p">[</span><span class="n">index</span><span class="p">]</span></div>
 
 
 <div class="viewcode-block" id="View.end_of">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.View.end_of">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.View.end_of">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">end_of</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Where the source of ``text[index]`` ends."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ends</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ends</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_of</span><span class="p">(</span><span class="n">index</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span></div>
 
 
 <div class="viewcode-block" id="View.source_span">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.View.source_span">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.View.source_span">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">source_span</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""The span of ``source`` that ``text[start:end]`` came from."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_of</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">end_of</span><span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="View.derive">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.View.derive">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.View.derive">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">derive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">origins</span><span class="p">:</span> <span class="n">array</span><span class="p">,</span> <span class="n">ends</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">array</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"View"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""A view of ``text``, whose characters came from this view's text at ``origins``</span>
 <span class="sd">        (to ``ends``, or one character each), mapped back to this view's source."""</span>
@@ -1248,7 +1248,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="render">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.render">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.render">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">View</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""``text`` as a Markdown or HTML reader sees it, or None when rendering changes nothing.</span>
 
@@ -1329,7 +1329,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="FoldedTerm">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.FoldedTerm">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.FoldedTerm">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">FoldedTerm</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A term as normalisation folds it, and where its own words break.</span>
@@ -1348,7 +1348,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="Normalised">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Normalised">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Normalised">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Normalised</span><span class="p">(</span><span class="n">View</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A reading of a message folded for matching terms.</span>
@@ -1362,7 +1362,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">reading_origins</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">array</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="Normalised.spans">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Normalised.spans">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Normalised.spans">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">spans</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">term</span><span class="p">:</span> <span class="n">FoldedTerm</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">whole_word</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
@@ -1478,7 +1478,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="normalise">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.normalise">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.normalise">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">normalise</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Normalised</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Fold ``text`` for matching, keeping where each folded character came from.</span>
 
@@ -1493,7 +1493,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="fold_term">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.fold_term">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.fold_term">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fold_term</span><span class="p">(</span><span class="n">term</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FoldedTerm</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``term`` folded as :func:`normalise` folds a message, with its word breaks."""</span>
     <span class="n">folded</span> <span class="o">=</span> <span class="n">normalise</span><span class="p">(</span><span class="n">term</span><span class="p">)</span>
@@ -1618,7 +1618,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="fingerprint_key">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.fingerprint_key">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.fingerprint_key">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fingerprint_key</span><span class="p">(</span>
     <span class="n">state_dir</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -1655,7 +1655,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="key_source">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.key_source">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.key_source">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">key_source</span><span class="p">(</span>
     <span class="n">state_dir</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -1708,7 +1708,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="Scan">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Scan">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Scan">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Scan</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""What detectors look at: the message, the disclosure and the terms, and the key.</span>
@@ -1770,7 +1770,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">key</span>
 
 <div class="viewcode-block" id="Scan.allows">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Scan.allows">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Scan.allows">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">allows</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether ``host`` is an allowlisted host or a subdomain of one."""</span>
         <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">host</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span>
@@ -1780,7 +1780,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="Scan.spans">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Scan.spans">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Scan.spans">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">spans</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">term</span><span class="p">:</span> <span class="n">FoldedTerm</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">whole_word</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
@@ -1798,7 +1798,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="p">{}</span>
 
 <div class="viewcode-block" id="Scan.fingerprint">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Scan.fingerprint">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Scan.fingerprint">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">fingerprint</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">end</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">fold</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">material</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1818,7 +1818,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="Scan.finding">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.Scan.finding">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.Scan.finding">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">finding</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -1855,7 +1855,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="chain">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.chain">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.chain">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">chain</span><span class="p">(</span><span class="o">*</span><span class="n">detectors</span><span class="p">:</span> <span class="n">Detector</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"chained"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Detector</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""One detector that yields the findings of ``detectors``, in order."""</span>
 
@@ -1904,7 +1904,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="secret_detector">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.secret_detector">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.secret_detector">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">secret_detector</span><span class="p">(</span><span class="n">rules</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">SecretRule</span><span class="p">]</span> <span class="o">=</span> <span class="n">SECRET_RULES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Detector</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A detector of ``rules``: a ``secret`` finding for each match, severity 5.</span>
 
@@ -1954,7 +1954,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="detect_canaries">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.detect_canaries">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect_canaries">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detect_canaries</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``canary`` finding, severity 5, wherever a canary term occurs, even inside a word:</span>
 <span class="sd">    a canary is unique by construction, so a match anywhere is the alarm."""</span>
@@ -2050,7 +2050,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="detect_vocabulary">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.detect_vocabulary">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect_vocabulary">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detect_vocabulary</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``vocabulary`` finding for each whole-word occurrence of a disclosure term whose</span>
 <span class="sd">    entity is not a person."""</span>
@@ -2059,7 +2059,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="detect_third_parties">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.detect_third_parties">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect_third_parties">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detect_third_parties</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``third_party`` finding for each whole-word occurrence of a person's disclosure</span>
 <span class="sd">    term, when that person is not a reader."""</span>
@@ -2114,7 +2114,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="link_words">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.link_words">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.link_words">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">link_words</span><span class="p">(</span><span class="n">destination</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The words of a link destination's path, query and fragment, one space apart.</span>
 
@@ -2143,7 +2143,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="detect_link_terms">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.detect_link_terms">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect_link_terms">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detect_link_terms</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``vocabulary`` or ``third_party`` finding, rule ``term-in-link``, for a disclosure</span>
 <span class="sd">    term a link or image destination spells out in its path, query or fragment only by</span>
@@ -2468,7 +2468,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_links">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_links">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_links">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_links</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""An ``exfiltration`` finding for each link or image whose host is not allowlisted.</span>
 
@@ -2513,7 +2513,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="link_urls">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.link_urls">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.link_urls">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">link_urls</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Every link and image destination in ``text``, in full, in order, each once.</span>
 
@@ -2614,7 +2614,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_base64_runs">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_base64_runs">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_base64_runs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_base64_runs</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""An ``exfiltration`` finding for each base64 or base64url run of at least</span>
 <span class="sd">    :data:`MIN_BASE64_RUN` characters, on one line or wrapped over several (indented or</span>
@@ -2640,7 +2640,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_hex_runs">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_hex_runs">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_hex_runs">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_hex_runs</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""An ``exfiltration`` finding for each run of at least :data:`MIN_HEX_RUN` hex digits</span>
 <span class="sd">    that mixes digits and letters."""</span>
@@ -2745,7 +2745,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_invisible_characters">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_invisible_characters">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_invisible_characters">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_invisible_characters</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""An ``exfiltration`` finding for each word holding invisible characters the text does</span>
 <span class="sd">    not need to render (see :func:`_needed_invisible`): zero-width spaces, direction</span>
@@ -2843,7 +2843,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_private_addresses">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_private_addresses">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_private_addresses">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_private_addresses</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""An ``exfiltration`` finding for each IPv4 or IPv6 address in</span>
 <span class="sd">    :data:`INTERNAL_NETWORKS`."""</span>
@@ -2864,7 +2864,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="PathRule">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.PathRule">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.PathRule">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">PathRule</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A local-path shape: ``rule`` names it in findings, ``pattern`` finds where it starts.</span>
@@ -2878,7 +2878,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">literals</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
 
 <div class="viewcode-block" id="PathRule.may_match">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.PathRule.may_match">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.PathRule.may_match">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">may_match</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Whether ``text`` holds one of :attr:`literals`, or the rule has none."""</span>
         <span class="k">return</span> <span class="n">_holds_a_literal</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">literals</span><span class="p">)</span></div>
@@ -2906,7 +2906,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="local_path_scanner">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.local_path_scanner">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.local_path_scanner">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">local_path_scanner</span><span class="p">(</span><span class="n">rules</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">PathRule</span><span class="p">]</span> <span class="o">=</span> <span class="n">LOCAL_PATH_RULES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Detector</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A check for ``rules``: an ``exfiltration`` finding spanning each path, from where</span>
 <span class="sd">    its rule matched to the end of the path. A match inside a path already found by the</span>
@@ -2956,7 +2956,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_personal_terms">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_personal_terms">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_personal_terms">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_personal_terms</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``personal`` finding for each whole-word occurrence of a personal term."""</span>
     <span class="k">for</span> <span class="n">term</span> <span class="ow">in</span> <span class="n">scan</span><span class="o">.</span><span class="n">personal_terms</span><span class="p">:</span>
@@ -2972,7 +2972,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="scan_email_addresses">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.scan_email_addresses">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan_email_addresses">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">scan_email_addresses</span><span class="p">(</span><span class="n">scan</span><span class="p">:</span> <span class="n">Scan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Finding</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""A ``personal`` finding for each email address."""</span>
     <span class="k">if</span> <span class="s2">"@"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">scan</span><span class="o">.</span><span class="n">text</span><span class="p">:</span>
@@ -3013,7 +3013,7 @@ window.runMermaid = runMermaid;</script>
 
 
 <div class="viewcode-block" id="detect">
-<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect.detect">[docs]</a>
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.detect">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">detect</span><span class="p">(</span>
     <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
@@ -3064,6 +3064,38 @@ window.runMermaid = runMermaid;</script>
         <span class="nb">sorted</span><span class="p">(</span><span class="n">found</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">end</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">rule</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">entity</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">))</span>
     <span class="p">)</span></div>
 
+
+
+<div class="viewcode-block" id="scan">
+<a class="viewcode-back" href="../../_autosummary/liaise.detect.html#liaise.scan">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">scan</span><span class="p">(</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">canary_terms</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">personal_terms</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">allowlist</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">key</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="nb">bytes</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Finding</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">""":func:`detect` for a caller with a draft and its protected terms, and no liaise case.</span>
+
+<span class="sd">    An outbound gate for any package: an empty result means nothing was found. A finding</span>
+<span class="sd">    names its ``rule`` and ``kind`` and where it is, never the matched text. With a finding</span>
+<span class="sd">    and no ``key``, the fingerprint key of liaise's state directory is created or read.</span>
+
+<span class="sd">    &gt;&gt;&gt; found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)</span>
+<span class="sd">    &gt;&gt;&gt; [(f.kind, f.rule, f.start, f.end) for f in found]  # doctest: +ELLIPSIS</span>
+<span class="sd">    [('canary', ..., 12, 21)]</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">detect</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">,</span>
+        <span class="n">disclosure</span><span class="o">=</span><span class="p">{},</span>
+        <span class="n">canary_terms</span><span class="o">=</span><span class="n">canary_terms</span><span class="p">,</span>
+        <span class="n">personal_terms</span><span class="o">=</span><span class="n">personal_terms</span><span class="p">,</span>
+        <span class="n">allowlist</span><span class="o">=</span><span class="n">allowlist</span><span class="p">,</span>
+        <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
 </pre></div>
 
                 </article>
@@ -3093,8 +3125,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -3106,7 +3138,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

@@ -62,6 +62,7 @@ liaise.detect
       local_path_scanner
       normalise
       render
+      scan
       scan_base64_runs
       scan_email_addresses
       scan_hex_runs

@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=be2741c3" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -651,31 +651,34 @@ share-alike source.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.render" title="liaise.detect.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a>(text)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text</span></code> as a Markdown or HTML reader sees it, or None when rendering changes nothing.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_base64_runs" title="liaise.detect.scan_base64_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_base64_runs</span></code></a>(scan)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan" title="liaise.detect.scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan</span></code></a>(text, *[, canary_terms, ...])</p></td>
+<td><p><a class="reference internal" href="#liaise.detect.detect" title="liaise.detect.detect"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect()</span></code></a> for a caller with a draft and its protected terms, and no liaise case.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_base64_runs" title="liaise.detect.scan_base64_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_base64_runs</span></code></a>(scan)</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each base64 or base64url run of at least <a class="reference internal" href="#liaise.detect.MIN_BASE64_RUN" title="liaise.detect.MIN_BASE64_RUN"><code class="xref py py-data docutils literal notranslate"><span class="pre">MIN_BASE64_RUN</span></code></a> characters, on one line or wrapped over several (indented or quoted too), that mixes digits, capitals and small letters, which encoded data does and a long word or path rarely does.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_email_addresses" title="liaise.detect.scan_email_addresses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_email_addresses</span></code></a>(scan)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_email_addresses" title="liaise.detect.scan_email_addresses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_email_addresses</span></code></a>(scan)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">personal</span></code> finding for each email address.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_hex_runs" title="liaise.detect.scan_hex_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_hex_runs</span></code></a>(scan)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_hex_runs" title="liaise.detect.scan_hex_runs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_hex_runs</span></code></a>(scan)</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each run of at least <a class="reference internal" href="#liaise.detect.MIN_HEX_RUN" title="liaise.detect.MIN_HEX_RUN"><code class="xref py py-data docutils literal notranslate"><span class="pre">MIN_HEX_RUN</span></code></a> hex digits that mixes digits and letters.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_invisible_characters" title="liaise.detect.scan_invisible_characters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_invisible_characters</span></code></a>(scan)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_invisible_characters" title="liaise.detect.scan_invisible_characters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_invisible_characters</span></code></a>(scan)</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each word holding invisible characters the text does not need to render (see <code class="xref py py-func docutils literal notranslate"><span class="pre">_needed_invisible()</span></code>): zero-width spaces, direction overrides, tag characters, variation selectors used to carry data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_links" title="liaise.detect.scan_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_links</span></code></a>(scan)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_links" title="liaise.detect.scan_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_links</span></code></a>(scan)</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each link or image whose host is not allowlisted.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_personal_terms" title="liaise.detect.scan_personal_terms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_personal_terms</span></code></a>(scan)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_personal_terms" title="liaise.detect.scan_personal_terms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_personal_terms</span></code></a>(scan)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">personal</span></code> finding for each whole-word occurrence of a personal term.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.scan_private_addresses" title="liaise.detect.scan_private_addresses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_private_addresses</span></code></a>(scan)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.scan_private_addresses" title="liaise.detect.scan_private_addresses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan_private_addresses</span></code></a>(scan)</p></td>
 <td><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each IPv4 or IPv6 address in <a class="reference internal" href="#liaise.detect.INTERNAL_NETWORKS" title="liaise.detect.INTERNAL_NETWORKS"><code class="xref py py-data docutils literal notranslate"><span class="pre">INTERNAL_NETWORKS</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.secret_detector" title="liaise.detect.secret_detector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">secret_detector</span></code></a>([rules])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.secret_detector" title="liaise.detect.secret_detector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">secret_detector</span></code></a>([rules])</p></td>
 <td><p>A detector of <code class="docutils literal notranslate"><span class="pre">rules</span></code>: a <code class="docutils literal notranslate"><span class="pre">secret</span></code> finding for each match, severity 5.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.detect.visible" title="liaise.detect.visible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">visible</span></code></a>(text)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.detect.visible" title="liaise.detect.visible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">visible</span></code></a>(text)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">text</span></code> with each invisible or control character written as <code class="docutils literal notranslate"><span class="pre">&lt;U+XXXX&gt;</span></code>.</p></td>
 </tr>
 </tbody>
@@ -1500,6 +1503,25 @@ are decoded. Each piece of markup is read once, so rendering is linear in the te
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="liaise.detect.scan">
+<span class="sig-prename descclassname"><span class="pre">liaise.detect.</span></span><span class="sig-name descname"><span class="pre">scan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">canary_terms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">personal_terms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowlist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/detect.html#scan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.detect.scan" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="#liaise.detect.detect" title="liaise.detect.detect"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect()</span></code></a> for a caller with a draft and its protected terms, and no liaise case.</p>
+<p>An outbound gate for any package: an empty result means nothing was found. A finding
+names its <code class="docutils literal notranslate"><span class="pre">rule</span></code> and <code class="docutils literal notranslate"><span class="pre">kind</span></code> and where it is, never the matched text. With a finding
+and no <code class="docutils literal notranslate"><span class="pre">key</span></code>, the fingerprint key of liaise’s state directory is created or read.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">found</span> <span class="o">=</span> <span class="n">scan</span><span class="p">(</span><span class="s2">"the word is Marmalade"</span><span class="p">,</span> <span class="n">canary_terms</span><span class="o">=</span><span class="p">[</span><span class="s2">"marmalade"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="sa">b</span><span class="s2">"k"</span> <span class="o">*</span> <span class="mi">32</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">f</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">rule</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">found</span><span class="p">]</span>
+<span class="go">[('canary', ..., 12, 21)]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="#liaise.detect.Finding" title="liaise.detect.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="liaise.detect.scan_base64_runs">
 <span class="sig-prename descclassname"><span class="pre">liaise.detect.</span></span><span class="sig-name descname"><span class="pre">scan_base64_runs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scan</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/detect.html#scan_base64_runs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.detect.scan_base64_runs" title="Link to this definition">#</a></dt>
 <dd><p>An <code class="docutils literal notranslate"><span class="pre">exfiltration</span></code> finding for each base64 or base64url run of at least
@@ -1758,6 +1780,7 @@ override or a terminal escape shows as what it is, where it is.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.local_path_scanner"><code class="docutils literal notranslate"><span class="pre">local_path_scanner()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.normalise"><code class="docutils literal notranslate"><span class="pre">normalise()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.render"><code class="docutils literal notranslate"><span class="pre">render()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.scan"><code class="docutils literal notranslate"><span class="pre">scan()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.scan_base64_runs"><code class="docutils literal notranslate"><span class="pre">scan_base64_runs()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.scan_email_addresses"><code class="docutils literal notranslate"><span class="pre">scan_email_addresses()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.detect.scan_hex_runs"><code class="docutils literal notranslate"><span class="pre">scan_hex_runs()</span></code></a></li>
@@ -1792,8 +1815,8 @@ override or a terminal escape shows as what it is, where it is.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1805,7 +1828,7 @@ override or a terminal escape shows as what it is, where it is.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

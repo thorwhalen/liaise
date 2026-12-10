@@ -23,6 +23,7 @@
       resolve_person
       run_gate
       run_once
+      scan
       status_lines
       unhold
    

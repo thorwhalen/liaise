@@ -1,4 +1,4 @@
-> built 2026-12-06 00:06 UTC from 418dbac (main) · liaise 0.1.27. Details: build_info.json
+> built 2026-12-10 04:47 UTC from 944ca03 (main) · liaise 0.1.28. Details: build_info.json
 
 # index.html.md
 
@@ -1934,6 +1934,7 @@ share-alike source.
 | [`local_path_scanner`](_autosummary/liaise.detect.html.md#liaise.detect.local_path_scanner)([rules])                       | A check for `rules`: an `exfiltration` finding spanning each path, from where its rule matched to the end of the path.                                                                                                                                                                                                                                                                                                        |
 | [`normalise`](_autosummary/liaise.detect.html.md#liaise.detect.normalise)(text)                                   | Fold `text` for matching, keeping where each folded character came from.                                                                                                                                                                                                                                                                                                                                                      |
 | [`render`](_autosummary/liaise.detect.html.md#liaise.detect.render)(text)                                      | `text` as a Markdown or HTML reader sees it, or None when rendering changes nothing.                                                                                                                                                                                                                                                                                                                                          |
+| [`scan`](_autosummary/liaise.detect.html.md#liaise.detect.scan)(text, \*[, canary_terms, ...])               | [`detect()`](_autosummary/liaise.detect.html.md#liaise.detect.detect) for a caller with a draft and its protected terms, and no liaise case.                                                                                                                                                                                                                                                                                              |
 | [`scan_base64_runs`](_autosummary/liaise.detect.html.md#liaise.detect.scan_base64_runs)(scan)                            | An `exfiltration` finding for each base64 or base64url run of at least [`MIN_BASE64_RUN`](_autosummary/liaise.detect.html.md#liaise.detect.MIN_BASE64_RUN) characters, on one line or wrapped over several (indented or quoted too), that mixes digits, capitals and small letters, which encoded data does and a long word or path rarely does.                                                                                                  |
 | [`scan_email_addresses`](_autosummary/liaise.detect.html.md#liaise.detect.scan_email_addresses)(scan)                        | A `personal` finding for each email address.                                                                                                                                                                                                                                                                                                                                                                                  |
 | [`scan_hex_runs`](_autosummary/liaise.detect.html.md#liaise.detect.scan_hex_runs)(scan)                               | An `exfiltration` finding for each run of at least [`MIN_HEX_RUN`](_autosummary/liaise.detect.html.md#liaise.detect.MIN_HEX_RUN) hex digits that mixes digits and letters.                                                                                                                                                                                                                                                                     |
@@ -2544,6 +2545,23 @@ are decoded. Each piece of markup is read once, so rendering is linear in the te
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`View`](_autosummary/liaise.detect.html.md#liaise.detect.View)]
+
+### liaise.detect.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+
+[`detect()`](_autosummary/liaise.detect.html.md#liaise.detect.detect) for a caller with a draft and its protected terms, and no liaise case.
+
+An outbound gate for any package: an empty result means nothing was found. A finding
+names its `rule` and `kind` and where it is, never the matched text. With a finding
+and no `key`, the fingerprint key of liaise’s state directory is created or read.
+
+```pycon
+>>> found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)
+>>> [(f.kind, f.rule, f.start, f.end) for f in found]
+[('canary', ..., 12, 21)]
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Finding`](_autosummary/liaise.detect.html.md#liaise.detect.Finding), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### liaise.detect.scan_base64_runs(scan)
 
@@ -4007,26 +4025,30 @@ processor runs, and carries out their outcomes through the outbound gate
 ([`run_gate()`](_autosummary/liaise.html.md#liaise.run_gate)). `liaise run --once --dry-run` prints one tick’s plan and changes
 nothing.
 
+Names are imported on first use, so `import liaise.detect` (the outbound detectors, and
+[`scan()`](_autosummary/liaise.detect.html.md#liaise.detect.scan)) does not load the channel stack.
+
 ### Functions
 
-| [`authorize`](_autosummary/liaise.html.md#liaise.authorize)(message, subject, permission, \*[, ...])   | Whether `message` may exercise `permission` on `subject`, by the label-as-claim rule.                                                       |
-|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| [`default_ledger_store`](_autosummary/liaise.html.md#liaise.default_ledger_store)(state_dir)                      | The default ledger store: one JSON file per key in `<state_dir>/ledger`.                                                                    |
-| [`evaluate`](_autosummary/liaise.html.md#liaise.evaluate)(outbound, \*, audience, disclosure, ...)    | The [`Verdict`](_autosummary/liaise.html.md#liaise.Verdict) for `outbound`, through every rule of the table.                               |
-| [`hold`](_autosummary/liaise.html.md#liaise.hold)(ledger, scope, \*[, mode, reason, ...])         | Put a `mode` hold on `scope`, replacing any hold already there, and return it.                                                              |
-| [`intake`](_autosummary/liaise.html.md#liaise.intake)(subject, ledger, \*[, registry, ...])         | Take in what arrived on `subject`'s bindings since the ledger's cursors.                                                                    |
-| [`load_global_config`](_autosummary/liaise.html.md#liaise.load_global_config)([root])                           | Load `<root>/config.toml` into a [`GlobalConfig`](_autosummary/liaise.html.md#liaise.GlobalConfig), defaults applied.                           |
-| [`load_subjects`](_autosummary/liaise.html.md#liaise.load_subjects)([root])                                | Every subject under `<root>/subjects/*.toml`, keyed by slug, in slug order.                                                                 |
-| [`migrate_config`](_autosummary/liaise.html.md#liaise.migrate_config)([root, apply, registry])              | Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.                                                        |
-| [`notify`](_autosummary/liaise.html.md#liaise.notify)(title, body, \*[, priority, ...])             | POST `body` to the ntfy topic named by the `topic_env` environment variable.                                                                |
-| [`outbound_policy`](_autosummary/liaise.html.md#liaise.outbound_policy)(outbound, ctx, \*[, ...])            | Hold back what the outbound policy (discussion §5.4) does not let go now.                                                                   |
-| [`parse_outcomes`](_autosummary/liaise.html.md#liaise.parse_outcomes)(structured_output)                    | The outcomes of a run's structured output, checked against `OUTCOME_SCHEMA`.                                                                |
-| [`plan_outcomes`](_autosummary/liaise.html.md#liaise.plan_outcomes)(case, outcomes, subject, \*, now)      | The actions that carry out `outcomes` on `case`, one group per outcome, in order.                                                           |
-| [`resolve_person`](_autosummary/liaise.html.md#liaise.resolve_person)(address, subject)                     | The person id `address` belongs to on `subject`, or None.                                                                                   |
-| [`run_gate`](_autosummary/liaise.html.md#liaise.run_gate)(outbound, ctx, \*[, outbound_filters])      | Run `outbound` through every one of `outbound_filters`, in order, and decide.                                                               |
-| [`run_once`](_autosummary/liaise.html.md#liaise.run_once)(subjects, store, \*, global_config)         | One tick over `subjects` (slug to [`Subject`](_autosummary/liaise.subjects.html.md#liaise.subjects.Subject)), on the ledger `store`. |
-| [`status_lines`](_autosummary/liaise.html.md#liaise.status_lines)(subjects, store, \*, global_config)     | What `liaise status` prints: what the ledger in `store` says, read only.                                                                    |
-| [`unhold`](_autosummary/liaise.html.md#liaise.unhold)(ledger, scope)                                | Lift the hold on `scope`, whoever set it; True when there was one.                                                                          |
+| [`authorize`](_autosummary/liaise.html.md#liaise.authorize)(message, subject, permission, \*[, ...])   | Whether `message` may exercise `permission` on `subject`, by the label-as-claim rule.                                                                 |
+|-------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`default_ledger_store`](_autosummary/liaise.html.md#liaise.default_ledger_store)(state_dir)                      | The default ledger store: one JSON file per key in `<state_dir>/ledger`.                                                                              |
+| [`evaluate`](_autosummary/liaise.html.md#liaise.evaluate)(outbound, \*, audience, disclosure, ...)    | The [`Verdict`](_autosummary/liaise.html.md#liaise.Verdict) for `outbound`, through every rule of the table.                                         |
+| [`hold`](_autosummary/liaise.html.md#liaise.hold)(ledger, scope, \*[, mode, reason, ...])         | Put a `mode` hold on `scope`, replacing any hold already there, and return it.                                                                        |
+| [`intake`](_autosummary/liaise.html.md#liaise.intake)(subject, ledger, \*[, registry, ...])         | Take in what arrived on `subject`'s bindings since the ledger's cursors.                                                                              |
+| [`load_global_config`](_autosummary/liaise.html.md#liaise.load_global_config)([root])                           | Load `<root>/config.toml` into a [`GlobalConfig`](_autosummary/liaise.html.md#liaise.GlobalConfig), defaults applied.                                     |
+| [`load_subjects`](_autosummary/liaise.html.md#liaise.load_subjects)([root])                                | Every subject under `<root>/subjects/*.toml`, keyed by slug, in slug order.                                                                           |
+| [`migrate_config`](_autosummary/liaise.html.md#liaise.migrate_config)([root, apply, registry])              | Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.                                                                  |
+| [`notify`](_autosummary/liaise.html.md#liaise.notify)(title, body, \*[, priority, ...])             | POST `body` to the ntfy topic named by the `topic_env` environment variable.                                                                          |
+| [`outbound_policy`](_autosummary/liaise.html.md#liaise.outbound_policy)(outbound, ctx, \*[, ...])            | Hold back what the outbound policy (discussion §5.4) does not let go now.                                                                             |
+| [`parse_outcomes`](_autosummary/liaise.html.md#liaise.parse_outcomes)(structured_output)                    | The outcomes of a run's structured output, checked against `OUTCOME_SCHEMA`.                                                                          |
+| [`plan_outcomes`](_autosummary/liaise.html.md#liaise.plan_outcomes)(case, outcomes, subject, \*, now)      | The actions that carry out `outcomes` on `case`, one group per outcome, in order.                                                                     |
+| [`resolve_person`](_autosummary/liaise.html.md#liaise.resolve_person)(address, subject)                     | The person id `address` belongs to on `subject`, or None.                                                                                             |
+| [`run_gate`](_autosummary/liaise.html.md#liaise.run_gate)(outbound, ctx, \*[, outbound_filters])      | Run `outbound` through every one of `outbound_filters`, in order, and decide.                                                                         |
+| [`run_once`](_autosummary/liaise.html.md#liaise.run_once)(subjects, store, \*, global_config)         | One tick over `subjects` (slug to [`Subject`](_autosummary/liaise.subjects.html.md#liaise.subjects.Subject)), on the ledger `store`.           |
+| [`scan`](_autosummary/liaise.html.md#liaise.scan)(text, \*[, canary_terms, ...])                  | [`detect()`](_autosummary/liaise.detect.html.md#module-liaise.detect) for a caller with a draft and its protected terms, and no liaise case. |
+| [`status_lines`](_autosummary/liaise.html.md#liaise.status_lines)(subjects, store, \*, global_config)     | What `liaise status` prints: what the ledger in `store` says, read only.                                                                              |
+| [`unhold`](_autosummary/liaise.html.md#liaise.unhold)(ledger, scope)                                | Lift the hold on `scope`, whoever set it; True when there was one.                                                                                    |
 
 ### Classes
 
@@ -5471,6 +5493,23 @@ it) and stamps its start and end in `store`.
 
 * **Return type:**
   [`TickReport`](_autosummary/liaise.tick.html.md#liaise.tick.TickReport)
+
+### liaise.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+
+[`detect()`](_autosummary/liaise.detect.html.md#module-liaise.detect) for a caller with a draft and its protected terms, and no liaise case.
+
+An outbound gate for any package: an empty result means nothing was found. A finding
+names its `rule` and `kind` and where it is, never the matched text. With a finding
+and no `key`, the fingerprint key of liaise’s state directory is created or read.
+
+```pycon
+>>> found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)
+>>> [(f.kind, f.rule, f.start, f.end) for f in found]
+[('canary', ..., 12, 21)]
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Finding`](_autosummary/liaise.detect.html.md#liaise.detect.Finding), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### liaise.status_lines(subjects, store, , global_config, now=None, recent=5)
 
@@ -11889,18 +11928,18 @@ The shared checkout `subject` works in, or None when its file names no workspace
 
 # About this build
 
-This documentation was built on **2026-12-06 00:06 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbac</code></a> on branch <code>main</code>, for **liaise 0.1.27** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 04:47 UTC** from commit <a href="https://github.com/thorwhalen/liaise/commit/944ca03542da033359f7d9365908b3009a755248"><code>944ca03</code></a> on branch <code>main</code>, for **liaise 0.1.28** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install liaise` gives newer code than these docs describe.
+- The documented version (0.1.28) is behind the latest release on PyPI (0.1.29): `pip install liaise` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                          |
 |---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/418dbacb9fbe03f0e6366a27ce593dbe9dbdd543"><code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/liaise/commit/944ca03542da033359f7d9365908b3009a755248"><code>944ca03542da033359f7d9365908b3009a755248</code></a> |
 | Branch              | <code>main</code>                                                                                                                                        |
 | Tags at this commit | none                                                                                                                                                     |
 | Working tree        | clean                                                                                                                                                    |
@@ -11911,9 +11950,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/liaise</code>                                                             |
-| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/47585806252">47585806252</a>    |
+| Run          | <a href="https://github.com/thorwhalen/liaise/actions/runs/48474306488">48474306488</a>    |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>418dbacb9fbe03f0e6366a27ce593dbe9dbdd543</code> (in the history of the built commit) |
+| Event commit | <code>944ca03542da033359f7d9365908b3009a755248</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -11938,13 +11977,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/liaise/0.1.28/">0.1.28</a>, newer than the documented version (0.1.27).
+Latest release: <a href="https://pypi.org/project/liaise/0.1.29/">0.1.29</a>, newer than the documented version (0.1.28).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 418dbacb9fbe03f0e6366a27ce593dbe9dbdd543
+git checkout 944ca03542da033359f7d9365908b3009a755248
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -9,26 +9,30 @@ processor runs, and carries out their outcomes through the outbound gate
 ([`run_gate()`](#liaise.run_gate)). `liaise run --once --dry-run` prints one tick’s plan and changes
 nothing.
 
+Names are imported on first use, so `import liaise.detect` (the outbound detectors, and
+[`scan()`](liaise.detect.html.md#liaise.detect.scan)) does not load the channel stack.
+
 ### Functions
 
-| [`authorize`](#liaise.authorize)(message, subject, permission, \*[, ...])   | Whether `message` may exercise `permission` on `subject`, by the label-as-claim rule.                                                       |
-|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| [`default_ledger_store`](#liaise.default_ledger_store)(state_dir)                      | The default ledger store: one JSON file per key in `<state_dir>/ledger`.                                                                    |
-| [`evaluate`](#liaise.evaluate)(outbound, \*, audience, disclosure, ...)    | The [`Verdict`](#liaise.Verdict) for `outbound`, through every rule of the table.                               |
-| [`hold`](#liaise.hold)(ledger, scope, \*[, mode, reason, ...])         | Put a `mode` hold on `scope`, replacing any hold already there, and return it.                                                              |
-| [`intake`](#liaise.intake)(subject, ledger, \*[, registry, ...])         | Take in what arrived on `subject`'s bindings since the ledger's cursors.                                                                    |
-| [`load_global_config`](#liaise.load_global_config)([root])                           | Load `<root>/config.toml` into a [`GlobalConfig`](#liaise.GlobalConfig), defaults applied.                           |
-| [`load_subjects`](#liaise.load_subjects)([root])                                | Every subject under `<root>/subjects/*.toml`, keyed by slug, in slug order.                                                                 |
-| [`migrate_config`](#liaise.migrate_config)([root, apply, registry])              | Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.                                                        |
-| [`notify`](#liaise.notify)(title, body, \*[, priority, ...])             | POST `body` to the ntfy topic named by the `topic_env` environment variable.                                                                |
-| [`outbound_policy`](#liaise.outbound_policy)(outbound, ctx, \*[, ...])            | Hold back what the outbound policy (discussion §5.4) does not let go now.                                                                   |
-| [`parse_outcomes`](#liaise.parse_outcomes)(structured_output)                    | The outcomes of a run's structured output, checked against `OUTCOME_SCHEMA`.                                                                |
-| [`plan_outcomes`](#liaise.plan_outcomes)(case, outcomes, subject, \*, now)      | The actions that carry out `outcomes` on `case`, one group per outcome, in order.                                                           |
-| [`resolve_person`](#liaise.resolve_person)(address, subject)                     | The person id `address` belongs to on `subject`, or None.                                                                                   |
-| [`run_gate`](#liaise.run_gate)(outbound, ctx, \*[, outbound_filters])      | Run `outbound` through every one of `outbound_filters`, in order, and decide.                                                               |
-| [`run_once`](#liaise.run_once)(subjects, store, \*, global_config)         | One tick over `subjects` (slug to [`Subject`](liaise.subjects.html.md#liaise.subjects.Subject)), on the ledger `store`. |
-| [`status_lines`](#liaise.status_lines)(subjects, store, \*, global_config)     | What `liaise status` prints: what the ledger in `store` says, read only.                                                                    |
-| [`unhold`](#liaise.unhold)(ledger, scope)                                | Lift the hold on `scope`, whoever set it; True when there was one.                                                                          |
+| [`authorize`](#liaise.authorize)(message, subject, permission, \*[, ...])   | Whether `message` may exercise `permission` on `subject`, by the label-as-claim rule.                                                                 |
+|-------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`default_ledger_store`](#liaise.default_ledger_store)(state_dir)                      | The default ledger store: one JSON file per key in `<state_dir>/ledger`.                                                                              |
+| [`evaluate`](#liaise.evaluate)(outbound, \*, audience, disclosure, ...)    | The [`Verdict`](#liaise.Verdict) for `outbound`, through every rule of the table.                                         |
+| [`hold`](#liaise.hold)(ledger, scope, \*[, mode, reason, ...])         | Put a `mode` hold on `scope`, replacing any hold already there, and return it.                                                                        |
+| [`intake`](#liaise.intake)(subject, ledger, \*[, registry, ...])         | Take in what arrived on `subject`'s bindings since the ledger's cursors.                                                                              |
+| [`load_global_config`](#liaise.load_global_config)([root])                           | Load `<root>/config.toml` into a [`GlobalConfig`](#liaise.GlobalConfig), defaults applied.                                     |
+| [`load_subjects`](#liaise.load_subjects)([root])                                | Every subject under `<root>/subjects/*.toml`, keyed by slug, in slug order.                                                                           |
+| [`migrate_config`](#liaise.migrate_config)([root, apply, registry])              | Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.                                                                  |
+| [`notify`](#liaise.notify)(title, body, \*[, priority, ...])             | POST `body` to the ntfy topic named by the `topic_env` environment variable.                                                                          |
+| [`outbound_policy`](#liaise.outbound_policy)(outbound, ctx, \*[, ...])            | Hold back what the outbound policy (discussion §5.4) does not let go now.                                                                             |
+| [`parse_outcomes`](#liaise.parse_outcomes)(structured_output)                    | The outcomes of a run's structured output, checked against `OUTCOME_SCHEMA`.                                                                          |
+| [`plan_outcomes`](#liaise.plan_outcomes)(case, outcomes, subject, \*, now)      | The actions that carry out `outcomes` on `case`, one group per outcome, in order.                                                                     |
+| [`resolve_person`](#liaise.resolve_person)(address, subject)                     | The person id `address` belongs to on `subject`, or None.                                                                                             |
+| [`run_gate`](#liaise.run_gate)(outbound, ctx, \*[, outbound_filters])      | Run `outbound` through every one of `outbound_filters`, in order, and decide.                                                                         |
+| [`run_once`](#liaise.run_once)(subjects, store, \*, global_config)         | One tick over `subjects` (slug to [`Subject`](liaise.subjects.html.md#liaise.subjects.Subject)), on the ledger `store`.           |
+| [`scan`](#liaise.scan)(text, \*[, canary_terms, ...])                  | [`detect()`](liaise.detect.html.md#module-liaise.detect) for a caller with a draft and its protected terms, and no liaise case. |
+| [`status_lines`](#liaise.status_lines)(subjects, store, \*, global_config)     | What `liaise status` prints: what the ledger in `store` says, read only.                                                                              |
+| [`unhold`](#liaise.unhold)(ledger, scope)                                | Lift the hold on `scope`, whoever set it; True when there was one.                                                                                    |
 
 ### Classes
 
@@ -1473,6 +1477,23 @@ it) and stamps its start and end in `store`.
 
 * **Return type:**
   [`TickReport`](liaise.tick.html.md#liaise.tick.TickReport)
+
+### liaise.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+
+[`detect()`](liaise.detect.html.md#module-liaise.detect) for a caller with a draft and its protected terms, and no liaise case.
+
+An outbound gate for any package: an empty result means nothing was found. A finding
+names its `rule` and `kind` and where it is, never the matched text. With a finding
+and no `key`, the fingerprint key of liaise’s state directory is created or read.
+
+```pycon
+>>> found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)
+>>> [(f.kind, f.rule, f.start, f.end) for f in found]
+[('canary', ..., 12, 21)]
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Finding`](liaise.detect.html.md#liaise.detect.Finding), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### liaise.status_lines(subjects, store, , global_config, now=None, recent=5)
 

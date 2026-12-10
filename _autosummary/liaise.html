@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=be2741c3" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -425,6 +425,8 @@ takes in what arrived as cases in the <a class="reference internal" href="#liais
 processor runs, and carries out their outcomes through the outbound gate
 (<a class="reference internal" href="#liaise.run_gate" title="liaise.run_gate"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_gate()</span></code></a>). <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">run</span> <span class="pre">--once</span> <span class="pre">--dry-run</span></code> prints one tick’s plan and changes
 nothing.</p>
+<p>Names are imported on first use, so <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">liaise.detect</span></code> (the outbound detectors, and
+<a class="reference internal" href="liaise.detect.html#liaise.detect.scan" title="liaise.detect.scan"><code class="xref py py-func docutils literal notranslate"><span class="pre">scan()</span></code></a>) does not load the channel stack.</p>
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -473,10 +475,13 @@ nothing.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.run_once" title="liaise.run_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_once</span></code></a>(subjects, store, *, global_config)</p></td>
 <td><p>One tick over <code class="docutils literal notranslate"><span class="pre">subjects</span></code> (slug to <a class="reference internal" href="liaise.subjects.html#liaise.subjects.Subject" title="liaise.subjects.Subject"><code class="xref py py-class docutils literal notranslate"><span class="pre">Subject</span></code></a>), on the ledger <code class="docutils literal notranslate"><span class="pre">store</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.status_lines" title="liaise.status_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status_lines</span></code></a>(subjects, store, *, global_config)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.scan" title="liaise.scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scan</span></code></a>(text, *[, canary_terms, ...])</p></td>
+<td><p><a class="reference internal" href="liaise.detect.html#module-liaise.detect" title="liaise.detect"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect()</span></code></a> for a caller with a draft and its protected terms, and no liaise case.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.status_lines" title="liaise.status_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status_lines</span></code></a>(subjects, store, *, global_config)</p></td>
 <td><p>What <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">status</span></code> prints: what the ledger in <code class="docutils literal notranslate"><span class="pre">store</span></code> says, read only.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.unhold" title="liaise.unhold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unhold</span></code></a>(ledger, scope)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.unhold" title="liaise.unhold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unhold</span></code></a>(ledger, scope)</p></td>
 <td><p>Lift the hold on <code class="docutils literal notranslate"><span class="pre">scope</span></code>, whoever set it; True when there was one.</p></td>
 </tr>
 </tbody>
@@ -2439,6 +2444,25 @@ it) and stamps its start and end in <code class="docutils literal notranslate"><
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="liaise.scan">
+<span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">scan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">canary_terms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">personal_terms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowlist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/detect.html#scan"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.scan" title="Link to this definition">#</a></dt>
+<dd><p><a class="reference internal" href="liaise.detect.html#module-liaise.detect" title="liaise.detect"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect()</span></code></a> for a caller with a draft and its protected terms, and no liaise case.</p>
+<p>An outbound gate for any package: an empty result means nothing was found. A finding
+names its <code class="docutils literal notranslate"><span class="pre">rule</span></code> and <code class="docutils literal notranslate"><span class="pre">kind</span></code> and where it is, never the matched text. With a finding
+and no <code class="docutils literal notranslate"><span class="pre">key</span></code>, the fingerprint key of liaise’s state directory is created or read.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">found</span> <span class="o">=</span> <span class="n">scan</span><span class="p">(</span><span class="s2">"the word is Marmalade"</span><span class="p">,</span> <span class="n">canary_terms</span><span class="o">=</span><span class="p">[</span><span class="s2">"marmalade"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="sa">b</span><span class="s2">"k"</span> <span class="o">*</span> <span class="mi">32</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">f</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">rule</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">found</span><span class="p">]</span>
+<span class="go">[('canary', ..., 12, 21)]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="liaise.detect.html#liaise.detect.Finding" title="liaise.detect.Finding"><code class="xref py py-class docutils literal notranslate"><span class="pre">Finding</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="liaise.status_lines">
 <span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">status_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subjects</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/tick.html#status_lines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.status_lines" title="Link to this definition">#</a></dt>
 <dd><p>What <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">status</span></code> prints: what the ledger in <code class="docutils literal notranslate"><span class="pre">store</span></code> says, read only.</p>
@@ -2799,6 +2823,7 @@ latest), the drafts waiting for the operator, the messages held in the outbox, a
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.resolve_person"><code class="docutils literal notranslate"><span class="pre">resolve_person()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.run_gate"><code class="docutils literal notranslate"><span class="pre">run_gate()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.run_once"><code class="docutils literal notranslate"><span class="pre">run_once()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.scan"><code class="docutils literal notranslate"><span class="pre">scan()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.status_lines"><code class="docutils literal notranslate"><span class="pre">status_lines()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.unhold"><code class="docutils literal notranslate"><span class="pre">unhold()</span></code></a></li>
 </ul>
@@ -2826,8 +2851,8 @@ latest), the drafts waiting for the operator, the messages held in the outbox, a
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2839,7 +2864,7 @@ latest), the drafts waiting for the operator, the messages held in the outbox, a
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

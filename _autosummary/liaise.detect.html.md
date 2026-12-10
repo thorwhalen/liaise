@@ -139,6 +139,7 @@ share-alike source.
 | [`local_path_scanner`](#liaise.detect.local_path_scanner)([rules])                       | A check for `rules`: an `exfiltration` finding spanning each path, from where its rule matched to the end of the path.                                                                                                                                                                                                                                                                                                        |
 | [`normalise`](#liaise.detect.normalise)(text)                                   | Fold `text` for matching, keeping where each folded character came from.                                                                                                                                                                                                                                                                                                                                                      |
 | [`render`](#liaise.detect.render)(text)                                      | `text` as a Markdown or HTML reader sees it, or None when rendering changes nothing.                                                                                                                                                                                                                                                                                                                                          |
+| [`scan`](#liaise.detect.scan)(text, \*[, canary_terms, ...])               | [`detect()`](#liaise.detect.detect) for a caller with a draft and its protected terms, and no liaise case.                                                                                                                                                                                                                                                                                              |
 | [`scan_base64_runs`](#liaise.detect.scan_base64_runs)(scan)                            | An `exfiltration` finding for each base64 or base64url run of at least [`MIN_BASE64_RUN`](#liaise.detect.MIN_BASE64_RUN) characters, on one line or wrapped over several (indented or quoted too), that mixes digits, capitals and small letters, which encoded data does and a long word or path rarely does.                                                                                                  |
 | [`scan_email_addresses`](#liaise.detect.scan_email_addresses)(scan)                        | A `personal` finding for each email address.                                                                                                                                                                                                                                                                                                                                                                                  |
 | [`scan_hex_runs`](#liaise.detect.scan_hex_runs)(scan)                               | An `exfiltration` finding for each run of at least [`MIN_HEX_RUN`](#liaise.detect.MIN_HEX_RUN) hex digits that mixes digits and letters.                                                                                                                                                                                                                                                                     |
@@ -749,6 +750,23 @@ are decoded. Each piece of markup is read once, so rendering is linear in the te
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`View`](#liaise.detect.View)]
+
+### liaise.detect.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+
+[`detect()`](#liaise.detect.detect) for a caller with a draft and its protected terms, and no liaise case.
+
+An outbound gate for any package: an empty result means nothing was found. A finding
+names its `rule` and `kind` and where it is, never the matched text. With a finding
+and no `key`, the fingerprint key of liaise’s state directory is created or read.
+
+```pycon
+>>> found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)
+>>> [(f.kind, f.rule, f.start, f.end) for f in found]
+[('canary', ..., 12, 21)]
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Finding`](#liaise.detect.Finding), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
 ### liaise.detect.scan_base64_runs(scan)
 
