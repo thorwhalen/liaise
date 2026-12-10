@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=34399df3"></script>
+    <script src="../../_static/documentation_options.js?v=904119ea"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.28" />
+  <meta name="docsearch:version" content="0.1.29" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -756,8 +756,10 @@ window.runMermaid = runMermaid;</script>
     <span class="n">PUBLIC_DURABILITY</span><span class="p">,</span>
     <span class="n">PUBLIC_WIDENING</span><span class="p">,</span>
     <span class="n">REF_RE</span><span class="p">,</span>
+    <span class="n">PENDING_INVITATION</span><span class="p">,</span>
     <span class="n">SECURITY_MANAGERS</span><span class="p">,</span>
     <span class="n">UNLISTED_COLLABORATORS</span><span class="p">,</span>
+    <span class="n">UNLISTED_INVITATIONS</span><span class="p">,</span>
     <span class="n">WATCHERS</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">correspond.channels.webinbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Site</span><span class="p">,</span> <span class="n">WebInbox</span><span class="p">,</span> <span class="n">sign_identity</span><span class="p">,</span> <span class="n">verify_identity</span>
@@ -858,6 +860,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    gave one its own. The default is a private repository its owner (a user) owns, whose</span>
 <span class="sd">    audience is ``named`` and so neither public nor organisation-wide; a test of the gate on a</span>
 <span class="sd">    public repository says so.</span>
+
+<span class="sd">    The account administers no repository, so a restricted one's collaborators and pending</span>
+<span class="sd">    invitations are unlisted classes; :meth:`administer` makes one it can list.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -874,6 +879,7 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">clock</span> <span class="o">=</span> <span class="n">clock</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_visibility</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_default_visibility</span> <span class="o">=</span> <span class="n">_checked_visibility</span><span class="p">(</span><span class="n">visibility</span><span class="p">,</span> <span class="n">owner_type</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_invited</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># of the administered repositories</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">sent</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">ConversationRef</span><span class="p">,</span> <span class="n">Draft</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">send_error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ChannelError</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_posts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Post</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
@@ -946,6 +952,14 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_visibility</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_checked_visibility</span><span class="p">(</span><span class="n">visibility</span><span class="p">,</span> <span class="n">owner_type</span> <span class="ow">or</span> <span class="n">current</span><span class="p">)</span></div>
 
 
+<div class="viewcode-block" id="FakeGitHubChannel.administer">
+<a class="viewcode-back" href="../../_autosummary/liaise.testing.html#liaise.testing.FakeGitHubChannel.administer">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">administer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">repo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">invited</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Let the account administer ``repo``: it lists its collaborators (none) and pending</span>
+<span class="sd">        invitations, and each login in ``invited`` is a reader with a pending invitation."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_invited</span><span class="p">[</span><span class="n">repo</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">invited</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="FakeGitHubChannel.audience">
 <a class="viewcode-back" href="../../_autosummary/liaise.testing.html#liaise.testing.FakeGitHubChannel.audience">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">audience</span><span class="p">(</span>
@@ -976,7 +990,16 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">by_user</span> <span class="o">=</span> <span class="n">visibility</span> <span class="o">==</span> <span class="s2">"private"</span> <span class="ow">and</span> <span class="n">owner_type</span> <span class="o">==</span> <span class="n">USER_OWNER</span>
-        <span class="n">classes</span> <span class="o">=</span> <span class="p">[</span><span class="n">WATCHERS</span><span class="p">,</span> <span class="n">APPS_AND_WEBHOOKS</span><span class="p">,</span> <span class="n">UNLISTED_COLLABORATORS</span><span class="p">]</span>
+        <span class="n">classes</span> <span class="o">=</span> <span class="p">[</span><span class="n">WATCHERS</span><span class="p">,</span> <span class="n">APPS_AND_WEBHOOKS</span><span class="p">]</span>
+        <span class="n">readers</span> <span class="o">=</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_identity</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">is_self</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span> <span class="k">if</span> <span class="n">by_user</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="n">invited</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_invited</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">invited</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">classes</span> <span class="o">+=</span> <span class="p">[</span><span class="n">UNLISTED_COLLABORATORS</span><span class="p">,</span> <span class="n">UNLISTED_INVITATIONS</span><span class="p">]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">readers</span> <span class="o">+=</span> <span class="p">[</span>
+                <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_identity</span><span class="p">(</span><span class="n">login</span><span class="p">,</span> <span class="n">is_self</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">authority</span><span class="o">=</span><span class="n">PENDING_INVITATION</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">login</span> <span class="ow">in</span> <span class="n">invited</span>
+            <span class="p">]</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">by_user</span><span class="p">:</span>
             <span class="n">classes</span> <span class="o">+=</span> <span class="p">[</span><span class="n">SECURITY_MANAGERS</span><span class="p">,</span> <span class="n">BASE_PERMISSION_DEFAULT</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">visibility</span> <span class="o">==</span> <span class="s2">"internal"</span><span class="p">:</span>
@@ -986,8 +1009,9 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">Audience</span><span class="p">(</span>
             <span class="n">ref</span><span class="o">=</span><span class="n">ref</span><span class="o">.</span><span class="n">encoded</span><span class="p">,</span>
             <span class="n">scope</span><span class="o">=</span><span class="n">Scope</span><span class="o">.</span><span class="n">NAMED</span> <span class="k">if</span> <span class="n">by_user</span> <span class="k">else</span> <span class="n">Scope</span><span class="o">.</span><span class="n">ORG</span><span class="p">,</span>
-            <span class="n">readers</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_identity</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">is_self</span><span class="o">=</span><span class="kc">False</span><span class="p">),)</span> <span class="k">if</span> <span class="n">by_user</span> <span class="k">else</span> <span class="p">(),</span>
+            <span class="n">readers</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">readers</span><span class="p">),</span>
             <span class="n">classes</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">classes</span><span class="p">),</span>
+            <span class="n">external</span><span class="o">=</span><span class="kc">True</span> <span class="k">if</span> <span class="n">by_user</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">readers</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
             <span class="n">durability</span><span class="o">=</span><span class="n">PRIVATE_DURABILITY</span><span class="p">,</span>
             <span class="n">widening</span><span class="o">=</span><span class="n">PRIVATE_WIDENING</span><span class="p">,</span>
             <span class="n">evidence</span><span class="o">=</span><span class="n">evidence</span><span class="p">,</span>

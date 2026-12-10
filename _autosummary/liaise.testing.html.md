@@ -81,6 +81,9 @@ gave one its own. The default is a private repository its owner (a user) owns, w
 audience is `named` and so neither public nor organisation-wide; a test of the gate on a
 public repository says so.
 
+The account administers no repository, so a restricted one’s collaborators and pending
+invitations are unlisted classes; [`administer()`](#liaise.testing.FakeGitHubChannel.administer) makes one it can list.
+
 #### add_comment(repo, number, , author, body, created_at, edited_at=None, is_self=False)
 
 Seed a comment on the seeded issue `repo#number`; the next poll yields it.
@@ -103,6 +106,14 @@ an issue already seeded.
 
 * **Return type:**
   `Message`
+
+#### administer(repo, , invited=())
+
+Let the account administer `repo`: it lists its collaborators (none) and pending
+invitations, and each login in `invited` is a reader with a pending invitation.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 #### audience(ref, , draft=None)
 

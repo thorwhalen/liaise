@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=34399df3"></script>
+    <script src="../_static/documentation_options.js?v=904119ea"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.28" />
+  <meta name="docsearch:version" content="0.1.29" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -524,6 +524,8 @@ from its visibility: <code class="docutils literal notranslate"><span class="pre
 gave one its own. The default is a private repository its owner (a user) owns, whose
 audience is <code class="docutils literal notranslate"><span class="pre">named</span></code> and so neither public nor organisation-wide; a test of the gate on a
 public repository says so.</p>
+<p>The account administers no repository, so a restricted one’s collaborators and pending
+invitations are unlisted classes; <a class="reference internal" href="#liaise.testing.FakeGitHubChannel.administer" title="liaise.testing.FakeGitHubChannel.administer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">administer()</span></code></a> makes one it can list.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -551,6 +553,18 @@ an issue already seeded.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">Message</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="liaise.testing.FakeGitHubChannel.administer">
+<span class="sig-name descname"><span class="pre">administer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">invited</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/testing.html#FakeGitHubChannel.administer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.testing.FakeGitHubChannel.administer" title="Link to this definition">#</a></dt>
+<dd><p>Let the account administer <code class="docutils literal notranslate"><span class="pre">repo</span></code>: it lists its collaborators (none) and pending
+invitations, and each login in <code class="docutils literal notranslate"><span class="pre">invited</span></code> is a reader with a pending invitation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -769,6 +783,7 @@ correspond’s <code class="docutils literal notranslate"><span class="pre">WebI
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.add_comment"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.add_comment()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.add_issue"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.add_issue()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.administer"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.administer()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.audience"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.audience()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.capabilities"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.capabilities</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.testing.FakeGitHubChannel.parse_ref"><code class="docutils literal notranslate"><span class="pre">FakeGitHubChannel.parse_ref()</span></code></a></li>
