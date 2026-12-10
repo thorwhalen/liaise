@@ -124,7 +124,9 @@ _NAMES_OF = {
     "liaise.subjects": "Subject load_subjects",
     "liaise.tick": "TickReport run_once status_lines",
 }
-_EXPORTS = {name: module for module, names in _NAMES_OF.items() for name in names.split()}
+_EXPORTS = {
+    name: module for module, names in _NAMES_OF.items() for name in names.split()
+}
 
 __all__ = [
     "Approval",
@@ -197,7 +199,9 @@ def __getattr__(name: str):
     if name in _EXPORTS:
         value = getattr(import_module(_EXPORTS[name]), name)
     elif not name.startswith("__") and find_spec(f"{__name__}.{name}"):
-        value = import_module(f"{__name__}.{name}")  # ``liaise.tick`` after ``import liaise``
+        value = import_module(
+            f"{__name__}.{name}"
+        )  # ``liaise.tick`` after ``import liaise``
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     setattr(sys.modules[__name__], name, value)

@@ -2255,4 +2255,3 @@ def scan(
         allowlist=allowlist,
         key=key,
     )
-
