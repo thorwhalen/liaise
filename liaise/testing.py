@@ -42,8 +42,10 @@ from correspond.channels.github import (
     PUBLIC_DURABILITY,
     PUBLIC_WIDENING,
     REF_RE,
+    PENDING_INVITATION,
     SECURITY_MANAGERS,
     UNLISTED_COLLABORATORS,
+    UNLISTED_INVITATIONS,
     WATCHERS,
 )
 from correspond.channels.webinbox import Site, WebInbox, sign_identity, verify_identity
@@ -142,6 +144,9 @@ class FakeGitHubChannel:
     gave one its own. The default is a private repository its owner (a user) owns, whose
     audience is ``named`` and so neither public nor organisation-wide; a test of the gate on a
     public repository says so.
+
+    The account administers no repository, so a restricted one's collaborators and pending
+    invitations are unlisted classes; :meth:`administer` makes one it can list.
     """
 
     def __init__(
@@ -158,6 +163,7 @@ class FakeGitHubChannel:
         self.clock = clock
         self._visibility: dict[str, tuple[str, str]] = {}
         self._default_visibility = _checked_visibility(visibility, owner_type)
+        self._invited: dict[str, tuple[str, ...]] = {}  # of the administered repositories
         self.sent: list[tuple[ConversationRef, Draft]] = []
         self.send_error: Optional[ChannelError] = None
         self._posts: list[_Post] = []
@@ -224,6 +230,11 @@ class FakeGitHubChannel:
         current = self._visibility.get(key, self._default_visibility)[1]
         self._visibility[key] = _checked_visibility(visibility, owner_type or current)
 
+    def administer(self, repo: str, *, invited: Sequence[str] = ()) -> None:
+        """Let the account administer ``repo``: it lists its collaborators (none) and pending
+        invitations, and each login in ``invited`` is a reader with a pending invitation."""
+        self._invited[repo.lower()] = tuple(invited)
+
     def audience(
         self, ref: ConversationRef, *, draft: Optional[Draft] = None
     ) -> Audience:
@@ -252,7 +263,16 @@ class FakeGitHubChannel:
                 evidence=evidence,
             )
         by_user = visibility == "private" and owner_type == USER_OWNER
-        classes = [WATCHERS, APPS_AND_WEBHOOKS, UNLISTED_COLLABORATORS]
+        classes = [WATCHERS, APPS_AND_WEBHOOKS]
+        readers = [self._identity(owner, is_self=False)] if by_user else []
+        invited = self._invited.get(repo)
+        if invited is None:
+            classes += [UNLISTED_COLLABORATORS, UNLISTED_INVITATIONS]
+        else:
+            readers += [
+                replace(self._identity(login, is_self=False), authority=PENDING_INVITATION)
+                for login in invited
+            ]
         if not by_user:
             classes += [SECURITY_MANAGERS, BASE_PERMISSION_DEFAULT]
         if visibility == "internal":
@@ -262,8 +282,9 @@ class FakeGitHubChannel:
         return Audience(
             ref=ref.encoded,
             scope=Scope.NAMED if by_user else Scope.ORG,
-            readers=(self._identity(owner, is_self=False),) if by_user else (),
+            readers=tuple(readers),
             classes=tuple(classes),
+            external=True if by_user and len(set(readers)) > 1 else None,
             durability=PRIVATE_DURABILITY,
             widening=PRIVATE_WIDENING,
             evidence=evidence,
