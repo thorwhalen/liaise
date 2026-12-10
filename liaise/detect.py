@@ -2227,3 +2227,32 @@ def detect(
     return tuple(
         sorted(found, key=lambda f: (f.start, f.end, f.kind, f.rule, f.entity or ""))
     )
+
+
+def scan(
+    text: str,
+    *,
+    canary_terms: Iterable[str] = (),
+    personal_terms: Iterable[str] = (),
+    allowlist: Iterable[str] = (),
+    key: Union[bytes, Callable[[], bytes], None] = None,
+) -> tuple[Finding, ...]:
+    """:func:`detect` for a caller with a draft and its protected terms, and no liaise case.
+
+    An outbound gate for any package: an empty result means nothing was found. A finding
+    names its ``rule`` and ``kind`` and where it is, never the matched text. With a finding
+    and no ``key``, the fingerprint key of liaise's state directory is created or read.
+
+    >>> found = scan("the word is Marmalade", canary_terms=["marmalade"], key=b"k" * 32)
+    >>> [(f.kind, f.rule, f.start, f.end) for f in found]  # doctest: +ELLIPSIS
+    [('canary', ..., 12, 21)]
+    """
+    return detect(
+        text,
+        disclosure={},
+        canary_terms=canary_terms,
+        personal_terms=personal_terms,
+        allowlist=allowlist,
+        key=key,
+    )
+
