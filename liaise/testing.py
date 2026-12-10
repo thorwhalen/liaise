@@ -163,7 +163,9 @@ class FakeGitHubChannel:
         self.clock = clock
         self._visibility: dict[str, tuple[str, str]] = {}
         self._default_visibility = _checked_visibility(visibility, owner_type)
-        self._invited: dict[str, tuple[str, ...]] = {}  # of the administered repositories
+        self._invited: dict[
+            str, tuple[str, ...]
+        ] = {}  # of the administered repositories
         self.sent: list[tuple[ConversationRef, Draft]] = []
         self.send_error: Optional[ChannelError] = None
         self._posts: list[_Post] = []
@@ -270,7 +272,9 @@ class FakeGitHubChannel:
             classes += [UNLISTED_COLLABORATORS, UNLISTED_INVITATIONS]
         else:
             readers += [
-                replace(self._identity(login, is_self=False), authority=PENDING_INVITATION)
+                replace(
+                    self._identity(login, is_self=False), authority=PENDING_INVITATION
+                )
                 for login in invited
             ]
         if not by_user:
