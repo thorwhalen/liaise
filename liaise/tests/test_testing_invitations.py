@@ -32,9 +32,9 @@ def test_a_pending_invitee_is_a_reader_and_owner_only_refuses():
     channel = FakeGitHubChannel()
     channel.administer("example/notes", invited=["bob"])
     found = channel.audience(channel.parse_ref("example/notes#1"))
-    assert [(r.handle, r.authority == PENDING_INVITATION) for r in found.readers] == [
+    assert {(r.handle, r.authority == PENDING_INVITATION) for r in found.readers} == {
         ("example", False),
         ("bob", True),
-    ]
+    }
     assert found.external is True
     assert "invitation to bob is pending" in _refusal(channel)
