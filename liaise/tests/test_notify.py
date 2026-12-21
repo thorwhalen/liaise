@@ -6,6 +6,7 @@ import urllib.error
 from unittest.mock import patch
 
 import pytest
+from notices.channels.recording import RecordingChannel
 
 from liaise.notify import (
     NOTICE_DAILY_CAP,
@@ -20,6 +21,7 @@ from liaise.notify import (
     notify,
     under_test,
     ALLOW_UNDER_TEST_ENV,
+    ntfy_channel,
     UNDER_TEST_ENV,
 )
 
@@ -81,42 +83,64 @@ def test_a_title_names_the_case_not_its_reporter_and_the_subject_without_a_case(
 
 def test_notify_noops_when_topic_env_unset(monkeypatch):
     monkeypatch.delenv("LIAISE_TEST_TOPIC", raising=False)
-    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
-        sent = notify("title", "body", topic_env="LIAISE_TEST_TOPIC")
-    assert sent is False
-    urlopen.assert_not_called()
+    channel = RecordingChannel("rec")
+    assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC", channel=channel) is False
+    assert channel.outbox == []
 
 
-def test_notify_posts_when_topic_env_set(monkeypatch):
+def test_notify_reaches_the_channel_as_a_notice(monkeypatch):
+    """The contract: title, urgency and body arrive on the notices channel, content-free."""
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
-    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")  # the transport is faked below
-    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
-        sent = notify("title", "body", topic_env="LIAISE_TEST_TOPIC")
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")  # the channel is injected below
+    channel = RecordingChannel("rec")
+    body = notice_body(NOTICE_ERROR, subject="example-app", case_ids=["example-app-1"], cause="timed_out")
+    sent = notify("liaise: example-app-1 timed_out", body, priority="high",
+                  topic_env="LIAISE_TEST_TOPIC", channel=channel)
     assert sent is True
-    urlopen.assert_called_once()
+    [entry] = channel.outbox
+    notice = entry["notice"]
+    assert (notice.title, notice.description, notice.urgency) == (
+        "liaise: example-app-1 timed_out", body, "high")
+    assert notice.reveal is True and notice.tags == ()
 
 
-def test_notify_never_raises_when_the_post_fails(monkeypatch):
+def test_each_notification_is_its_own_notice(monkeypatch):
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
     monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")
-    with patch(
-        "liaise.notify.urllib.request.urlopen",
-        side_effect=urllib.error.URLError("unreachable"),
-    ):
-        sent = notify("title", "body", topic_env="LIAISE_TEST_TOPIC")
-    assert sent is False
+    channel = RecordingChannel("rec")
+    for _ in range(2):
+        notify("t", "b", topic_env="LIAISE_TEST_TOPIC", channel=channel)
+    assert len({e["notice"].id for e in channel.outbox}) == 2
+
+
+def test_notify_never_raises_when_the_channel_fails(monkeypatch):
+    monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")
+
+    class Broken(RecordingChannel):
+        def send(self, notice, **kwargs):
+            raise OSError("unreachable")
+
+    assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC", channel=Broken("b")) is False
+
+
+def test_the_default_ntfy_channel_reads_the_topic_variable_when_sending(monkeypatch):
+    monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
+    channel = ntfy_channel(topic_env="LIAISE_TEST_TOPIC", base_url="https://ntfy.example")
+    assert channel.settings["topic"] == "env:LIAISE_TEST_TOPIC"
+    assert channel.settings["server"] == "https://ntfy.example"
 
 
 def test_the_default_sender_sends_nothing_under_pytest_even_with_a_topic_and_no_fake(
     monkeypatch,
 ):
-    """The guard: a test that forgot its fake must not push (liaise#76)."""
+    """The guard: a test that forgot to inject its channel must not push (liaise#76)."""
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
     monkeypatch.delenv(ALLOW_UNDER_TEST_ENV, raising=False)
     assert under_test()
-    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
-        assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC") is False
-    urlopen.assert_not_called()
+    channel = RecordingChannel("rec")
+    assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC", channel=channel) is False
+    assert channel.outbox == []
 
 
 def test_the_owner_can_mark_a_process_as_under_test(monkeypatch):
