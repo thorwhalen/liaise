@@ -16,6 +16,7 @@ case ids, never a person's name or address, an issue's title or a report's subje
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 from collections.abc import Iterable
@@ -202,7 +203,12 @@ URGENCY_OF_PRIORITY = MappingProxyType(
 )
 
 
-def ntfy_channel(*, topic_env: str = DFLT_NTFY_TOPIC_ENV, base_url: str = DFLT_NTFY_BASE_URL):
+def ntfy_channel(
+    *,
+    topic_env: str = DFLT_NTFY_TOPIC_ENV,
+    base_url: str = DFLT_NTFY_BASE_URL,
+    opener=None,
+):
     """The ``notices`` ntfy channel for the topic named by ``topic_env``, resolved when sending.
 
     The one place liaise builds a channel. ``exposure`` stays ``public``: a topic is a shared
@@ -210,7 +216,7 @@ def ntfy_channel(*, topic_env: str = DFLT_NTFY_TOPIC_ENV, base_url: str = DFLT_N
     """
     from notices.channels.ntfy import NtfyChannel
 
-    return NtfyChannel(topic=f"env:{topic_env}", server=base_url)
+    return NtfyChannel(topic=f"env:{topic_env}", server=base_url, opener=opener)
 
 
 def notify(
@@ -249,5 +255,6 @@ def notify(
         )
         receipt = (channel or ntfy_channel(topic_env=topic_env, base_url=base_url)).send(notice)
         return receipt.status == "sent"
-    except Exception:
+    except Exception:  # never raises; the reason is on the debug log, not in the run
+        logging.getLogger(__name__).debug("notification not sent", exc_info=True)
         return False

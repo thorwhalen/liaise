@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import urllib.error
-from unittest.mock import patch
+import json
 
 import pytest
 from notices.channels.recording import RecordingChannel
@@ -124,11 +123,44 @@ def test_notify_never_raises_when_the_channel_fails(monkeypatch):
     assert notify("title", "body", topic_env="LIAISE_TEST_TOPIC", channel=Broken("b")) is False
 
 
-def test_the_default_ntfy_channel_reads_the_topic_variable_when_sending(monkeypatch):
+class _Response:
+    status = 200
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return b"{}"
+
+
+def test_the_real_ntfy_path_posts_the_topic_title_priority_and_body(monkeypatch):
+    """What reaches the server: the topic is read from the variable when sending."""
     monkeypatch.setenv("LIAISE_TEST_TOPIC", "some-topic")
-    channel = ntfy_channel(topic_env="LIAISE_TEST_TOPIC", base_url="https://ntfy.example")
-    assert channel.settings["topic"] == "env:LIAISE_TEST_TOPIC"
-    assert channel.settings["server"] == "https://ntfy.example"
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")
+    seen = []
+
+    def opener(request, timeout=None):
+        seen.append((request.full_url, json.loads(request.data)))
+        return _Response()
+
+    channel = ntfy_channel(
+        topic_env="LIAISE_TEST_TOPIC", base_url="https://ntfy.example", opener=opener
+    )
+    assert notify("a title", "a body", priority="high", topic_env="LIAISE_TEST_TOPIC", channel=channel)
+    [(url, payload)] = seen
+    assert url == "https://ntfy.example"
+    assert (payload["topic"], payload["title"], payload["message"], payload["priority"]) == (
+        "some-topic", "a title", "a body", 4)
+
+
+def test_the_topic_variable_is_read_at_send_time_and_unset_means_no_send(monkeypatch):
+    monkeypatch.delenv("LIAISE_TEST_TOPIC", raising=False)
+    monkeypatch.setenv(ALLOW_UNDER_TEST_ENV, "1")
+    channel = ntfy_channel(topic_env="LIAISE_TEST_TOPIC", opener=lambda *a, **k: _Response())
+    assert notify("t", "b", topic_env="LIAISE_TEST_TOPIC", channel=channel) is False
 
 
 def test_the_default_sender_sends_nothing_under_pytest_even_with_a_topic_and_no_fake(
