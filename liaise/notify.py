@@ -253,7 +253,9 @@ def notify(
             urgency=URGENCY_OF_PRIORITY.get(priority, "normal"),
             reveal=True,  # liaise's body and title carry no case content (module docstring)
         )
-        receipt = (channel or ntfy_channel(topic_env=topic_env, base_url=base_url)).send(notice)
+        receipt = (
+            channel or ntfy_channel(topic_env=topic_env, base_url=base_url)
+        ).send(notice)
         return receipt.status == "sent"
     except Exception:  # never raises; the reason is on the debug log, not in the run
         logging.getLogger(__name__).debug("notification not sent", exc_info=True)
