@@ -1,6 +1,6 @@
-"""Owner notification (A.7): one function posting to ntfy, and the one builder of what it says.
+"""Owner notification (A.7): one function sending through a ``notices`` channel, and the one builder of what it says.
 
-`liaise` has no owner-facing UI; ntfy (a plain HTTP POST) is the whole channel.
+`liaise` has no owner-facing UI; an ntfy channel of ``notices`` is the default.
 Silent when unconfigured, because a package should not require a notification
 service just to run its tests or a first `liaise run --once --dry-run`.
 
@@ -16,9 +16,9 @@ case ids, never a person's name or address, an issue's title or a report's subje
 
 from __future__ import annotations
 
+import logging
 import os
-import urllib.error
-import urllib.request
+import uuid
 from collections.abc import Iterable
 from types import MappingProxyType
 from typing import Optional
@@ -37,7 +37,7 @@ DFLT_NTFY_BASE_URL = "https://ntfy.sh"
 #: Set in a process that must not send a real push (a test run, a rehearsal): any value.
 UNDER_TEST_ENV = "LIAISE_NOTIFY_UNDER_TEST"
 #: ``1`` lets :func:`notify` send although it is under test: for a test that has faked
-#: the transport (``liaise.notify.urllib.request.urlopen``) and checks what goes out.
+#: its channel (see :func:`notify`'s ``channel``) and checks what goes out.
 ALLOW_UNDER_TEST_ENV = "LIAISE_NOTIFY_ALLOW_UNDER_TEST"
 
 #: The events an operator notification is about, as its body names them.
@@ -190,6 +190,35 @@ def under_test() -> bool:
     return bool(os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get(UNDER_TEST_ENV))
 
 
+#: ntfy's priority names (what liaise's callers pass) as notices' urgency names.
+URGENCY_OF_PRIORITY = MappingProxyType(
+    {
+        "min": "min",
+        "low": "low",
+        "default": "normal",
+        "high": "high",
+        "urgent": "urgent",
+        "max": "urgent",
+    }
+)
+
+
+def ntfy_channel(
+    *,
+    topic_env: str = DFLT_NTFY_TOPIC_ENV,
+    base_url: str = DFLT_NTFY_BASE_URL,
+    opener=None,
+):
+    """The ``notices`` ntfy channel for the topic named by ``topic_env``, resolved when sending.
+
+    The one place liaise builds a channel. ``exposure`` stays ``public``: a topic is a shared
+    secret, so the body is content-free (see the module docstring), never relied on being private.
+    """
+    from notices.channels.ntfy import NtfyChannel
+
+    return NtfyChannel(topic=f"env:{topic_env}", server=base_url, opener=opener)
+
+
 def notify(
     title: str,
     body: str,
@@ -197,32 +226,35 @@ def notify(
     priority: str = "default",
     topic_env: str = DFLT_NTFY_TOPIC_ENV,
     base_url: str = DFLT_NTFY_BASE_URL,
+    channel=None,
 ) -> bool:
-    """POST `body` to the ntfy topic named by the `topic_env` environment variable.
+    """Send `body` through a ``notices`` channel (ntfy, to the topic named by `topic_env`).
 
     Returns whether it actually sent. No-ops (returns False) when `topic_env`
-    is unset. Never raises — a notification failure must not take down a run
-    that otherwise succeeded. Build `body` with :func:`notice_body`.
+    is unset. Never raises: a notification failure must not take down a run
+    that otherwise succeeded. Build `body` with :func:`notice_body`. ``channel`` is any
+    ``notices`` channel (a ``RecordingChannel`` in a test); the default is :func:`ntfy_channel`.
 
     **Under test it does not send** (:func:`under_test`; ``LIAISE_NOTIFY_ALLOW_UNDER_TEST=1``
-    overrides it for a test that has faked the transport): a test that forgets to inject a
-    fake ``notify_fn``, or a patch that cannot reach a name bound at import, must never
-    push a real notification. It returns False, as for an unset topic.
+    overrides it for a test that has injected its channel): a test that forgets to inject one
+    must never push a real notification. It returns False, as for an unset topic.
     """
-    topic = os.environ.get(topic_env)
-    if not topic:
+    if not os.environ.get(topic_env):
         return False
     if under_test() and os.environ.get(ALLOW_UNDER_TEST_ENV) != "1":
         return False
     try:
-        request = urllib.request.Request(
-            f"{base_url.rstrip('/')}/{topic}",
-            data=body.encode("utf-8"),
-            headers={"Title": title, "Priority": priority},
-            method="POST",
+        from notices import Notice
+
+        notice = Notice(
+            id=f"liaise-{uuid.uuid4().hex}",  # every notification is its own event
+            title=title,
+            description=body,
+            urgency=URGENCY_OF_PRIORITY.get(priority, "normal"),
+            reveal=True,  # liaise's body and title carry no case content (module docstring)
         )
-        with urllib.request.urlopen(request, timeout=10):
-            pass
-        return True
-    except (urllib.error.URLError, OSError, ValueError):
+        receipt = (channel or ntfy_channel(topic_env=topic_env, base_url=base_url)).send(notice)
+        return receipt.status == "sent"
+    except Exception:  # never raises; the reason is on the debug log, not in the run
+        logging.getLogger(__name__).debug("notification not sent", exc_info=True)
         return False

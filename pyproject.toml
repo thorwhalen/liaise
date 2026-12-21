@@ -20,6 +20,7 @@ dependencies = [
     "correspond>=0.0.78",
     "cw",
     "dol",
+    "notices>=0.0.21,<0.1",  # the one facade for notification transports
 ]
 
 [project.urls]

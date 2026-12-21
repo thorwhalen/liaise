@@ -183,7 +183,7 @@ def test_run_notifies_through_the_configured_ntfy_topic_variable(root, monkeypat
     config.write_text(config.read_text() + '\n[notify]\nntfy_topic_env = "EXAMPLE_NTFY_TOPIC"\n')
     monkeypatch.delenv("LIAISE_NTFY_TOPIC", raising=False)
     monkeypatch.setenv("EXAMPLE_NTFY_TOPIC", "example-topic")
-    monkeypatch.setenv("LIAISE_NOTIFY_ALLOW_UNDER_TEST", "1")  # urlopen is faked below
+    monkeypatch.setenv("LIAISE_NOTIFY_ALLOW_UNDER_TEST", "1")  # the channel is recorded below
 
     class StartFails(EchoProcessor):
         def start(self, job):
@@ -196,9 +196,14 @@ def test_run_notifies_through_the_configured_ntfy_topic_variable(root, monkeypat
     )
     fakes = _fakes(root, registry=demo_registry(github=github), processor=StartFails())
     del fakes["notify_fn"]
-    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
-        cli.run(root=str(root), once=True, store={}, **fakes)
-    urlopen.assert_called_once()
+    from notices.channels.recording import RecordingChannel
+
+    recording = RecordingChannel("rec")
+    import sys
+
+    monkeypatch.setattr(sys.modules["liaise.notify"], "ntfy_channel", lambda **kwargs: recording)
+    cli.run(root=str(root), once=True, store={}, **fakes)
+    assert len(recording.outbox) == 1
 
 
 # ---- status, hold, unhold ----
@@ -464,6 +469,10 @@ def test_a_run_that_forgets_its_fake_notifier_sends_nothing_under_pytest(root, m
     )
     fakes = _fakes(root, registry=demo_registry(github=github), processor=StartFails())
     del fakes["notify_fn"]
-    with patch("liaise.notify.urllib.request.urlopen") as urlopen:
-        cli.run(root=str(root), once=True, store={}, **fakes)
-    urlopen.assert_not_called()
+    from notices.channels.recording import RecordingChannel
+    import sys
+
+    recording = RecordingChannel("rec")
+    monkeypatch.setattr(sys.modules["liaise.notify"], "ntfy_channel", lambda **kwargs: recording)
+    cli.run(root=str(root), once=True, store={}, **fakes)
+    assert recording.outbox == []  # under test, nothing is sent unless the test allows it
