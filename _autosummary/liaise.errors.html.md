@@ -51,7 +51,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What classification and collection need from one run’s stream-JSON output.
 
-### liaise.errors.classify(summary, , stderr_text='', timed_out=False, has_outcomes=True)
+### liaise.errors.classify(summary, `*`, stderr_text='', timed_out=False, has_outcomes=True)
 
 The error class of a finished run, or None for a success with valid outcomes.
 
@@ -67,7 +67,7 @@ None for any other failure, which the tick reconciles to `needs-owner` as 0.0.x 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.errors.defer_until(error, , now, attempt=0, rate_limit=None)
+### liaise.errors.defer_until(error, `*`, now, attempt=0, rate_limit=None)
 
 When a case whose run ended in `error` may be dispatched again, or None for no deferral.
 

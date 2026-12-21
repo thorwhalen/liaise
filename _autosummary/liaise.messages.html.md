@@ -106,7 +106,7 @@ The message `message_id`. Raises `ValueError` for one the ledger does not hold.
 * **Return type:**
   [`OutboundMessage`](liaise.model.html.md#liaise.model.OutboundMessage)
 
-### liaise.messages.held_message(ledger, message_id, , verb='send')
+### liaise.messages.held_message(ledger, message_id, `*`, verb='send')
 
 The held message `message_id`. Raises `ValueError` for one missing or not held.
 
@@ -122,7 +122,7 @@ The held message `message_id`. Raises `ValueError` for one missing or not held.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### liaise.messages.message_lines(store, , state=None)
+### liaise.messages.message_lines(store, `*`, state=None)
 
 What `liaise message list` prints: `<id>\t<state>\t<purpose> to <person> on <ref>`.
 
@@ -133,7 +133,7 @@ oldest first. Reads only. Raises `ValueError` for a state outside
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.messages.message_show_lines(store, message_id, , entries=12)
+### liaise.messages.message_show_lines(store, message_id, `*`, entries=12)
 
 What `liaise message show` prints: the message `message_id`, with its text.
 
@@ -146,7 +146,7 @@ Raises `ValueError` for a message the ledger `store` does not hold.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.messages.reject_message(ledger, message_id, , reason, by='operator', now=None, dry_run=False)
+### liaise.messages.reject_message(ledger, message_id, `*`, reason, by='operator', now=None, dry_run=False)
 
 Decline the held message `message_id` as `by`, recording `reason`; return it.
 

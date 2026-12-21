@@ -96,7 +96,7 @@ a missed finding at this severity or above blocks enforcing.
 
 Why shadow agreement and missed findings cannot be counted when nothing was compared.
 
-### liaise.report.enforce_recommended(, shadow_messages, missed_high_severity, false_divert_rate)
+### liaise.report.enforce_recommended(`*`, shadow_messages, missed_high_severity, false_divert_rate)
 
 Decision 11’s rollout rule: `{"recommended": bool, "reason": str}`.
 
@@ -115,7 +115,7 @@ recommends).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### liaise.report.gate_report(ledger, , subject=None, since=None, shadow_subjects=())
+### liaise.report.gate_report(ledger, `*`, subject=None, since=None, shadow_subjects=())
 
 The counts of the gate’s decisions in `ledger` (a `Ledger` or its store).
 
@@ -127,7 +127,7 @@ Counts only: nothing a message says is in it.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### liaise.report.hook_overrides(ledger, , subject=None, since=None)
+### liaise.report.hook_overrides(ledger, `*`, subject=None, since=None)
 
 What the Claude Code hook asked about and the operator let run ([`liaise.hook`](liaise.hook.html.md#module-liaise.hook)).
 

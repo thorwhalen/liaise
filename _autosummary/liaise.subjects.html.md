@@ -336,7 +336,7 @@ The GitHub logins `person` writes from, in file order, each once.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-#### notify_address_for(person, , channels=None)
+#### notify_address_for(person, `*`, channels=None)
 
 The best address to notify `person` at, or None when the policy has none.
 
@@ -346,7 +346,7 @@ filters.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### notify_addresses_for(person, , channels=None)
+#### notify_addresses_for(person, `*`, channels=None)
 
 Every address `person` can be notified at on this subject, best first.
 
@@ -443,7 +443,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.subjects.check_bindings(subject, , registry=None)
+### liaise.subjects.check_bindings(subject, `*`, registry=None)
 
 What would make one of `subject`’s bindings never match; empty when nothing would.
 

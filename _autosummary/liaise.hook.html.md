@@ -201,7 +201,7 @@ Each hook event’s state in `settings`: `installed`, `outdated` or `missing`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.hook.install_hooks(settings=PosixPath('~/.claude/settings.json'), , command=None)
+### liaise.hook.install_hooks(settings=PosixPath('~/.claude/settings.json'), `*`, command=None)
 
 Write the PreToolUse and PostToolUse hooks into `settings`, keeping every other hook and setting.
 
@@ -234,7 +234,7 @@ The key a pending ask is kept under: the tool-use id, else a hash of the call.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.hook.post_tool_use(payload, , ledger, now=None)
+### liaise.hook.post_tool_use(payload, `*`, ledger, now=None)
 
 Record the override when a tool call the hook answered `ask` ran; return what was recorded.
 

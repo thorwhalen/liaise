@@ -131,7 +131,7 @@ How `liaise case show` indents a draft’s text and a deploy’s output.
 * **Type:**
   States only the tick sets
 
-### liaise.cases.case_lines(store, , state=None)
+### liaise.cases.case_lines(store, `*`, state=None)
 
 What `liaise case list` prints: `<case id>\t<state>\t<conversations>` per case.
 
@@ -142,7 +142,7 @@ oldest first. Reads only. Raises `ValueError` for a state outside
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.cases.case_show_lines(store, case_id, , entries=12)
+### liaise.cases.case_show_lines(store, case_id, `*`, entries=12)
 
 What `liaise case show` prints: the case `case_id`, with all a notification leaves out.
 
@@ -166,7 +166,7 @@ One entry on one line: when, what, by whom, its detail, and the start of its tex
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cases.find_draft(ledger, case_id, , index=None)
+### liaise.cases.find_draft(ledger, case_id, `*`, index=None)
 
 `(index, draft)` of the case `case_id`, as [`pick_draft()`](#liaise.cases.pick_draft) picks it.
 
@@ -185,7 +185,7 @@ rejection, a nudge).
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### liaise.cases.held_lines(text, , gate=None, indent='    ')
+### liaise.cases.held_lines(text, `*`, gate=None, indent='    ')
 
 A held message as the operator reads it before releasing it (discussion §5.7).
 
@@ -207,7 +207,7 @@ it holds no draft at, and for no index on a case holding several.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### liaise.cases.reject_draft(ledger, case_id, , reason, index=None, by='operator', now=None, dry_run=False)
+### liaise.cases.reject_draft(ledger, case_id, `*`, reason, index=None, by='operator', now=None, dry_run=False)
 
 Decline the case `case_id`’s draft at `index` as `by`, recording `reason`.
 
@@ -269,7 +269,7 @@ failed to record it.
 * **Return type:**
   [`DraftRelease`](#liaise.cases.DraftRelease)
 
-### liaise.cases.set_case_state(ledger, case_id, state, , reason='', now=None)
+### liaise.cases.set_case_state(ledger, case_id, state, `*`, reason='', now=None)
 
 Move the case `case_id` to `state` as the operator; return the case as it is now.
 

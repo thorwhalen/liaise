@@ -89,7 +89,7 @@ add a note and let the message through.
 | [`Outbound`](#liaise.gate.Outbound)(\*, ref, channel, recipient, ...[, ...])   | A message liaise would send: `text` for `recipient` (a person id) at `ref`.                                          |
 | [`Pass`](#liaise.gate.Pass)(outbound[, notes, judgement])                  | A filter's verdict to go on, with `outbound` as the filter left it.                                                  |
 
-### *class* liaise.gate.Concern(, filter, flow, text, rule=None, findings=())
+### *class* liaise.gate.Concern(`*`, filter, flow, text, rule=None, findings=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -144,7 +144,7 @@ a void approval, a message it cannot hash.
 * **Type:**
   The name the gate files its own concerns under
 
-### *class* liaise.gate.GateContext(, subject, now, case=None, approval=None, audience=None, provenance=None, mode=None, fingerprint_key=None)
+### *class* liaise.gate.GateContext(`*`, subject, now, case=None, approval=None, audience=None, provenance=None, mode=None, fingerprint_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -227,7 +227,7 @@ the outbox, never a person.
 
 The rule [`outside_a_case()`](#liaise.gate.outside_a_case) holds a message for, which an approval names to release it.
 
-### *class* liaise.gate.Outbound(, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
+### *class* liaise.gate.Outbound(`*`, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -260,7 +260,7 @@ A filter’s verdict to go on, with `outbound` as the filter left it.
 
 `judgement` is the policy’s, when the filter is the policy.
 
-### liaise.gate.approval_for(decision, , by, at, justification='')
+### liaise.gate.approval_for(decision, `*`, by, at, justification='')
 
 The approval of `by`, at `at`, of the message and audience `decision` judged.
 
@@ -306,7 +306,7 @@ tells the operator which check held their message back.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.gate.hold_for(decision, , at, release_at)
+### liaise.gate.hold_for(decision, `*`, at, release_at)
 
 The outbox’s release of the message `decision` held back as `delay` (liaise #38).
 

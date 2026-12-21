@@ -107,7 +107,7 @@ The route of `flow` for a write that happens at once: a `delay` is draft-to-oper
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.vet.verdict_record(decision, , subject, ref)
+### liaise.vet.verdict_record(decision, `*`, subject, ref)
 
 What `vet` answers about `decision`: JSON-ready, and never the text or a value found.
 

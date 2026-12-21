@@ -119,7 +119,7 @@ The axes of every verdict (research §7.1), in the order `to_dict` writes them.
 
 The flows, least restrictive first (discussion §5.5). `approve_twice` is reserved.
 
-### *class* liaise.policy.Facts(, payload, audience, disclosure, findings, provenance, policy, now, readers, recipients, unresolved, least_cleared, resumable, case_id)
+### *class* liaise.policy.Facts(`*`, payload, audience, disclosure, findings, provenance, policy, now, readers, recipients, unresolved, least_cleared, resumable, case_id)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -176,7 +176,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 One thing a rule found: its sentence, the finding and reader concerned, and the flow
 the rule asks for (`None`: the rule’s declared minimum).
 
-### *class* liaise.policy.OutboundPolicy(, reply_mode='direct', tainted_runs='approve', resumable=None, ai_tolerance=None, disclosure_decision=None, mode='enforce', outbox=False)
+### *class* liaise.policy.OutboundPolicy(`*`, reply_mode='direct', tainted_runs='approve', resumable=None, ai_tolerance=None, disclosure_decision=None, mode='enforce', outbox=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -284,7 +284,7 @@ JSON-ready.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* liaise.policy.Reason(, rule, flow, text, finding=None, reader=None)
+### *class* liaise.policy.Reason(`*`, rule, flow, text, finding=None, reader=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -321,7 +321,7 @@ correspond’s audience scopes, narrowest first.
 
 acquaint’s tiers, most permissive first, and the relationship axis’s extra value.
 
-### *class* liaise.policy.Verdict(, flow, route, reasons, axes, least_cleared, findings, payload_hash, audience_hash, audience, readers, as_of, mode)
+### *class* liaise.policy.Verdict(`*`, flow, route, reasons, axes, least_cleared, findings, payload_hash, audience_hash, audience, readers, as_of, mode)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -424,7 +424,7 @@ table by name.
 * **Return type:**
   [`Verdict`](#liaise.policy.Verdict)
 
-### liaise.policy.facts_of(outbound, , audience, disclosure, findings, provenance, policy=None, now, identities=None)
+### liaise.policy.facts_of(outbound, `*`, audience, disclosure, findings, provenance, policy=None, now, identities=None)
 
 The [`Facts`](#liaise.policy.Facts) of [`evaluate()`](#liaise.policy.evaluate)’s inputs, for a rule or a report to read.
 
@@ -438,7 +438,7 @@ Where `flow` stands in [`FLOWS`](#liaise.policy.FLOWS); a `ValueError` for an un
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### liaise.policy.least_cleared_reader(audience, disclosure, , identities=None, recipients=())
+### liaise.policy.least_cleared_reader(audience, disclosure, `*`, identities=None, recipients=())
 
 The reader whose clearance is the content ceiling (discussion §4.4).
 

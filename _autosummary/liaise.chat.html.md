@@ -99,7 +99,7 @@ to true before anything is posted. `threads` follows replies in the threads of r
 messages (`thread_days`, at most `max_threads`), as `<channel>/<message id>`
 references, which is Slack’s grammar.
 
-#### *classmethod* from_table(table, , path)
+#### *classmethod* from_table(table, `*`, path)
 
 The `[chat]` table as a [`ChatConfig`](#liaise.chat.ChatConfig); an unknown key or a wrong type is a `ConfigError`.
 
@@ -144,14 +144,14 @@ structured; the loop then tells the channel it cannot answer.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### liaise.chat.compose_prompt(question, , message, history, subject, chat, instructions='')
+### liaise.chat.compose_prompt(question, `*`, message, history, subject, chat, instructions='')
 
 The prompt for one answer: the packaged rules, the operator’s `instructions`, the history and the question.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.chat.decide(event, , subject, chat, now, own=())
+### liaise.chat.decide(event, `*`, subject, chat, now, own=())
 
 Whether `event` (a correspond `Event`) gets an answer, by the rules in the module docstring.
 
@@ -173,7 +173,7 @@ One readable line for an audit record (`liaise chat log`).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.chat.load_chat(slug, , root=None)
+### liaise.chat.load_chat(slug, `*`, root=None)
 
 The chat subject `slug`: its [`Subject`](liaise.subjects.html.md#liaise.subjects.Subject) and its [`ChatConfig`](#liaise.chat.ChatConfig).
 

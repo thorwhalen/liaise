@@ -276,7 +276,7 @@ Whether the case’s pull request was last found closed, or merged, so it is not
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### liaise.review.compose_review_prompt(subject, pull, diff, , checkout=None, truncated_from=None)
+### liaise.review.compose_review_prompt(subject, pull, diff, `*`, checkout=None, truncated_from=None)
 
 The whole prompt of a review run on `pull`, in a fixed section order.
 
@@ -333,7 +333,7 @@ The case’s latest `review` entry, or None before any.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`LedgerEntry`](liaise.model.html.md#liaise.model.LedgerEntry)]
 
-### liaise.review.merge_blockers(pull, case, policy, , now, hold)
+### liaise.review.merge_blockers(pull, case, policy, `*`, now, hold)
 
 Why liaise may not merge `pull` now; empty when it may.
 
@@ -429,7 +429,7 @@ leaves the case and the case moves to the verdict’s state.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Posted`](#liaise.review.Posted), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Approval`](liaise.model.html.md#liaise.model.Approval)]]
 
-### liaise.review.review_body(review, , head_sha='', stale_head=None, footer="This review was written by the maintainer's review assistant; the maintainer sees it too, and has the last word.")
+### liaise.review.review_body(review, `*`, head_sha='', stale_head=None, footer="This review was written by the maintainer's review assistant; the maintainer sees it too, and has the last word.")
 
 The text posted on the pull request: the summary, the findings, the commit, and `footer`.
 
@@ -540,7 +540,7 @@ Where a review of `repo` runs when the subject has no checkout of it: under `sta
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### liaise.review.wanted_pulls(subject, github, , problem=None)
+### liaise.review.wanted_pulls(subject, github, `*`, problem=None)
 
 The open pull requests `subject` reviews, by its reviewed authors, repository by repository.
 

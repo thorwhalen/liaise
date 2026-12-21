@@ -190,7 +190,7 @@ its INDEX (a position) or its id ([`held_id()`](#liaise.outbox.held_id)).
 
 alias of [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.outbox.cancel_send(ledger, case_id, , index=None, reason='', by='operator', now=None, dry_run=False)
+### liaise.outbox.cancel_send(ledger, case_id, `*`, index=None, reason='', by='operator', now=None, dry_run=False)
 
 Take the case `case_id`’s held message `index` out of the outbox, unsent.
 
@@ -223,7 +223,7 @@ items held at the same moment with the same text to the same place share it, and
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.outbox.held_message(item, , case_id)
+### liaise.outbox.held_message(item, `*`, case_id)
 
 The message `item` holds, as the tick hands it to the gate again.
 
@@ -251,7 +251,7 @@ Whether `item`’s window has passed at `now`.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### liaise.outbox.make_held(outbound, decision, , at, delay, seen, provenance=None, serial=None)
+### liaise.outbox.make_held(outbound, decision, `*`, at, delay, seen, provenance=None, serial=None)
 
 One item of a case’s `outbox`: `outbound`, which `decision` gave `delay`, JSON-ready.
 
@@ -318,7 +318,7 @@ When `item` may go out.
 * **Return type:**
   [`datetime`](https://docs.python.org/3/library/datetime.html#datetime.datetime)
 
-### liaise.outbox.release_block(case, item, , now, stale_after)
+### liaise.outbox.release_block(case, item, `*`, now, stale_after)
 
 `(decision, reason)` when `item`, due at `now`, must go to the operator instead.
 

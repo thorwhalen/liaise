@@ -49,7 +49,7 @@ How [`schedule_status()`](#liaise.schedule.schedule_status) says the installed j
 
 A tick starts detached runs and exits within seconds; this only stops a hung tick.
 
-### liaise.schedule.install_schedule(, root=None, interval_minutes=2, system=None, launchd_dir=None, launchd_log_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
+### liaise.schedule.install_schedule(`*`, root=None, interval_minutes=2, system=None, launchd_dir=None, launchd_log_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
 
 Install (or replace) the scheduled job. Returns the path(s) written.
 
@@ -68,7 +68,7 @@ here means every scheduled-run notification silently disappears.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.schedule.install_whenthen_schedule(, root=None, interval_minutes=2, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), env_file=None, source='liaise schedule install', quote='', dry_run=False, load=True)
+### liaise.schedule.install_whenthen_schedule(`*`, root=None, interval_minutes=2, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', ntfy_topic_env='LIAISE_NTFY_TOPIC', extra_env_vars=(), env_file=None, source='liaise schedule install', quote='', dry_run=False, load=True)
 
 Register the whenthen job `liaise-run` and take over from the launchd agent or systemd timer.
 
@@ -78,7 +78,7 @@ fails the old agent is installed again. Returns the job’s echo line.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.schedule.job_environment(, extra_env_vars=(), ntfy_topic_env='LIAISE_NTFY_TOPIC')
+### liaise.schedule.job_environment(`*`, extra_env_vars=(), ntfy_topic_env='LIAISE_NTFY_TOPIC')
 
 The environment to pin into the installed job.
 
@@ -91,7 +91,7 @@ omitted otherwise, since a job that can’t notify still runs.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.schedule.schedule_status(, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run')
+### liaise.schedule.schedule_status(`*`, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run')
 
 Whether the scheduled job is installed, where, and whether it is outdated.
 
@@ -103,7 +103,7 @@ read; the scheduler itself is never asked, except that a whenthen job is reporte
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.schedule.uninstall_schedule(, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, whenthen=True)
+### liaise.schedule.uninstall_schedule(`*`, system=None, launchd_dir=None, systemd_dir=None, label='com.liaise.run', unit='liaise-run', load=True, whenthen=True)
 
 Remove the scheduled job (the whenthen job too, unless `whenthen=False`). Idempotent.
 
@@ -124,7 +124,7 @@ The whenthen job’s state in one line, or `None` when there is no such job.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### liaise.schedule.write_job_env_file(names, , path=None, environ=None)
+### liaise.schedule.write_job_env_file(names, `*`, path=None, environ=None)
 
 Write `NAME=value` for each of `names` set in the shell to a file only the owner can read.
 

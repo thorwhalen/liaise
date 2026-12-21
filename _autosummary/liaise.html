@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=904119ea"></script>
+    <script src="../_static/documentation_options.js?v=73657eb8"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.29" />
+  <meta name="docsearch:version" content="0.1.30" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -455,7 +455,7 @@ nothing.</p>
 <td><p>Plan the 0.1 subject files for the 0.0.x config under <code class="docutils literal notranslate"><span class="pre">root</span></code>; write them if <code class="docutils literal notranslate"><span class="pre">apply</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.notify" title="liaise.notify"><code class="xref py py-obj docutils literal notranslate"><span class="pre">notify</span></code></a>(title, body, *[, priority, ...])</p></td>
-<td><p>POST <code class="code docutils literal notranslate"><span class="pre">body</span></code> to the ntfy topic named by the <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code> environment variable.</p></td>
+<td><p>Send <code class="code docutils literal notranslate"><span class="pre">body</span></code> through a <code class="docutils literal notranslate"><span class="pre">notices</span></code> channel (ntfy, to the topic named by <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.outbound_policy" title="liaise.outbound_policy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">outbound_policy</span></code></a>(outbound, ctx, *[, ...])</p></td>
 <td><p>Hold back what the outbound policy (discussion §5.4) does not let go now.</p></td>
@@ -2303,15 +2303,15 @@ Raises <a class="reference internal" href="liaise.config.html#liaise.config.Conf
 
 <dl class="py function">
 <dt class="sig sig-object py" id="liaise.notify">
-<span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">notify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'LIAISE_NTFY_TOPIC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'https://ntfy.sh'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/notify.html#notify"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.notify" title="Link to this definition">#</a></dt>
-<dd><p>POST <code class="code docutils literal notranslate"><span class="pre">body</span></code> to the ntfy topic named by the <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code> environment variable.</p>
+<span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">notify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">priority</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'LIAISE_NTFY_TOPIC'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'https://ntfy.sh'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/notify.html#notify"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.notify" title="Link to this definition">#</a></dt>
+<dd><p>Send <code class="code docutils literal notranslate"><span class="pre">body</span></code> through a <code class="docutils literal notranslate"><span class="pre">notices</span></code> channel (ntfy, to the topic named by <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code>).</p>
 <p>Returns whether it actually sent. No-ops (returns False) when <code class="code docutils literal notranslate"><span class="pre">topic_env</span></code>
-is unset. Never raises — a notification failure must not take down a run
-that otherwise succeeded. Build <code class="code docutils literal notranslate"><span class="pre">body</span></code> with <code class="xref py py-func docutils literal notranslate"><span class="pre">notice_body()</span></code>.</p>
+is unset. Never raises: a notification failure must not take down a run
+that otherwise succeeded. Build <code class="code docutils literal notranslate"><span class="pre">body</span></code> with <code class="xref py py-func docutils literal notranslate"><span class="pre">notice_body()</span></code>. <code class="docutils literal notranslate"><span class="pre">channel</span></code> is any
+<code class="docutils literal notranslate"><span class="pre">notices</span></code> channel (a <code class="docutils literal notranslate"><span class="pre">RecordingChannel</span></code> in a test); the default is <code class="xref py py-func docutils literal notranslate"><span class="pre">ntfy_channel()</span></code>.</p>
 <p><strong>Under test it does not send</strong> (<code class="xref py py-func docutils literal notranslate"><span class="pre">under_test()</span></code>; <code class="docutils literal notranslate"><span class="pre">LIAISE_NOTIFY_ALLOW_UNDER_TEST=1</span></code>
-overrides it for a test that has faked the transport): a test that forgets to inject a
-fake <code class="docutils literal notranslate"><span class="pre">notify_fn</span></code>, or a patch that cannot reach a name bound at import, must never
-push a real notification. It returns False, as for an unset topic.</p>
+overrides it for a test that has injected its channel): a test that forgets to inject one
+must never push a real notification. It returns False, as for an unset topic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>

@@ -141,7 +141,7 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 A released message went out, and the ledger then failed to record that it did.
 
-#### *classmethod* after(label, attempt, error, , reject)
+#### *classmethod* after(label, attempt, error, `*`, reject)
 
 The error for `label`, which `attempt` sent and the ledger failed to record.
 
@@ -224,7 +224,7 @@ Why a send whose earlier attempt may have gone out is kept for the operator.
 
 The failure kind of a message liaise refused to hand to its channel as it stands.
 
-### liaise.release.audience_of(outbound, , registry=None)
+### liaise.release.audience_of(outbound, `*`, registry=None)
 
 Who can read `outbound`’s destination, asked of its channel now through correspond.
 

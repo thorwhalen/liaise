@@ -175,7 +175,7 @@ people = { "github:pat" = "pat" }
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.migrate.migrate_config(root=None, , apply=False, registry=None)
+### liaise.migrate.migrate_config(root=None, `*`, apply=False, registry=None)
 
 Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.
 
@@ -188,7 +188,7 @@ Raises [`ConfigError`](liaise.config.html.md#liaise.config.ConfigError) when the
 * **Return type:**
   [`MigrationPlan`](#liaise.migrate.MigrationPlan)
 
-### liaise.migrate.plan_migration(root=None, , registry=None)
+### liaise.migrate.plan_migration(root=None, `*`, registry=None)
 
 The dry-run [`MigrationPlan`](#liaise.migrate.MigrationPlan) for the 0.0.x config under `root`, writing nothing.
 

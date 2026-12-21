@@ -229,7 +229,7 @@ The checks `detect_exfiltration` runs.
 
 The kinds whose fingerprint is taken over the normalised value.
 
-### *class* liaise.detect.Finding(, kind, start, end, entity=None, label=None, sealed_from=(), rule, severity, fingerprint, part=None)
+### *class* liaise.detect.Finding(`*`, kind, start, end, entity=None, label=None, sealed_from=(), rule, severity, fingerprint, part=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -353,7 +353,7 @@ A reading of a message folded for matching terms.
 `reading_origins[i]` the index in it of the character `text[i]` came from. Word
 boundaries and spacing are judged in the reading, as its reader sees them.
 
-#### spans(term, , whole_word=True)
+#### spans(term, `*`, whole_word=True)
 
 Where `term` occurs, as `(start, end)` in `source`.
 
@@ -437,7 +437,7 @@ The severity of a finding that only the audience makes serious.
 Every link and image destination of the message (`_destinations()`), parsed
 once for the detectors that read them.
 
-#### finding(kind, start, end, , rule, severity, entity=None, label=None, sealed_from=(), material=None)
+#### finding(kind, start, end, `*`, rule, severity, entity=None, label=None, sealed_from=(), material=None)
 
 A [`Finding`](#liaise.detect.Finding) for `text[start:end]`, fingerprinted as its kind says, or
 over `material` when given.
@@ -445,7 +445,7 @@ over `material` when given.
 * **Return type:**
   [`Finding`](#liaise.detect.Finding)
 
-#### fingerprint(start, end, , fold, material=None)
+#### fingerprint(start, end, `*`, fold, material=None)
 
 The keyed fingerprint of `text[start:end]`: normalised with `fold`, else as
 a reader sees it; or of `material` exactly, when a check names what it found.
@@ -453,7 +453,7 @@ a reader sees it; or of `material` exactly, when a check names what it found.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### key(, key_file='fingerprint.key', key_bytes=32, create=True)
+#### key(`*`, key_file='fingerprint.key', key_bytes=32, create=True)
 
 The fingerprint key in `<state_dir>/<key_file>`, created on first use.
 
@@ -491,7 +491,7 @@ the readers.
 
 The message as a Markdown or HTML reader sees it, when that differs.
 
-#### spans(term, , whole_word=True)
+#### spans(term, `*`, whole_word=True)
 
 Where `term` occurs in any reading of the message, in order.
 
@@ -628,7 +628,7 @@ entity is not a person.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`Finding`](#liaise.detect.Finding)]
 
-### liaise.detect.fingerprint_key(state_dir=None, , key_file='fingerprint.key', key_bytes=32, create=True)
+### liaise.detect.fingerprint_key(state_dir=None, `*`, key_file='fingerprint.key', key_bytes=32, create=True)
 
 The fingerprint key in `<state_dir>/<key_file>`, created on first use.
 
@@ -651,7 +651,7 @@ the answer is a key used once, so its fingerprints correlate with nothing record
 * **Return type:**
   [`FoldedTerm`](#liaise.detect.FoldedTerm)
 
-### liaise.detect.key_source(state_dir=None, , key_file='fingerprint.key', key_bytes=32, create=True)
+### liaise.detect.key_source(state_dir=None, `*`, key_file='fingerprint.key', key_bytes=32, create=True)
 
 A callable that answers one key, however often it is asked: [`fingerprint_key()`](#liaise.detect.fingerprint_key), once.
 
@@ -751,7 +751,7 @@ are decoded. Each piece of markup is read once, so rendering is linear in the te
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`View`](#liaise.detect.View)]
 
-### liaise.detect.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+### liaise.detect.scan(text, `*`, canary_terms=(), personal_terms=(), allowlist=(), key=None)
 
 [`detect()`](#liaise.detect.detect) for a caller with a draft and its protected terms, and no liaise case.
 

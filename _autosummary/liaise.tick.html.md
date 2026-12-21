@@ -352,7 +352,7 @@ workspace seam (see [`liaise.workspace.workspace_for()`](liaise.workspace.html.m
 
 alias of `Callable`[[…], [`SharedCheckout`](liaise.workspace.html.md#liaise.workspace.SharedCheckout) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### liaise.tick.last_run_age(store, , now=None)
+### liaise.tick.last_run_age(store, `*`, now=None)
 
 Seconds since the latest tick that was not a dry run started, or None before any.
 
@@ -419,7 +419,7 @@ it) and stamps its start and end in `store`.
 * **Return type:**
   [`TickReport`](#liaise.tick.TickReport)
 
-### liaise.tick.run_stamps(store, , lock_path=None)
+### liaise.tick.run_stamps(store, `*`, lock_path=None)
 
 The run stamps a tick keeps in `store`.
 
@@ -430,7 +430,7 @@ pass that had already finished, read here as a run that started and ended then.
 * **Return type:**
   [`RunStamps`](#liaise.tick.RunStamps)
 
-### liaise.tick.status_lines(subjects, store, , global_config, now=None, recent=5)
+### liaise.tick.status_lines(subjects, store, `*`, global_config, now=None, recent=5)
 
 What `liaise status` prints: what the ledger in `store` says, read only.
 

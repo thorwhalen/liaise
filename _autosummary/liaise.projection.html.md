@@ -125,7 +125,7 @@ The label that keeps liaise from merging a pull request of `subject`: `liaise:ho
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.projection.project_labels(case, subject, , labeler, dry_run=False, stale=())
+### liaise.projection.project_labels(case, subject, `*`, labeler, dry_run=False, stale=())
 
 Label each of `case`’s GitHub issues with its state, and with no other state.
 

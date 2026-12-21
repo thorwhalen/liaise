@@ -127,7 +127,7 @@ the message to count as clean (discussion decision 10).
 
 How a finding names the part of a message it was found in, when that is not the text.
 
-### liaise.outbound.acquaint_disclosure(people, , projects=(), audience=None, today=None)
+### liaise.outbound.acquaint_disclosure(people, `*`, projects=(), audience=None, today=None)
 
 What each of `people` may be told, from acquaint; everyone at `need-to-know` without it.
 
@@ -190,7 +190,7 @@ False
 * **Return type:**
   [`Provenance`](liaise.policy.html.md#liaise.policy.Provenance)
 
-### liaise.outbound.consulted_of(disclosure, , identities, provenance)
+### liaise.outbound.consulted_of(disclosure, `*`, identities, provenance)
 
 What the ledger keeps of a judgement’s inputs: the labels and seals consulted, never a term.
 
@@ -240,7 +240,7 @@ recipient and copies by name, and the audience’s listed readers through the re
 * **Return type:**
   [`Judgement`](#liaise.outbound.Judgement)
 
-### liaise.outbound.need_to_know_disclosure(people, , today=None)
+### liaise.outbound.need_to_know_disclosure(people, `*`, today=None)
 
 A disclosure without acquaint: every named reader at `need-to-know`, cleared to `clear`.
 

@@ -84,7 +84,7 @@ public repository says so.
 The account administers no repository, so a restricted one’s collaborators and pending
 invitations are unlisted classes; [`administer()`](#liaise.testing.FakeGitHubChannel.administer) makes one it can list.
 
-#### add_comment(repo, number, , author, body, created_at, edited_at=None, is_self=False)
+#### add_comment(repo, number, `*`, author, body, created_at, edited_at=None, is_self=False)
 
 Seed a comment on the seeded issue `repo#number`; the next poll yields it.
 
@@ -95,7 +95,7 @@ comment’s `updated_at`. Raises `ValueError` when that issue was never seeded.
 * **Return type:**
   `Message`
 
-#### add_issue(repo, number, , author, title, body, labels=(), created_at, grade=Grade.PLATFORM, state='open', is_self=False, kind='issue')
+#### add_issue(repo, number, `*`, author, title, body, labels=(), created_at, grade=Grade.PLATFORM, state='open', is_self=False, kind='issue')
 
 Seed the opening post of issue `repo#number`; the next poll yields it.
 
@@ -107,7 +107,7 @@ an issue already seeded.
 * **Return type:**
   `Message`
 
-#### administer(repo, , invited=())
+#### administer(repo, `*`, invited=())
 
 Let the account administer `repo`: it lists its collaborators (none) and pending
 invitations, and each login in `invited` is a reader with a pending invitation.
@@ -115,7 +115,7 @@ invitations, and each login in `invited` is a reader with a pending invitation.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### audience(ref, , draft=None)
+#### audience(ref, `*`, draft=None)
 
 Who can read `ref`’s repository, as correspond’s GitHub adapter answers from its visibility.
 
@@ -135,7 +135,7 @@ Read, listen and send on issues, graded `platform`, as GitHub’s are.
 * **Return type:**
   `ConversationRef`
 
-#### poll(ref, , cursor=None, limit=None)
+#### poll(ref, `*`, cursor=None, limit=None)
 
 Events for what was added after `cursor` (opaque), in the order it was added.
 
@@ -148,14 +148,14 @@ that issue’s comments, as correspond’s GitHub adapter does. Delivery ids are
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[`Event`]
 
-#### read(ref, , since=None, limit=None)
+#### read(ref, `*`, since=None, limit=None)
 
 An issue’s opening and comments; for a repository, its open issues’ openings.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[`Message`]
 
-#### send(ref, draft, , dry_run=False)
+#### send(ref, draft, `*`, dry_run=False)
 
 Comment on an issue; on a repository, open an issue (`title` required).
 
@@ -177,7 +177,7 @@ changes only through its comments. Returns the opening as it is now; raises
 * **Return type:**
   `Message`
 
-#### set_visibility(repo, visibility, , owner_type=None)
+#### set_visibility(repo, visibility, `*`, owner_type=None)
 
 Make `repo` (`owner/repo`) `public`, `private`, `internal` or `hidden`.
 
@@ -208,7 +208,7 @@ account cannot see. A fake repository is private and owned by a user unless told
 * **Type:**
   What a fake repository’s visibility may be
 
-### liaise.testing.add_webinbox_report(inbox, site, , text, received_at, user=None, name=None, email=None, page=None, context=None, secret='example-site-secret')
+### liaise.testing.add_webinbox_report(inbox, site, `*`, text, received_at, user=None, name=None, email=None, page=None, context=None, secret='example-site-secret')
 
 Store a report for `site` in `inbox` exactly as correspond’s collector stores one.
 
@@ -222,7 +222,7 @@ is `bound` and its author’s address is `webinbox:<user>`. Without `user` it is
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### liaise.testing.demo_registry(, github=None, webinbox=None)
+### liaise.testing.demo_registry(`*`, github=None, webinbox=None)
 
 A correspond channel registry of fakes: `{"github": ..., "webinbox": ...}`.
 

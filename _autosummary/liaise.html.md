@@ -23,7 +23,7 @@ Names are imported on first use, so `import liaise.detect` (the outbound detecto
 | [`load_global_config`](#liaise.load_global_config)([root])                           | Load `<root>/config.toml` into a [`GlobalConfig`](#liaise.GlobalConfig), defaults applied.                                     |
 | [`load_subjects`](#liaise.load_subjects)([root])                                | Every subject under `<root>/subjects/*.toml`, keyed by slug, in slug order.                                                                           |
 | [`migrate_config`](#liaise.migrate_config)([root, apply, registry])              | Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.                                                                  |
-| [`notify`](#liaise.notify)(title, body, \*[, priority, ...])             | POST `body` to the ntfy topic named by the `topic_env` environment variable.                                                                          |
+| [`notify`](#liaise.notify)(title, body, \*[, priority, ...])             | Send `body` through a `notices` channel (ntfy, to the topic named by `topic_env`).                                                                    |
 | [`outbound_policy`](#liaise.outbound_policy)(outbound, ctx, \*[, ...])            | Hold back what the outbound policy (discussion §5.4) does not let go now.                                                                             |
 | [`parse_outcomes`](#liaise.parse_outcomes)(structured_output)                    | The outcomes of a run's structured output, checked against `OUTCOME_SCHEMA`.                                                                          |
 | [`plan_outcomes`](#liaise.plan_outcomes)(case, outcomes, subject, \*, now)      | The actions that carry out `outcomes` on `case`, one group per outcome, in order.                                                                     |
@@ -131,7 +131,7 @@ This case with `entry` appended, and `updated_at` moved forward to it.
 * **Return type:**
   [`Case`](liaise.model.html.md#liaise.model.Case)
 
-#### with_state(state, , at, actor=None, reason='')
+#### with_state(state, `*`, at, actor=None, reason='')
 
 This case in `state`, with a `transition` entry recording the change.
 
@@ -140,7 +140,7 @@ Raises `ValueError` for a state outside the vocabulary of the case’s kind.
 * **Return type:**
   [`Case`](liaise.model.html.md#liaise.model.Case)
 
-### *class* liaise.ClaudeHeadless(, claude_bin='claude', runs_dir=None, grace_s=15.0, kill_grace_s=60.0, auth_check=('auth', 'status'), auth_timeout_s=15.0)
+### *class* liaise.ClaudeHeadless(`*`, claude_bin='claude', runs_dir=None, grace_s=15.0, kill_grace_s=60.0, auth_check=('auth', 'status'), auth_timeout_s=15.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -160,7 +160,7 @@ A run is spawned in its own process group (a new session on POSIX), so it outliv
 the tick that started it and a cancel reaches everything it started. Its environment
 is `child_env()`.
 
-#### cancel(run, , mode='graceful', now=None)
+#### cancel(run, `*`, mode='graceful', now=None)
 
 Ask `run` to stop, and return its refreshed record (usually still running).
 
@@ -179,7 +179,7 @@ and only the request is recorded.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### collect(run, , timed_out=False, persist=True)
+#### collect(run, `*`, timed_out=False, persist=True)
 
 `run`’s result, or None while it is running. Never raises on a bad stream.
 
@@ -235,7 +235,7 @@ its `stderr.log`, which [`collect()`](#liaise.ClaudeHeadless.collect) classifies
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### status(run, , persist=True)
+#### status(run, `*`, persist=True)
 
 `run` refreshed from its files and process, and saved to its `record.json`.
 
@@ -262,7 +262,7 @@ Always names the path involved and, for a missing file, the minimal content
 that would fix it — an agent (or a human) reading the error should not have
 to go spelunking in the design docs to recover.
 
-### *class* liaise.EchoProcessor(, results=None, default=None, health=None)
+### *class* liaise.EchoProcessor(`*`, results=None, default=None, health=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -320,14 +320,14 @@ Add or replace an issue, for test setup.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### seed_pull(pull, , diff=None)
+#### seed_pull(pull, `*`, diff=None)
 
 Add or replace a pull request, and its diff when given, for test setup.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* liaise.GateContext(, subject, now, case=None, approval=None, audience=None, provenance=None, mode=None, fingerprint_key=None)
+### *class* liaise.GateContext(`*`, subject, now, case=None, approval=None, audience=None, provenance=None, mode=None, fingerprint_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -391,7 +391,7 @@ What a held draft keeps of the decision: the flow, the audience in words, the re
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* liaise.GhCli(, gh_bin='gh')
+### *class* liaise.GhCli(`*`, gh_bin='gh')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -406,14 +406,14 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 What `liaise` needs from GitHub. Implemented by [`GhCli`](#liaise.GhCli) and [`FakeGitHub`](#liaise.FakeGitHub).
 
-#### add_labels(repo, number, labels, , pull=False)
+#### add_labels(repo, number, labels, `*`, pull=False)
 
 Add one or more labels to an issue, or with `pull` a pull request. No-op for a label already present.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### create_label(repo, name, , color='ededed', description='')
+#### create_label(repo, name, `*`, color='ededed', description='')
 
 Create a label if it does not already exist. Idempotent.
 
@@ -448,21 +448,21 @@ Read one pull request, with its head commit, checks and mergeability as of now.
 * **Return type:**
   [`Pull`](liaise.github.html.md#liaise.github.Pull)
 
-#### list_issues(repo, , label=None, author=None, state='open')
+#### list_issues(repo, `*`, label=None, author=None, state='open')
 
 List issues in `repo`, optionally filtered by label and/or author.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Issue`](liaise.github.html.md#liaise.github.Issue)]
 
-#### list_pulls(repo, , author=None, state='open')
+#### list_pulls(repo, `*`, author=None, state='open')
 
 The pull requests of `repo` in `state` (`open`, `closed`, `merged`, `all`), by `author` when given.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Pull`](liaise.github.html.md#liaise.github.Pull)]
 
-#### merge_pull(repo, number, , method='squash', match_head_sha)
+#### merge_pull(repo, number, `*`, method='squash', match_head_sha)
 
 Merge a pull request by `method`, only while its head is still `match_head_sha`.
 
@@ -479,7 +479,7 @@ Post a comment on an issue.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### post_review(repo, number, body, , event)
+#### post_review(repo, number, body, `*`, event)
 
 Post a review with `body` and `event` (one of `REVIEW_EVENTS`) on a pull request.
 
@@ -493,7 +493,7 @@ The pull request’s unified diff against its base, as GitHub computes it.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### remove_labels(repo, number, labels, , pull=False)
+#### remove_labels(repo, number, labels, `*`, pull=False)
 
 Remove one or more labels from an issue, or with `pull` a pull request. No-op for a label already absent.
 
@@ -612,7 +612,7 @@ The case `encoded_ref` belongs to, or None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Case`](liaise.model.html.md#liaise.model.Case)]
 
-#### cases(, subject=None, state=None, kind=None)
+#### cases(`*`, subject=None, state=None, kind=None)
 
 Every case, or those of `subject`, in `state` and/or of `kind`, in no set order.
 
@@ -715,7 +715,7 @@ Count one more dispatch for `subject` on `day`, returning the new count.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-#### mark_daily_cap_notified(subject, day, , at)
+#### mark_daily_cap_notified(subject, day, `*`, at)
 
 Record that the operator was told, `at`, that `subject` reached its cap on `day`.
 
@@ -724,14 +724,14 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### mark_seen(delivery_id, , channel, kind, at)
+#### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](#liaise.Ledger.seen) dedupes it.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### messages(, subject=None, state=None)
+#### messages(`*`, subject=None, state=None)
 
 Every message outside a case, or those of `subject`, or in `state`; in no set order.
 
@@ -740,7 +740,7 @@ Raises `ValueError` for a state outside [`MESSAGE_STATES`](liaise.model.html.md#
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`OutboundMessage`](liaise.model.html.md#liaise.model.OutboundMessage)]
 
-#### new_case(subject, conversation, , reporter, at, kind='issue', state=None)
+#### new_case(subject, conversation, `*`, reporter, at, kind='issue', state=None)
 
 Open a case on `conversation` (an encoded ref), numbered `<subject>-<n>`.
 
@@ -775,7 +775,7 @@ The pending ask under `key`, removed; None when there is none.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-#### runs(, status=None)
+#### runs(`*`, status=None)
 
 Every run record, or those with `status`, in no set order.
 
@@ -836,7 +836,7 @@ Keep what the hook asked the operator about, under `key`, until the tool runs.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### transition(case_id, state, , at, actor=None, reason='')
+#### transition(case_id, state, `*`, at, actor=None, reason='')
 
 Move the case to `state`, recording a `transition` entry.
 
@@ -864,7 +864,7 @@ what access was judged on; `delivery_id` is the channel event it came from.
 `detail` holds whatever else the kind needs, such as a transition’s `from`,
 `to` and `reason`.
 
-### *class* liaise.Outbound(, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
+### *class* liaise.Outbound(`*`, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -894,14 +894,14 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 What the tick needs to run a case’s work: the processor seam (`processor=`).
 
-#### cancel(run, , mode='graceful')
+#### cancel(run, `*`, mode='graceful')
 
 Ask `run` to stop (see `CANCEL_MODES`); its session stays resumable.
 
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### collect(run, , timed_out=False, persist=True)
+#### collect(run, `*`, timed_out=False, persist=True)
 
 `run`’s result once it has finished, or None while it is still going.
 
@@ -931,7 +931,7 @@ Start `job` in a new session; for a `run_id` already started, its record.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### status(run, , persist=True)
+#### status(run, `*`, persist=True)
 
 `run` with its heartbeat, status and end time refreshed. Never blocks.
 
@@ -1101,7 +1101,7 @@ The GitHub logins `person` writes from, in file order, each once.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-#### notify_address_for(person, , channels=None)
+#### notify_address_for(person, `*`, channels=None)
 
 The best address to notify `person` at, or None when the policy has none.
 
@@ -1111,7 +1111,7 @@ filters.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### notify_addresses_for(person, , channels=None)
+#### notify_addresses_for(person, `*`, channels=None)
 
 Every address `person` can be notified at on this subject, best first.
 
@@ -1168,7 +1168,7 @@ print. `dispatched` and `collected` are run ids, `sent` the messages as they wen
 out (mention added), `diverted` those that stayed with the operator as drafts, and
 `held` those the tick put in a case’s outbox (liaise #38).
 
-### *class* liaise.Verdict(, flow, route, reasons, axes, least_cleared, findings, payload_hash, audience_hash, audience, readers, as_of, mode)
+### *class* liaise.Verdict(`*`, flow, route, reasons, axes, least_cleared, findings, payload_hash, audience_hash, audience, readers, as_of, mode)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1244,7 +1244,7 @@ table by name.
 * **Return type:**
   [`Verdict`](liaise.policy.html.md#liaise.policy.Verdict)
 
-### liaise.hold(ledger, scope, , mode='block', reason='', set_by='operator', now=None)
+### liaise.hold(ledger, scope, `*`, mode='block', reason='', set_by='operator', now=None)
 
 Put a `mode` hold on `scope`, replacing any hold already there, and return it.
 
@@ -1345,7 +1345,7 @@ both files, for two subjects whose bindings are polled on the same conversation.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Subject`](liaise.subjects.html.md#liaise.subjects.Subject)]
 
-### liaise.migrate_config(root=None, , apply=False, registry=None)
+### liaise.migrate_config(root=None, `*`, apply=False, registry=None)
 
 Plan the 0.1 subject files for the 0.0.x config under `root`; write them if `apply`.
 
@@ -1358,18 +1358,18 @@ Raises [`ConfigError`](liaise.config.html.md#liaise.config.ConfigError) when the
 * **Return type:**
   [`MigrationPlan`](liaise.migrate.html.md#liaise.migrate.MigrationPlan)
 
-### liaise.notify(title, body, , priority='default', topic_env='LIAISE_NTFY_TOPIC', base_url='https://ntfy.sh')
+### liaise.notify(title, body, `*`, priority='default', topic_env='LIAISE_NTFY_TOPIC', base_url='https://ntfy.sh', channel=None)
 
-POST `body` to the ntfy topic named by the `topic_env` environment variable.
+Send `body` through a `notices` channel (ntfy, to the topic named by `topic_env`).
 
 Returns whether it actually sent. No-ops (returns False) when `topic_env`
-is unset. Never raises — a notification failure must not take down a run
-that otherwise succeeded. Build `body` with `notice_body()`.
+is unset. Never raises: a notification failure must not take down a run
+that otherwise succeeded. Build `body` with `notice_body()`. `channel` is any
+`notices` channel (a `RecordingChannel` in a test); the default is `ntfy_channel()`.
 
 **Under test it does not send** (`under_test()`; `LIAISE_NOTIFY_ALLOW_UNDER_TEST=1`
-overrides it for a test that has faked the transport): a test that forgets to inject a
-fake `notify_fn`, or a patch that cannot reach a name bound at import, must never
-push a real notification. It returns False, as for an unset topic.
+overrides it for a test that has injected its channel): a test that forgets to inject one
+must never push a real notification. It returns False, as for an unset topic.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
@@ -1400,7 +1400,7 @@ listing every problem found, not only the first.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Outcome`](liaise.model.html.md#liaise.model.Outcome), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### liaise.plan_outcomes(case, outcomes, subject, , now, sending_channels=('github',), address_channels=('email',))
+### liaise.plan_outcomes(case, outcomes, subject, `*`, now, sending_channels=('github',), address_channels=('email',))
 
 The actions that carry out `outcomes` on `case`, one group per outcome, in order.
 
@@ -1478,7 +1478,7 @@ it) and stamps its start and end in `store`.
 * **Return type:**
   [`TickReport`](liaise.tick.html.md#liaise.tick.TickReport)
 
-### liaise.scan(text, , canary_terms=(), personal_terms=(), allowlist=(), key=None)
+### liaise.scan(text, `*`, canary_terms=(), personal_terms=(), allowlist=(), key=None)
 
 [`detect()`](liaise.detect.html.md#module-liaise.detect) for a caller with a draft and its protected terms, and no liaise case.
 
@@ -1495,7 +1495,7 @@ and no `key`, the fingerprint key of liaise’s state directory is created or re
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Finding`](liaise.detect.html.md#liaise.detect.Finding), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### liaise.status_lines(subjects, store, , global_config, now=None, recent=5)
+### liaise.status_lines(subjects, store, `*`, global_config, now=None, recent=5)
 
 What `liaise status` prints: what the ledger in `store` says, read only.
 

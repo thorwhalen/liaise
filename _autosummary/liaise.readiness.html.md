@@ -33,7 +33,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The result of [`compute_readiness()`](#liaise.readiness.compute_readiness).
 
-### liaise.readiness.compute_readiness(case, , quiet_minutes, go_minutes, markers, partner_persons, now=None)
+### liaise.readiness.compute_readiness(case, `*`, quiet_minutes, go_minutes, markers, partner_persons, now=None)
 
 Is `case` ready to dispatch, right now?
 
@@ -44,7 +44,7 @@ marker pauses the case until the next go marker, overriding both.
 * **Return type:**
   [`Readiness`](#liaise.readiness.Readiness)
 
-### liaise.readiness.last_partner_activity(case, , partner_persons)
+### liaise.readiness.last_partner_activity(case, `*`, partner_persons)
 
 The latest of: the case’s creation, and the partner’s own message entries.
 

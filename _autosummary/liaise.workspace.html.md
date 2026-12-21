@@ -69,7 +69,7 @@ further away is another one, which was given the pid after the first was gone.
 The command that reports a process’s elapsed time on POSIX, and how many seconds it is
 given to answer.
 
-### *class* liaise.workspace.SharedCheckout(path, , lock_dir, sessions_dir=None, own_pids=())
+### *class* liaise.workspace.SharedCheckout(path, `*`, lock_dir, sessions_dir=None, own_pids=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -80,7 +80,7 @@ file per checkout. `sessions_dir` is where Claude Code keeps its session records
 ([`DFLT_SESSIONS_DIR`](#liaise.workspace.DFLT_SESSIONS_DIR) when None). `own_pids` are the pids of liaise’s own
 runs, whose sessions are never a conflict.
 
-#### acquire(, run_id, pid, now=None)
+#### acquire(`*`, run_id, pid, now=None)
 
 Take the checkout’s lock for `run_id`, held while `pid` lives; False when refused.
 
@@ -121,7 +121,7 @@ The holder’s pid may be dead: [`acquire()`](#liaise.workspace.SharedCheckout.a
 * **Type:**
   This checkout’s lock file
 
-#### release(, run_id)
+#### release(`*`, run_id)
 
 Remove the lock if `run_id` holds it; True when it was removed.
 
@@ -144,7 +144,7 @@ lacked this check.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### liaise.workspace.pid_matches_start(pid, started_at, , tolerance=datetime.timedelta(seconds=120))
+### liaise.workspace.pid_matches_start(pid, started_at, `*`, tolerance=datetime.timedelta(seconds=120))
 
 Whether `pid` is the live process that started at `started_at`; None when that cannot be told.
 
@@ -182,7 +182,7 @@ one spelling of a checkout applies to every other.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### liaise.workspace.workspace_for(subject, , lock_dir, sessions_dir=None, own_pids=())
+### liaise.workspace.workspace_for(subject, `*`, lock_dir, sessions_dir=None, own_pids=())
 
 The shared checkout `subject` works in, or None when its file names no workspace path.
 

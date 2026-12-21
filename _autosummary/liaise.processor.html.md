@@ -70,7 +70,7 @@ of times, before it gives up and reports them.
 * **Type:**
   Set in every run’s environment
 
-### *class* liaise.processor.ClaudeHeadless(, claude_bin='claude', runs_dir=None, grace_s=15.0, kill_grace_s=60.0, auth_check=('auth', 'status'), auth_timeout_s=15.0)
+### *class* liaise.processor.ClaudeHeadless(`*`, claude_bin='claude', runs_dir=None, grace_s=15.0, kill_grace_s=60.0, auth_check=('auth', 'status'), auth_timeout_s=15.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -90,7 +90,7 @@ A run is spawned in its own process group (a new session on POSIX), so it outliv
 the tick that started it and a cancel reaches everything it started. Its environment
 is [`child_env()`](#liaise.processor.child_env).
 
-#### cancel(run, , mode='graceful', now=None)
+#### cancel(run, `*`, mode='graceful', now=None)
 
 Ask `run` to stop, and return its refreshed record (usually still running).
 
@@ -109,7 +109,7 @@ and only the request is recorded.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### collect(run, , timed_out=False, persist=True)
+#### collect(run, `*`, timed_out=False, persist=True)
 
 `run`’s result, or None while it is running. Never raises on a bad stream.
 
@@ -165,7 +165,7 @@ its `stderr.log`, which [`collect()`](#liaise.processor.ClaudeHeadless.collect) 
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### status(run, , persist=True)
+#### status(run, `*`, persist=True)
 
 `run` refreshed from its files and process, and saved to its `record.json`.
 
@@ -202,7 +202,7 @@ Seconds between a graceful cancel’s interrupt and the terminate that may follo
 
 The `claude` flag that denies a run the tools (permission rules) that follow it.
 
-### *class* liaise.processor.EchoProcessor(, results=None, default=None, health=None)
+### *class* liaise.processor.EchoProcessor(`*`, results=None, default=None, health=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -249,14 +249,14 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 What the tick needs to run a case’s work: the processor seam (`processor=`).
 
-#### cancel(run, , mode='graceful')
+#### cancel(run, `*`, mode='graceful')
 
 Ask `run` to stop (see [`CANCEL_MODES`](#liaise.processor.CANCEL_MODES)); its session stays resumable.
 
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### collect(run, , timed_out=False, persist=True)
+#### collect(run, `*`, timed_out=False, persist=True)
 
 `run`’s result once it has finished, or None while it is still going.
 
@@ -286,7 +286,7 @@ Start `job` in a new session; for a `run_id` already started, its record.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
-#### status(run, , persist=True)
+#### status(run, `*`, persist=True)
 
 `run` with its heartbeat, status and end time refreshed. Never blocks.
 

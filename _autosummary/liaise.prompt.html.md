@@ -45,7 +45,7 @@ The packaged rules every prompt starts with, in `liaise/data`.
 What each outcome kind is for, as the agent reads it. Listed in the order of
 [`liaise.model.OUTCOME_KINDS`](liaise.model.html.md#liaise.model.OUTCOME_KINDS), which must all have an entry.
 
-### liaise.prompt.compose_case_prompt(subject, case, mode, , runs_dir_note=None, also=(), kind=None)
+### liaise.prompt.compose_case_prompt(subject, case, mode, `*`, runs_dir_note=None, also=(), kind=None)
 
 Build the prompt for one run on `case`, in the fixed section order.
 

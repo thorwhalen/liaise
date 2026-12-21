@@ -133,7 +133,7 @@ This case with `entry` appended, and `updated_at` moved forward to it.
 * **Return type:**
   [`Case`](#liaise.model.Case)
 
-#### with_state(state, , at, actor=None, reason='')
+#### with_state(state, `*`, at, actor=None, reason='')
 
 This case in `state`, with a `transition` entry recording the change.
 
@@ -271,7 +271,7 @@ What a finished run returned: its outcomes, what it cost, and how it ended.
 shape: a case run’s is the outcomes (already in `outcomes`), a review run’s is the
 verdict [`liaise.review`](liaise.review.html.md#module-liaise.review) parses.
 
-### liaise.model.require_one_of(value, allowed, , what)
+### liaise.model.require_one_of(value, allowed, `*`, what)
 
 Return `value` when it is in `allowed`; otherwise raise `ValueError` listing them.
 

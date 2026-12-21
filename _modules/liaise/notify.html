@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=904119ea"></script>
+    <script src="../../_static/documentation_options.js?v=73657eb8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.29" />
+  <meta name="docsearch:version" content="0.1.30" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -712,9 +712,9 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for liaise.notify</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Owner notification (A.7): one function posting to ntfy, and the one builder of what it says.</span>
+<span></span><span class="sd">"""Owner notification (A.7): one function sending through a ``notices`` channel, and the one builder of what it says.</span>
 
-<span class="sd">`liaise` has no owner-facing UI; ntfy (a plain HTTP POST) is the whole channel.</span>
+<span class="sd">`liaise` has no owner-facing UI; an ntfy channel of ``notices`` is the default.</span>
 <span class="sd">Silent when unconfigured, because a package should not require a notification</span>
 <span class="sd">service just to run its tests or a first `liaise run --once --dry-run`.</span>
 
@@ -730,9 +730,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
@@ -751,7 +751,7 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: Set in a process that must not send a real push (a test run, a rehearsal): any value.</span>
 <span class="n">UNDER_TEST_ENV</span> <span class="o">=</span> <span class="s2">"LIAISE_NOTIFY_UNDER_TEST"</span>
 <span class="c1">#: ``1`` lets :func:`notify` send although it is under test: for a test that has faked</span>
-<span class="c1">#: the transport (``liaise.notify.urllib.request.urlopen``) and checks what goes out.</span>
+<span class="c1">#: its channel (see :func:`notify`'s ``channel``) and checks what goes out.</span>
 <span class="n">ALLOW_UNDER_TEST_ENV</span> <span class="o">=</span> <span class="s2">"LIAISE_NOTIFY_ALLOW_UNDER_TEST"</span>
 
 <span class="c1">#: The events an operator notification is about, as its body names them.</span>
@@ -904,6 +904,35 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"PYTEST_CURRENT_TEST"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">UNDER_TEST_ENV</span><span class="p">))</span>
 
 
+<span class="c1">#: ntfy's priority names (what liaise's callers pass) as notices' urgency names.</span>
+<span class="n">URGENCY_OF_PRIORITY</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"min"</span><span class="p">:</span> <span class="s2">"min"</span><span class="p">,</span>
+        <span class="s2">"low"</span><span class="p">:</span> <span class="s2">"low"</span><span class="p">,</span>
+        <span class="s2">"default"</span><span class="p">:</span> <span class="s2">"normal"</span><span class="p">,</span>
+        <span class="s2">"high"</span><span class="p">:</span> <span class="s2">"high"</span><span class="p">,</span>
+        <span class="s2">"urgent"</span><span class="p">:</span> <span class="s2">"urgent"</span><span class="p">,</span>
+        <span class="s2">"max"</span><span class="p">:</span> <span class="s2">"urgent"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ntfy_channel</span><span class="p">(</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">topic_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span><span class="p">,</span>
+    <span class="n">base_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_BASE_URL</span><span class="p">,</span>
+    <span class="n">opener</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The ``notices`` ntfy channel for the topic named by ``topic_env``, resolved when sending.</span>
+
+<span class="sd">    The one place liaise builds a channel. ``exposure`` stays ``public``: a topic is a shared</span>
+<span class="sd">    secret, so the body is content-free (see the module docstring), never relied on being private.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">notices.channels.ntfy</span><span class="w"> </span><span class="kn">import</span> <span class="n">NtfyChannel</span>
+
+    <span class="k">return</span> <span class="n">NtfyChannel</span><span class="p">(</span><span class="n">topic</span><span class="o">=</span><span class="sa">f</span><span class="s2">"env:</span><span class="si">{</span><span class="n">topic_env</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">server</span><span class="o">=</span><span class="n">base_url</span><span class="p">,</span> <span class="n">opener</span><span class="o">=</span><span class="n">opener</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="notify">
 <a class="viewcode-back" href="../../_autosummary/liaise.html#liaise.notify">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span>
@@ -913,34 +942,37 @@ window.runMermaid = runMermaid;</script>
     <span class="n">priority</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"default"</span><span class="p">,</span>
     <span class="n">topic_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_TOPIC_ENV</span><span class="p">,</span>
     <span class="n">base_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_NTFY_BASE_URL</span><span class="p">,</span>
+    <span class="n">channel</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""POST `body` to the ntfy topic named by the `topic_env` environment variable.</span>
+<span class="w">    </span><span class="sd">"""Send `body` through a ``notices`` channel (ntfy, to the topic named by `topic_env`).</span>
 
 <span class="sd">    Returns whether it actually sent. No-ops (returns False) when `topic_env`</span>
-<span class="sd">    is unset. Never raises — a notification failure must not take down a run</span>
-<span class="sd">    that otherwise succeeded. Build `body` with :func:`notice_body`.</span>
+<span class="sd">    is unset. Never raises: a notification failure must not take down a run</span>
+<span class="sd">    that otherwise succeeded. Build `body` with :func:`notice_body`. ``channel`` is any</span>
+<span class="sd">    ``notices`` channel (a ``RecordingChannel`` in a test); the default is :func:`ntfy_channel`.</span>
 
 <span class="sd">    **Under test it does not send** (:func:`under_test`; ``LIAISE_NOTIFY_ALLOW_UNDER_TEST=1``</span>
-<span class="sd">    overrides it for a test that has faked the transport): a test that forgets to inject a</span>
-<span class="sd">    fake ``notify_fn``, or a patch that cannot reach a name bound at import, must never</span>
-<span class="sd">    push a real notification. It returns False, as for an unset topic.</span>
+<span class="sd">    overrides it for a test that has injected its channel): a test that forgets to inject one</span>
+<span class="sd">    must never push a real notification. It returns False, as for an unset topic.</span>
 <span class="sd">    """</span>
-    <span class="n">topic</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">topic_env</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">topic</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">topic_env</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="n">under_test</span><span class="p">()</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ALLOW_UNDER_TEST_ENV</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"1"</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base_url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">topic</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-            <span class="n">data</span><span class="o">=</span><span class="n">body</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">),</span>
-            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Title"</span><span class="p">:</span> <span class="n">title</span><span class="p">,</span> <span class="s2">"Priority"</span><span class="p">:</span> <span class="n">priority</span><span class="p">},</span>
-            <span class="n">method</span><span class="o">=</span><span class="s2">"POST"</span><span class="p">,</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">notices</span><span class="w"> </span><span class="kn">import</span> <span class="n">Notice</span>
+
+        <span class="n">notice</span> <span class="o">=</span> <span class="n">Notice</span><span class="p">(</span>
+            <span class="nb">id</span><span class="o">=</span><span class="sa">f</span><span class="s2">"liaise-</span><span class="si">{</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>  <span class="c1"># every notification is its own event</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="n">body</span><span class="p">,</span>
+            <span class="n">urgency</span><span class="o">=</span><span class="n">URGENCY_OF_PRIORITY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">priority</span><span class="p">,</span> <span class="s2">"normal"</span><span class="p">),</span>
+            <span class="n">reveal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># liaise's body and title carry no case content (module docstring)</span>
         <span class="p">)</span>
-        <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
-            <span class="k">pass</span>
-        <span class="k">return</span> <span class="kc">True</span>
-    <span class="k">except</span> <span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">receipt</span> <span class="o">=</span> <span class="p">(</span><span class="n">channel</span> <span class="ow">or</span> <span class="n">ntfy_channel</span><span class="p">(</span><span class="n">topic_env</span><span class="o">=</span><span class="n">topic_env</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">base_url</span><span class="p">))</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">receipt</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"sent"</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># never raises; the reason is on the debug log, not in the run</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"notification not sent"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span></div>
 
 </pre></div>

@@ -124,7 +124,7 @@ The JSON Schema of a run’s structured result, passed to `claude --json-schema`
 The field each outcome kind cannot do without. [`parse_outcomes()`](#liaise.outcomes.parse_outcomes) enforces it
 and [`OUTCOME_SCHEMA`](#liaise.outcomes.OUTCOME_SCHEMA) states it.
 
-### *class* liaise.outcomes.Send(, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
+### *class* liaise.outcomes.Send(`*`, ref, channel, recipient, purpose, text, title=None, case_id=None, cc=(), bcc=(), attachments=(), project=None)
 
 Bases: [`Outbound`](liaise.gate.html.md#liaise.gate.Outbound)
 
@@ -142,7 +142,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Move the case to `state`, recording `reason`.
 
-### liaise.outcomes.make_draft(, at, outcome, recipient, ref, text, reason, notes=(), title=None, gate=None, send_key=None)
+### liaise.outcomes.make_draft(`*`, at, outcome, recipient, ref, text, reason, notes=(), title=None, gate=None, send_key=None)
 
 One item of a case’s `drafts`: a message held for the operator.
 
@@ -198,7 +198,7 @@ listing every problem found, not only the first.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Outcome`](liaise.model.html.md#liaise.model.Outcome), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### liaise.outcomes.plan_outcomes(case, outcomes, subject, , now, sending_channels=('github',), address_channels=('email',))
+### liaise.outcomes.plan_outcomes(case, outcomes, subject, `*`, now, sending_channels=('github',), address_channels=('email',))
 
 The actions that carry out `outcomes` on `case`, one group per outcome, in order.
 

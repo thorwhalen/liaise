@@ -109,7 +109,7 @@ The case `encoded_ref` belongs to, or None.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Case`](liaise.model.html.md#liaise.model.Case)]
 
-#### cases(, subject=None, state=None, kind=None)
+#### cases(`*`, subject=None, state=None, kind=None)
 
 Every case, or those of `subject`, in `state` and/or of `kind`, in no set order.
 
@@ -212,7 +212,7 @@ Count one more dispatch for `subject` on `day`, returning the new count.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-#### mark_daily_cap_notified(subject, day, , at)
+#### mark_daily_cap_notified(subject, day, `*`, at)
 
 Record that the operator was told, `at`, that `subject` reached its cap on `day`.
 
@@ -221,14 +221,14 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### mark_seen(delivery_id, , channel, kind, at)
+#### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](#liaise.ledger.Ledger.seen) dedupes it.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### messages(, subject=None, state=None)
+#### messages(`*`, subject=None, state=None)
 
 Every message outside a case, or those of `subject`, or in `state`; in no set order.
 
@@ -237,7 +237,7 @@ Raises `ValueError` for a state outside [`MESSAGE_STATES`](liaise.model.html.md#
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`OutboundMessage`](liaise.model.html.md#liaise.model.OutboundMessage)]
 
-#### new_case(subject, conversation, , reporter, at, kind='issue', state=None)
+#### new_case(subject, conversation, `*`, reporter, at, kind='issue', state=None)
 
 Open a case on `conversation` (an encoded ref), numbered `<subject>-<n>`.
 
@@ -272,7 +272,7 @@ The pending ask under `key`, removed; None when there is none.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-#### runs(, status=None)
+#### runs(`*`, status=None)
 
 Every run record, or those with `status`, in no set order.
 
@@ -333,7 +333,7 @@ Keep what the hook asked the operator about, under `key`, until the tool runs.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### transition(case_id, state, , at, actor=None, reason='')
+#### transition(case_id, state, `*`, at, actor=None, reason='')
 
 Move the case to `state`, recording a `transition` entry.
 

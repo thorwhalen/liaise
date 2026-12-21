@@ -104,7 +104,7 @@ Ledger purpose of that comment.
 * **Type:**
   Ledger entry kind detail marking a case grouped under a lead
 
-### *class* liaise.triage.LlmTriage(ask, , excerpt_chars=600)
+### *class* liaise.triage.LlmTriage(ask, `*`, excerpt_chars=600)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -140,7 +140,7 @@ The labels that show this verdict, each `<prefix>kind:...` style, plus `duplicat
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### liaise.triage.compose_triage_prompt(cases, context=(), , excerpt_chars=600)
+### liaise.triage.compose_triage_prompt(cases, context=(), `*`, excerpt_chars=600)
 
 The prompt: the packaged text, the batch, and the partner’s open cases as context.
 
@@ -158,7 +158,7 @@ then the age of their lead. Every case is in exactly one group.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Case`](liaise.model.html.md#liaise.model.Case)]]
 
-### liaise.triage.headless_ask(prompt, , max_turns=3, claude_bin='claude', timeout=300, cwd=None)
+### liaise.triage.headless_ask(prompt, `*`, max_turns=3, claude_bin='claude', timeout=300, cwd=None)
 
 Run the triage prompt as one headless, turn-capped call and return its structured answer.
 

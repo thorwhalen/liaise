@@ -113,7 +113,7 @@ the order [`blocking_hold()`](#liaise.holds.blocking_hold) prefers.
 * **Type:**
   Scope kinds from the most specific to the broadest
 
-### liaise.holds.auto_hold(ledger, scope, , error_class, now=None)
+### liaise.holds.auto_hold(ledger, scope, `*`, error_class, now=None)
 
 Block `scope` because the tick met `error_class`: the hold in force, and whether it is new.
 
@@ -125,7 +125,7 @@ replacing it would let a later release lift the operator’s hold.
 * **Return type:**
   [`AutoHold`](#liaise.holds.AutoHold)
 
-### liaise.holds.blocking_hold(ledger, scopes, , for_)
+### liaise.holds.blocking_hold(ledger, scopes, `*`, for_)
 
 The most specific hold on one of `scopes` that stops `for_`, or None.
 
@@ -157,7 +157,7 @@ Raises `ValueError` as [`parse_scope()`](#liaise.holds.parse_scope) does.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.holds.hold(ledger, scope, , mode='block', reason='', set_by='operator', now=None)
+### liaise.holds.hold(ledger, scope, `*`, mode='block', reason='', set_by='operator', now=None)
 
 Put a `mode` hold on `scope`, replacing any hold already there, and return it.
 
@@ -194,7 +194,7 @@ For the tick to call once the cause has cleared, as when preflight passes again 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Hold`](liaise.model.html.md#liaise.model.Hold)]
 
-### liaise.holds.scopes_for(, subject=None, person=None, repo=None, checkout=None, effect=None, processor=True)
+### liaise.holds.scopes_for(`*`, subject=None, person=None, repo=None, checkout=None, effect=None, processor=True)
 
 The scopes a piece of work falls under, most specific first and `global` last.
 

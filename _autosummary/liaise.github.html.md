@@ -138,14 +138,14 @@ Add or replace an issue, for test setup.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### seed_pull(pull, , diff=None)
+#### seed_pull(pull, `*`, diff=None)
 
 Add or replace a pull request, and its diff when given, for test setup.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* liaise.github.GhCli(, gh_bin='gh')
+### *class* liaise.github.GhCli(`*`, gh_bin='gh')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -160,14 +160,14 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 What `liaise` needs from GitHub. Implemented by [`GhCli`](#liaise.github.GhCli) and [`FakeGitHub`](#liaise.github.FakeGitHub).
 
-#### add_labels(repo, number, labels, , pull=False)
+#### add_labels(repo, number, labels, `*`, pull=False)
 
 Add one or more labels to an issue, or with `pull` a pull request. No-op for a label already present.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### create_label(repo, name, , color='ededed', description='')
+#### create_label(repo, name, `*`, color='ededed', description='')
 
 Create a label if it does not already exist. Idempotent.
 
@@ -202,21 +202,21 @@ Read one pull request, with its head commit, checks and mergeability as of now.
 * **Return type:**
   [`Pull`](#liaise.github.Pull)
 
-#### list_issues(repo, , label=None, author=None, state='open')
+#### list_issues(repo, `*`, label=None, author=None, state='open')
 
 List issues in `repo`, optionally filtered by label and/or author.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Issue`](#liaise.github.Issue)]
 
-#### list_pulls(repo, , author=None, state='open')
+#### list_pulls(repo, `*`, author=None, state='open')
 
 The pull requests of `repo` in `state` (`open`, `closed`, `merged`, `all`), by `author` when given.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Pull`](#liaise.github.Pull)]
 
-#### merge_pull(repo, number, , method='squash', match_head_sha)
+#### merge_pull(repo, number, `*`, method='squash', match_head_sha)
 
 Merge a pull request by `method`, only while its head is still `match_head_sha`.
 
@@ -233,7 +233,7 @@ Post a comment on an issue.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### post_review(repo, number, body, , event)
+#### post_review(repo, number, body, `*`, event)
 
 Post a review with `body` and `event` (one of [`REVIEW_EVENTS`](#liaise.github.REVIEW_EVENTS)) on a pull request.
 
@@ -247,7 +247,7 @@ The pull request’s unified diff against its base, as GitHub computes it.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### remove_labels(repo, number, labels, , pull=False)
+#### remove_labels(repo, number, labels, `*`, pull=False)
 
 Remove one or more labels from an issue, or with `pull` a pull request. No-op for a label already absent.
 

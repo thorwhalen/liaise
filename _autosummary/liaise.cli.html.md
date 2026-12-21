@@ -190,7 +190,7 @@ release. `--dry-run` changes nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.case_list(, state=None, root=None, store=None)
+### liaise.cli.case_list(`*`, state=None, root=None, store=None)
 
 Every case in the ledger, a line each: its id, its state and its conversations.
 
@@ -247,7 +247,7 @@ it is not. Check the conversation yourself then, and if it is not there, send it
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.case_set_state(case_id, state, , reason='', dry_run=False, root=None, store=None, now=None)
+### liaise.cli.case_set_state(case_id, state, `*`, reason='', dry_run=False, root=None, store=None, now=None)
 
 Move CASE_ID to STATE, as you: how a case in needs-owner, or deployed, moves on.
 
@@ -264,7 +264,7 @@ A dry run takes no lock.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.case_show(case_id, , root=None, store=None)
+### liaise.cli.case_show(case_id, `*`, root=None, store=None)
 
 CASE_ID as the ledger holds it: what a notification from liaise leaves out.
 
@@ -276,7 +276,7 @@ notification service. It changes nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.chat_log(slug, , root=None, last=50, kind=None, json=False, audit=None)
+### liaise.cli.chat_log(slug, `*`, root=None, last=50, kind=None, json=False, audit=None)
 
 The last records of the chat subject SLUG’s audit log: events, edits, decisions, refusals, answers, posts.
 
@@ -287,7 +287,7 @@ The last records of the chat subject SLUG’s audit log: events, edits, decision
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.chat_run(slug, , root=None, once=False, dry_run=False, registry=None, answer=None, audit=None, cursors=None, sends=None, notify_fn=None, now=None)
+### liaise.cli.chat_run(slug, `*`, root=None, once=False, dry_run=False, registry=None, answer=None, audit=None, cursors=None, sends=None, notify_fn=None, now=None)
 
 Run the chat subject SLUG: answer its channel at once, logging every event (`liaise.chat`).
 
@@ -298,7 +298,7 @@ subject’s `[chat]` table (the default) does.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.chat_show(slug, , root=None)
+### liaise.cli.chat_show(slug, `*`, root=None)
 
 The chat subject SLUG as liaise reads it: the channel, who is answered, the fence, the limits.
 
@@ -332,7 +332,7 @@ nonzero, so nothing is sent.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.gate_report(, subject=None, since=None, root=None, store=None)
+### liaise.cli.gate_report(`*`, subject=None, since=None, root=None, store=None)
 
 What the outbound gate did, in counts: judged, released, rejected, per rule, and whether to enforce.
 
@@ -343,7 +343,7 @@ last line applies the rollout rule of discussion 32 (liaise #39). It changes not
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.hold(scope, , mode='block', reason='', root=None, store=None)
+### liaise.cli.hold(scope, `*`, mode='block', reason='', root=None, store=None)
 
 Stop work in SCOPE until `liaise unhold`.
 
@@ -356,7 +356,7 @@ stops running runs, which stay resumable.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.hook_install(, settings='')
+### liaise.cli.hook_install(`*`, settings='')
 
 Add liaise’s PreToolUse and PostToolUse hooks to Claude Code’s settings (`~/.claude/settings.json`).
 
@@ -368,21 +368,21 @@ permission rules would not. `--settings` names another settings file.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.hook_status(, settings='')
+### liaise.cli.hook_status(`*`, settings='')
 
 Whether liaise’s hooks are in Claude Code’s settings: installed, outdated or missing, per event.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.hook_uninstall(, settings='')
+### liaise.cli.hook_uninstall(`*`, settings='')
 
 Remove liaise’s hooks from Claude Code’s settings, keeping everything else.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.message_list(, state=None, root=None, store=None)
+### liaise.cli.message_list(`*`, state=None, root=None, store=None)
 
 Every message sent or held outside a case, a line each: id, state, and where it goes.
 
@@ -391,7 +391,7 @@ Every message sent or held outside a case, a line each: id, state, and where it 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.message_reject_draft(message_id, , reason='', dry_run=False, root=None, store=None, now=None)
+### liaise.cli.message_reject_draft(message_id, `*`, reason='', dry_run=False, root=None, store=None, now=None)
 
 Decline a held message, recording `--reason`.
 
@@ -401,7 +401,7 @@ holds the run lock. `--dry-run` changes nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.message_send(recipient, , ref='', text='', text_file='', title='', purpose='ask', dry_run=False, root=None, registry=None, store=None, now=None, notify_fn=None, sends=None)
+### liaise.cli.message_send(recipient, `*`, ref='', text='', text_file='', title='', purpose='ask', dry_run=False, root=None, registry=None, store=None, now=None, notify_fn=None, sends=None)
 
 Send a message to PERSON outside any case, through the gate, or hold it for the operator.
 
@@ -424,7 +424,7 @@ plans, and records and tells nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.message_send_draft(message_id, , edit=False, new_attempt=False, justification='', dry_run=False, root=None, registry=None, store=None, now=None, editor=None, confirm=None, sends=None)
+### liaise.cli.message_send_draft(message_id, `*`, edit=False, new_attempt=False, justification='', dry_run=False, root=None, registry=None, store=None, now=None, editor=None, confirm=None, sends=None)
 
 Send a held message you approved, through the gate, as `liaise case send-draft` does.
 
@@ -440,7 +440,7 @@ go out, sends it under a new idempotency key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.message_show(message_id, , root=None, store=None)
+### liaise.cli.message_show(message_id, `*`, root=None, store=None)
 
 MESSAGE_ID as the ledger holds it: where it goes, why it is held, its text, its entries.
 
@@ -449,7 +449,7 @@ It changes nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.migrate_config(, root=None, apply=False)
+### liaise.cli.migrate_config(`*`, root=None, apply=False)
 
 Derive 0.1 subject files from a 0.0.x configuration, and print the plan.
 
@@ -460,7 +460,7 @@ is touched.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.review_list(, subject=None, root=None, labeler=None, store=None)
+### liaise.cli.review_list(`*`, subject=None, root=None, labeler=None, store=None)
 
 The open pull requests each reviewed subject’s partners have, with their review state.
 
@@ -473,7 +473,7 @@ lists one subject alone. It reads GitHub and the ledger, and changes nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.review_post(repo, number, , justification='', dry_run=False, root=None, registry=None, labeler=None, store=None, now=None, confirm=None)
+### liaise.cli.review_post(repo, number, `*`, justification='', dry_run=False, root=None, registry=None, labeler=None, store=None, now=None, confirm=None)
 
 Post a verdict the gate held for you, once you confirm it at a terminal.
 
@@ -489,7 +489,7 @@ nothing and posts nothing. A verdict the gate diverts again exits 2.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.review_show(repo, number, , root=None, store=None)
+### liaise.cli.review_show(repo, number, `*`, root=None, store=None)
 
 Every review of one pull request, then its case as `liaise case show` prints it.
 
@@ -499,7 +499,7 @@ the verdicts held for you, with how to post them; then the case. Changes nothing
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.run(, root=None, once=False, dry_run=False, subject=None, registry=None, processor=None, labeler=None, store=None, notify_fn=None, sessions_dir=None, now=None, resolver=None, workspace=None, triage=None, sends=None)
+### liaise.cli.run(`*`, root=None, once=False, dry_run=False, subject=None, registry=None, processor=None, labeler=None, store=None, notify_fn=None, sessions_dir=None, now=None, resolver=None, workspace=None, triage=None, sends=None)
 
 One tick: take in what arrived, collect finished runs, start ready cases, deploy, label.
 
@@ -517,7 +517,7 @@ alone, to see what a tick would do.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.schedule_install(, root=None, interval_minutes=2, extra_env_vars=None, use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
+### liaise.cli.schedule_install(`*`, root=None, interval_minutes=2, extra_env_vars=None, use_whenthen=None, source='liaise schedule install', quote='', dry_run=False)
 
 Install the scheduled `liaise run --once` job: a whenthen job when whenthen is installed
 (the launchd agent or systemd timer is then removed), else launchd on macOS or systemd on Linux.
@@ -546,7 +546,7 @@ Remove the scheduled job. Idempotent.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.setup(subject, , root=None, labeler=None)
+### liaise.cli.setup(subject, `*`, root=None, labeler=None)
 
 Create SUBJECT’s labels in each GitHub repository it binds. Idempotent.
 
@@ -557,7 +557,7 @@ repositories.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.status(, root=None, store=None, now=None)
+### liaise.cli.status(`*`, root=None, store=None, now=None)
 
 What the ledger says, changing nothing: the last run, holds, runs, cases, what waits on you.
 
@@ -568,28 +568,28 @@ queue, the drafts waiting for the operator, and the latest digest notes.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.subject_list(, root=None)
+### liaise.cli.subject_list(`*`, root=None)
 
 Every configured subject with its bindings, flagging an inactive one and any binding that could never match.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.subject_show(slug, , root=None)
+### liaise.cli.subject_show(slug, `*`, root=None)
 
 The subject SLUG as liaise reads it, every default applied, and its binding problems.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.unhold(scope, , root=None, store=None)
+### liaise.cli.unhold(scope, `*`, root=None, store=None)
 
 Lift the hold on SCOPE, whoever set it.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### liaise.cli.vet(, ref='', to=None, cc=None, bcc=None, project='', title='', text='', text_file='-', tainted=False, untainted=False, json=False, hook=False, root=None, registry=None, now=None, disclosure=None, store=None, repo_of=None)
+### liaise.cli.vet(`*`, ref='', to=None, cc=None, bcc=None, project='', title='', text='', text_file='-', tainted=False, untainted=False, json=False, hook=False, root=None, registry=None, now=None, disclosure=None, store=None, repo_of=None)
 
 Vet a draft for REF outside any case: the gate’s verdict, the audience in words, the readers. Sends nothing.
 
