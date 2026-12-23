@@ -41,6 +41,8 @@ Two facts shape the design. The review has to be done by a coding agent that can
 
 **Wrong if:** the review without tests proves too weak to be worth posting, in which case a sandboxed runner (a container per review) is the next seam, not a default of `true`.
 
+**Amended 2026-12-23:** a run that may not run tests has a fixed list of tools: `Read`, `Grep` and `Glob` under its working directory, with no shell, no MCP server and none of the operator's settings (`Job.read_only`, the same flags as the chat loop's, [ADR 0005](0005-chat-loop.md)). The list of denied commands (`DISALLOWED_REVIEW_TOOLS`) is for a run with `run_tests = true`, which needs a shell; it covers the usual spellings and is not a boundary, which is why that setting is only for a partner you would hand a shell to. The cost: a review of a repository the subject has no checkout of works from the diff alone, and is told not to approve what the diff cannot settle. A snapshot of the base commit, fetched by `liaise`, is the additive fix.
+
 ## Decision 3: one review per head commit, ever
 
 **Chose:** a review is of a commit. Each run is recorded with the head SHA it reviewed, and the same SHA is never dispatched twice, except once more after a run was lost before it could be collected. A new push gets a new review from a fresh session. A run that ended in an error that counts against the cap (crashed, timed out, no valid result) is the owner's, and that SHA is not retried; an error that does not count (a rate limit, an outage, an expired login) defers and retries, as a case's run does.

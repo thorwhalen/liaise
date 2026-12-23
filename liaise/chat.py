@@ -487,6 +487,8 @@ def answer_env(environ: Mapping[str, str]) -> dict[str, str]:
 
 def answer_argv(chat: ChatConfig, *, claude_bin: Optional[str] = None) -> list[str]:
     """The ``claude`` command line of one answer: headless, read-only, nothing loaded but the context directory."""
+    from liaise.processor import read_only_args
+
     return [
         claude_bin or chat.claude_bin,
         "-p",
@@ -496,13 +498,7 @@ def answer_argv(chat: ChatConfig, *, claude_bin: Optional[str] = None) -> list[s
         json.dumps(ANSWER_SCHEMA),
         "--model",
         chat.model,
-        "--restricted",
-        "--safe-mode",
-        "--tools",
-        ANSWER_TOOLS,
-        "--strict-mcp-config",
-        "--permission-mode",
-        "dontAsk",
+        *read_only_args(ANSWER_TOOLS),
         "--no-session-persistence",
     ]
 
