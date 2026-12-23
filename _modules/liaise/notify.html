@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=73657eb8"></script>
+    <script src="../../_static/documentation_options.js?v=d71dfaa1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.30" />
+  <meta name="docsearch:version" content="0.1.31" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -969,7 +969,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">urgency</span><span class="o">=</span><span class="n">URGENCY_OF_PRIORITY</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">priority</span><span class="p">,</span> <span class="s2">"normal"</span><span class="p">),</span>
             <span class="n">reveal</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># liaise's body and title carry no case content (module docstring)</span>
         <span class="p">)</span>
-        <span class="n">receipt</span> <span class="o">=</span> <span class="p">(</span><span class="n">channel</span> <span class="ow">or</span> <span class="n">ntfy_channel</span><span class="p">(</span><span class="n">topic_env</span><span class="o">=</span><span class="n">topic_env</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">base_url</span><span class="p">))</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
+        <span class="n">receipt</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">channel</span> <span class="ow">or</span> <span class="n">ntfy_channel</span><span class="p">(</span><span class="n">topic_env</span><span class="o">=</span><span class="n">topic_env</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">base_url</span><span class="p">)</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">receipt</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"sent"</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># never raises; the reason is on the debug log, not in the run</span>
         <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"notification not sent"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>

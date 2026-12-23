@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-21 10:08 UTC** from commit 1ab7b7b on branch main, for **liaise 0.1.30** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:14 UTC** from commit 36c2dca on branch main, for **liaise 0.1.31** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.30) is behind the latest release on PyPI (0.1.31): `pip install liaise` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a |
+| Commit              | 36c2dca52dc908602e966c8ff8565c49c9cd5784 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,15 +20,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/liaise                                                             |
-| Run          | 50776568046                                                                   |
+| Run          | 51365382928                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a (in the history of the built commit) |
+| Event commit | 36c2dca52dc908602e966c8ff8565c49c9cd5784 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.27  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +47,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.31, newer than the documented version (0.1.30).
+Latest release: 0.1.31, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a
-pip install "epythet==0.2.26"
+git checkout 36c2dca52dc908602e966c8ff8565c49c9cd5784
+pip install "epythet==0.2.27"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

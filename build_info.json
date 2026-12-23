@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-21T10:08:31Z",
+  "built_at": "2026-12-23T15:14:06Z",
   "package": {
     "name": "liaise",
-    "version": "0.1.30",
+    "version": "0.1.31",
     "display_name": "liaise",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a",
-    "short_commit": "1ab7b7b",
+    "commit": "36c2dca52dc908602e966c8ff8565c49c9cd5784",
+    "short_commit": "36c2dca",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/liaise",
-    "commit_url": "https://github.com/thorwhalen/liaise/commit/1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a",
+    "commit_url": "https://github.com/thorwhalen/liaise/commit/36c2dca52dc908602e966c8ff8565c49c9cd5784",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/liaise",
-    "sha": "1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a",
+    "sha": "36c2dca52dc908602e966c8ff8565c49c9cd5784",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50776568046",
-    "run_url": "https://github.com/thorwhalen/liaise/actions/runs/50776568046",
+    "run_id": "51365382928",
+    "run_url": "https://github.com/thorwhalen/liaise/actions/runs/51365382928",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.27",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,20 +56,18 @@
   },
   "site": {
     "modules_documented": 35,
-    "objects_documented": 1041
+    "objects_documented": 1043
   },
   "pypi": {
     "checked": true,
     "latest": "0.1.31",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/liaise && cd liaise\ngit checkout 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/liaise && cd liaise\ngit checkout 36c2dca52dc908602e966c8ff8565c49c9cd5784\npip install \"epythet==0.2.27\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.1.30) is behind the latest release on PyPI (0.1.31): `pip install liaise` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

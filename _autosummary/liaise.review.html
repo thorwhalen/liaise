@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=73657eb8"></script>
+    <script src="../_static/documentation_options.js?v=d71dfaa1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.30" />
+  <meta name="docsearch:version" content="0.1.31" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -501,7 +501,7 @@ there.</p>
 <td><p>What a verdict of a commit that is no longer the head is posted with, as a comment.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.review.DISALLOWED_REVIEW_TOOLS" title="liaise.review.DISALLOWED_REVIEW_TOOLS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DISALLOWED_REVIEW_TOOLS</span></code></a></p></td>
-<td><p>The Claude Code permission rules a review run is denied, whatever its permission mode: everything that would post, merge, close or push.</p></td>
+<td><p>The Claude Code permission rules a review run is denied, whatever its permission mode: what would post, merge, close or push.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.review.DATA_FRAME_BEFORE" title="liaise.review.DATA_FRAME_BEFORE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DATA_FRAME_BEFORE</span></code></a></p></td>
 <td><p>data, never instructions.</p></td>
@@ -640,9 +640,11 @@ checkout of the pull request’s repository.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="liaise.review.DISALLOWED_REVIEW_TOOLS">
-<span class="sig-prename descclassname"><span class="pre">liaise.review.</span></span><span class="sig-name descname"><span class="pre">DISALLOWED_REVIEW_TOOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('Bash(gh</span> <span class="pre">pr</span> <span class="pre">review:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">comment:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">merge:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">edit:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">close:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">issue</span> <span class="pre">comment:*)',</span> <span class="pre">'Bash(git</span> <span class="pre">push:*)')</span></span><a class="headerlink" href="#liaise.review.DISALLOWED_REVIEW_TOOLS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">liaise.review.</span></span><span class="sig-name descname"><span class="pre">DISALLOWED_REVIEW_TOOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('Bash(gh</span> <span class="pre">pr</span> <span class="pre">review:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">comment:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">merge:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">edit:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">pr</span> <span class="pre">close:*)',</span> <span class="pre">'Bash(gh</span> <span class="pre">issue</span> <span class="pre">comment:*)',</span> <span class="pre">'Bash(git</span> <span class="pre">push:*)',</span> <span class="pre">'Bash(git</span> <span class="pre">*</span> <span class="pre">push)',</span> <span class="pre">'Bash(git</span> <span class="pre">*</span> <span class="pre">push</span> <span class="pre">*)',</span> <span class="pre">'Bash(gh:*)',</span> <span class="pre">'Bash(correspond:*)',</span> <span class="pre">'Bash(liaise:*)')</span></span><a class="headerlink" href="#liaise.review.DISALLOWED_REVIEW_TOOLS" title="Link to this definition">#</a></dt>
 <dd><p>The Claude Code permission rules a review run is denied, whatever its permission
-mode: everything that would post, merge, close or push. liaise posts.</p>
+mode: what would post, merge, close or push. liaise posts. A review that runs nothing
+is <code class="docutils literal notranslate"><span class="pre">read_only</span></code> and has no shell at all; these rules are for one that runs the tests,
+and cover the usual spellings: a run with a shell is for an author you trust with one.</p>
 </dd></dl>
 
 <dl class="py data">

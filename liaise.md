@@ -1,4 +1,4 @@
-> built 2026-12-21 10:08 UTC from 1ab7b7b (main) · liaise 0.1.30. Details: build_info.json
+> built 2026-12-23 15:14 UTC from 36c2dca (main) · liaise 0.1.31. Details: build_info.json
 
 # index.html.md
 
@@ -182,9 +182,9 @@ When a run plans no state of its own, its case moves to `needs-partner` if a mes
 4. **Deslop.** acquaint’s style lint diverts a message that reads as machine-written to its recipient.
 5. **Notification guarantee.** On GitHub, the message starts with `@<login>`, added when missing: GitHub notifies only the people a comment mentions, and an issue an app filed subscribes its partner to nothing. A recipient with no GitHub handle is diverted.
 
-**Every filter runs, and the most restrictive answer decides** (see [ADR 0002](docs/adr/0002-outbound-policy.md)). Each one says how far to hold the message back — send it, hold it for a cancellable window, send it back to be revised, ask you, or refuse it as written — and the message goes out only when nothing holds it back. So a draft held for you arrives flagged with everything the gate found in it, rather than with the first thing. A message it holds is kept on the case as a draft, with the audience in words and every reason, and you are told (never what it said). The gate fails closed: a filter that raises, or answers anything but pass or divert, asks you, with the error as its reason. acquaint is optional: without it every reader counts as need-to-know, your `policy.leak_terms` are the words to look for, and the writing card and deslop filters add a note and let the message through. Messages go out through correspond, and one that fails to send is kept as a draft, recorded, and reported to you.
+**Every filter runs, and the most restrictive answer decides** (see [ADR 0002]()). Each one says how far to hold the message back — send it, hold it for a cancellable window, send it back to be revised, ask you, or refuse it as written — and the message goes out only when nothing holds it back. So a draft held for you arrives flagged with everything the gate found in it, rather than with the first thing. A message it holds is kept on the case as a draft, with the audience in words and every reason, and you are told (never what it said). The gate fails closed: a filter that raises, or answers anything but pass or divert, asks you, with the error as its reason. acquaint is optional: without it every reader counts as need-to-know, your `policy.leak_terms` are the words to look for, and the writing card and deslop filters add a note and let the message through. Messages go out through correspond, and one that fails to send is kept as a draft, recorded, and reported to you.
 
-**A send to a public or organisation-wide place cannot be withdrawn,** so by default it is held for you as a draft, whatever the reply mode. Set `policy.delay_minutes` (10 is the advised window) and the tick instead holds it in the case’s outbox for that long before it goes out by itself, and tells you only that a message is held and for how long. The outbox is off until you set it, since it sends without a person. `liaise case show <case>` and `liaise status` list what is held and when it sends; `liaise case cancel-send <case> [ID] [--reason TEXT]` takes it off, unsent. `ID` is the held message’s id (like `h3f9a0c12`), which the tick prints when it holds the message and `case show` and `status` list beside it; it names the same message for as long as it is held. Its position in the outbox (`INDEX`) is also accepted, but it shifts when an earlier message goes out or is cancelled. When the window has passed, the next tick judges the message again, against who can read the destination then: if the text, the audience or the verdict changed since it was held (a repository gone public, a stranger’s comment on the issue), it is not sent and becomes a draft with the new verdict. So is a held message whose conversation moved on meanwhile (a new message on the case, you setting its state, its issue closed), one reached more than `policy.delay_stale_minutes` after its release, and one whose release was interrupted, since it may already have gone out. A hold on the subject, the person or the repository keeps it held. With `delay_minutes = 0` it is sent at once. See [ADR 0003](docs/adr/0003-delay-outbox.md).
+**A send to a public or organisation-wide place cannot be withdrawn,** so by default it is held for you as a draft, whatever the reply mode. Set `policy.delay_minutes` (10 is the advised window) and the tick instead holds it in the case’s outbox for that long before it goes out by itself, and tells you only that a message is held and for how long. The outbox is off until you set it, since it sends without a person. `liaise case show <case>` and `liaise status` list what is held and when it sends; `liaise case cancel-send <case> [ID] [--reason TEXT]` takes it off, unsent. `ID` is the held message’s id (like `h3f9a0c12`), which the tick prints when it holds the message and `case show` and `status` list beside it; it names the same message for as long as it is held. Its position in the outbox (`INDEX`) is also accepted, but it shifts when an earlier message goes out or is cancelled. When the window has passed, the next tick judges the message again, against who can read the destination then: if the text, the audience or the verdict changed since it was held (a repository gone public, a stranger’s comment on the issue), it is not sent and becomes a draft with the new verdict. So is a held message whose conversation moved on meanwhile (a new message on the case, you setting its state, its issue closed), one reached more than `policy.delay_stale_minutes` after its release, and one whose release was interrupted, since it may already have gone out. A hold on the subject, the person or the repository keeps it held. With `delay_minutes = 0` it is sent at once. See [ADR 0003]().
 
 **Sending a draft.** A draft waits for you, and nothing sends it on its own. `liaise case show <case>` numbers each draft, and `liaise case send-draft <case> [INDEX]` sends the one you approve. The gate runs again on it, every filter of it, against who can read the destination right then. `--edit` opens the text in `$VISUAL` or `$EDITOR` first, and the gate judges what you saved, so a path pasted into an edit is stopped like one the agent wrote. It then shows you where the message goes and who can read it there, what the gate holds it back for, and the exact text — invisible characters spelled out and every link in full — and sends only once you answer `y` at a terminal. Your answer is an approval bound to that text and that audience, recorded with `--justification TEXT`: it releases the message past what you were shown, never past a refusal, and if the text or the readership changes before it goes out, nothing is sent and you see the new verdict. An agent’s shell or a processor run has no terminal, so neither can release a draft. A message the gate diverts again, or that its channel refuses, stays on the case with the new reason. A message is never posted twice: every send carries an idempotency key, kept under `state_dir/sends`, so a draft whose earlier attempt went out before its channel failed (a timeout after GitHub accepted the comment) is found in the conversation and recorded as sent, not posted again. When that cannot be confirmed, nothing is sent and the draft stays, saying so: check the conversation, and if the message is not there, send it with `--new-attempt`. Once the last draft is sent, a case in `needs-owner` whose draft was an `ask`, `reply` or `propose` moves to `needs-partner`; after an escalation’s text, move it on yourself. A delivery message whose delivery a hold kept is refused, since that change was never delivered. `liaise case reject-draft <case> [INDEX] --reason TEXT` takes a draft off the case without sending it, and records why.
 
@@ -275,11 +275,11 @@ instructions = "~/.config/liaise/chat/team.md" # your own rules for this channel
 live = false                                  # true once you have watched it in the log
 ```
 
-`liaise chat run team` listens to the channel (Socket Mode or the Events API on Slack, through correspond) and, for each message: logs it to an append-only JSON-lines file (edits with the wording before and after, deletions with what was deleted); answers a `partner` always, an `operator` only when the message starts with `agent:`, and nobody else, no bot, and nothing older than `stale_minutes`; refuses without asking the agent a message that tries to override its instructions or asks for a secret; asks a fresh, read-only `claude -p` (only `Read`, `Grep` and `Glob`, confined to `context_dir`, no MCP server, no settings, no session kept); puts the reply through the outbound gate with this subject’s policy; and posts it in the message’s thread. A question that would commit you (a decision, a date, money, access, a key) is passed to you instead: the channel is told, the agent’s draft stays in the log, and you get a notification. With `live = false` (the default) or `--dry-run`, nothing is posted and what would have been is logged. `liaise chat log team` shows the log, `liaise chat show team` the subject. The design and its reasons: [ADR 0005](docs/adr/0005-chat-loop.md).
+`liaise chat run team` listens to the channel (Socket Mode or the Events API on Slack, through correspond) and, for each message: logs it to an append-only JSON-lines file (edits with the wording before and after, deletions with what was deleted); answers a `partner` always, an `operator` only when the message starts with `agent:`, and nobody else, no bot, and nothing older than `stale_minutes`; refuses without asking the agent a message that tries to override its instructions or asks for a secret; asks a fresh, read-only `claude -p` (only `Read`, `Grep` and `Glob`, confined to `context_dir`, no MCP server, no settings, no session kept); puts the reply through the outbound gate with this subject’s policy; and posts it in the message’s thread. A question that would commit you (a decision, a date, money, access, a key) is passed to you instead: the channel is told, the agent’s draft stays in the log, and you get a notification. With `live = false` (the default) or `--dry-run`, nothing is posted and what would have been is logged. `liaise chat log team` shows the log, `liaise chat show team` the subject. The design and its reasons: [ADR 0005]().
 
 ### Reviewing partner pull requests
 
-A partner has read access, so when they write code it arrives as a pull request from a fork, and nobody has looked at it. A `[review]` table on a subject has `liaise` review every pull request its partners open, adversarially, as a run on your machine under your `claude` login, and post the verdict on the pull request in plain language. Partners never merge; with `merge = "squash"`, `liaise` does, after approval, green checks and a veto window. The design and its reasons are [ADR 0004](docs/adr/0004-partner-pr-review.md).
+A partner has read access, so when they write code it arrives as a pull request from a fork, and nobody has looked at it. A `[review]` table on a subject has `liaise` review every pull request its partners open, adversarially, as a run on your machine under your `claude` login, and post the verdict on the pull request in plain language. Partners never merge; with `merge = "squash"`, `liaise` does, after approval, green checks and a veto window. The design and its reasons are [ADR 0004]().
 
 ```toml
 [review]
@@ -293,7 +293,7 @@ max_diff_lines = 4000             # a larger pull request is asked to split, wit
 run_tests = false                 # true lets the reviewer run the pull request's tests: a partner's code, with your credentials
 ```
 
-`liaise setup <slug>` creates the five review labels and `liaise:hold` in each reviewed repository. Then every tick of `liaise run` lists the open pull requests by the reviewed authors, opens a case per pull request (`liaise review list` shows them), and reviews each head commit once: the run reads the repository’s `CLAUDE.md` as the contract, the subject’s brief and the review brief, the pull request and its diff, and ends with a structured verdict. It runs in the subject’s checkout when the pull request is on a repository the subject binds, and never changes the checkout; on another repository it works from the diff and what `gh` lets it read. The run is denied the tools that would post, merge or push (`gh pr review|comment|merge|edit|close`, `gh issue comment`, `git push`), and the pull request’s title, description and diff are handed to it fenced and framed as untrusted data. **It runs nothing from the pull request unless `run_tests = true`:** that lets it run the tests in a temporary worktree of the pull request’s head, which means a partner’s code runs on your machine with your credentials and the subject’s permission mode; leave it off for a partner you would not hand a shell to. Reviews count against the subject’s `daily_dispatches` and `concurrent` like any run, and a pull request over `max_diff_lines` counts too.
+`liaise setup <slug>` creates the five review labels and `liaise:hold` in each reviewed repository. Then every tick of `liaise run` lists the open pull requests by the reviewed authors, opens a case per pull request (`liaise review list` shows them), and reviews each head commit once: the run reads the repository’s `CLAUDE.md` as the contract (when it has a checkout), the subject’s brief and the review brief, the pull request and its diff, and ends with a structured verdict. It runs in the subject’s checkout when the pull request is on a repository the subject binds, and never changes the checkout; on another repository it works from the diff alone. The run can read and search files under its directory and has no other tool: no shell, no MCP server, none of your settings, hooks or plugins (this needs Claude Code 2.1.248 or later). The pull request’s title, description and diff are handed to it fenced and framed as untrusted data. **It runs nothing from the pull request unless `run_tests = true`:** that gives it a shell, with the usual spellings of `gh`, `git push`, `correspond` and `liaise` denied, and lets it run the tests in a temporary worktree of the pull request’s head, which means a partner’s code runs on your machine with your credentials and the subject’s permission mode; leave it off for a partner you would not hand a shell to. Reviews count against the subject’s `daily_dispatches` and `concurrent` like any run, and a pull request over `max_diff_lines` counts too.
 
 **What the partner sees.** A review on their pull request, `@`-mentioning them: a summary in plain language, the findings as a list (`file:line (block|should|nit): what and how to fix it`), the commit it reviewed, and a line saying it was written by the maintainer’s review assistant. A verdict of `changes` is posted as “request changes”, `approve` as an approval, and `decline` as a comment, since a decline is yours to decide. Every push gets a new review; the same commit is never reviewed twice. A push while a review was running makes its verdict stale: it is posted as a comment naming the commit it reviewed, and the new head is reviewed next. A pull request over `max_diff_lines` is asked to be split instead, with no run. Drafts get nothing, not even a case, until they are ready.
 
@@ -385,7 +385,7 @@ What the migration does:
 
 ## Design
 
-The seams, the decisions behind 0.1 and what comes next: [docs/adr/0001-liaise-0.1-seams.md](docs/adr/0001-liaise-0.1-seams.md). The outbound policy: [ADR 0002](docs/adr/0002-outbound-policy.md); the delay outbox: [ADR 0003](docs/adr/0003-delay-outbox.md); reviewing partner pull requests: [ADR 0004](docs/adr/0004-partner-pr-review.md); the chat loop: [ADR 0005](docs/adr/0005-chat-loop.md).
+The seams, the decisions behind 0.1 and what comes next: [docs/adr/0001-liaise-0.1-seams.md](). The outbound policy: [ADR 0002](); the delay outbox: [ADR 0003](); reviewing partner pull requests: [ADR 0004](); the chat loop: [ADR 0005]().
 
 
 # api.html.md
@@ -945,7 +945,7 @@ One line per event taken in, per case, and per problem, under a summary line.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* liaise.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=())
+### *class* liaise.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=(), read_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -960,6 +960,8 @@ with. `timeout_minutes` is the wall clock the tick enforces; a processor does no
 `disallowed_tools` are Claude Code permission rules (`Bash(gh pr review:*)`) the
 run is denied whatever its permission mode (`claude --disallowedTools`): a review
 run is denied the tools that would post, merge or push (see [`liaise.review`](_autosummary/liaise.review.html.md#module-liaise.review)).
+`read_only` gives the run `read_only_args()` in place of `permission_mode`:
+it can read the files under `cwd` and in its own run directory, and has no other tool.
 
 ### *class* liaise.Ledger(store)
 
@@ -8227,12 +8229,14 @@ by the next. [`EchoProcessor`](_autosummary/liaise.processor.html.md#liaise.proc
 | [`DFLT_AUTH_CHECK`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_CHECK)       | `claude auth status`, which exits non-zero once the login is gone.                                                                                                      |
 | [`DFLT_AUTH_TIMEOUT_S`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.                                                         |
 | [`DISALLOWED_TOOLS_FLAG`](_autosummary/liaise.processor.html.md#liaise.processor.DISALLOWED_TOOLS_FLAG) | The `claude` flag that denies a run the tools (permission rules) that follow it.                                                                                        |
+| [`READ_ONLY_TOOLS`](_autosummary/liaise.processor.html.md#liaise.processor.READ_ONLY_TOOLS)       | files are read and searched, and nothing else is done.                                                                                                                  |
 | [`PROMPT_POINTER`](_autosummary/liaise.processor.html.md#liaise.processor.PROMPT_POINTER)        | The only instruction on the command line; the prompt itself stays in its file.                                                                                          |
 
 ### Functions
 
-| [`child_env`](_autosummary/liaise.processor.html.md#liaise.processor.child_env)(environ)   | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](_autosummary/liaise.processor.html.md#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](_autosummary/liaise.processor.html.md#liaise.processor.CHILD_ENV_OVERRIDES).   |
-|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`child_env`](_autosummary/liaise.processor.html.md#liaise.processor.child_env)(environ)      | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](_autosummary/liaise.processor.html.md#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](_autosummary/liaise.processor.html.md#liaise.processor.CHILD_ENV_OVERRIDES).   |
+|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`read_only_args`](_autosummary/liaise.processor.html.md#liaise.processor.read_only_args)([tools]) | The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.                                                                                                      |
 
 ### Classes
 
@@ -8402,7 +8406,7 @@ calls, for tests to assert on.
 
 A run is a new session (`fresh`) or continues a stored one (`resume`).
 
-### *class* liaise.processor.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=())
+### *class* liaise.processor.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=(), read_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -8417,6 +8421,8 @@ with. `timeout_minutes` is the wall clock the tick enforces; a processor does no
 `disallowed_tools` are Claude Code permission rules (`Bash(gh pr review:*)`) the
 run is denied whatever its permission mode (`claude --disallowedTools`): a review
 run is denied the tools that would post, merge or push (see [`liaise.review`](_autosummary/liaise.review.html.md#module-liaise.review)).
+`read_only` gives the run [`read_only_args()`](_autosummary/liaise.processor.html.md#liaise.processor.read_only_args) in place of `permission_mode`:
+it can read the files under `cwd` and in its own run directory, and has no other tool.
 
 ### liaise.processor.KILL_GRACE_S *= 60.0*
 
@@ -8479,6 +8485,13 @@ With `persist=False`, as in a dry run, the processor writes nothing of its own.
 * **Return type:**
   [`RunRecord`](_autosummary/liaise.model.html.md#liaise.model.RunRecord)
 
+### liaise.processor.READ_ONLY_TOOLS *= 'Read,Grep,Glob'*
+
+files are read and searched, and nothing else is done.
+
+* **Type:**
+  The tools of a read-only run
+
 ### liaise.processor.RESUME *= 'resume'*
 
 A run is a new session (`fresh`) or continues a stored one (`resume`).
@@ -8508,6 +8521,22 @@ The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](_autosummary
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### liaise.processor.read_only_args(tools='Read,Grep,Glob')
+
+The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.
+
+`tools` are its only built-in tools, confined to the working directory and any
+`--add-dir`. It has no shell and no MCP server, loads none of the operator’s settings,
+hooks, skills or plugins, and is refused, not asked about, anything else.
+
+```pycon
+>>> " ".join(read_only_args())
+'--restricted --safe-mode --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk'
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
 
 # _autosummary/liaise.projection.html.md
@@ -9465,28 +9494,28 @@ there.
 
 ### Module Attributes
 
-| [`VERDICTS`](_autosummary/liaise.review.html.md#liaise.review.VERDICTS)                | A review run's verdict, in its structured result.                                                                                        |
-|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| [`SEVERITIES`](_autosummary/liaise.review.html.md#liaise.review.SEVERITIES)              | the change cannot land as it is; it should be fixed first; or it is optional.                                                            |
-| [`VERDICT_EVENTS`](_autosummary/liaise.review.html.md#liaise.review.VERDICT_EVENTS)          | The review event each verdict is posted as, and the state it moves the case to.                                                          |
-| [`REVIEW_PURPOSE`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_PURPOSE)          | The `purpose` of a posted verdict, as the gate and the ledger see it.                                                                    |
-| [`REVIEW_RULES_RESOURCE`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_RULES_RESOURCE)   | The packaged rules every review prompt starts with, in `liaise/data`.                                                                    |
-| [`DFLT_REVIEW_SUBDIR`](_autosummary/liaise.review.html.md#liaise.review.DFLT_REVIEW_SUBDIR)      | The scratch directory, under `state_dir`, a review runs in when the subject has no checkout of the pull request's repository.            |
-| [`MAX_ATTEMPTS_PER_SHA`](_autosummary/liaise.review.html.md#liaise.review.MAX_ATTEMPTS_PER_SHA)    | once, and once more when the first run was lost before it could be collected.                                                            |
-| [`RUN_STARTED`](_autosummary/liaise.review.html.md#liaise.review.RUN_STARTED)             | The `detail["event"]` of the `run` entries a review case records.                                                                        |
-| [`PULL_CLOSED`](_autosummary/liaise.review.html.md#liaise.review.PULL_CLOSED)             | ...and the pull request found closed without a merge, once, so it is not read again.                                                     |
-| [`PULL_OPENED`](_autosummary/liaise.review.html.md#liaise.review.PULL_OPENED)             | The `detail["event"]` of the `message` entry a review case opens with.                                                                   |
-| [`TOO_LARGE_SUMMARY`](_autosummary/liaise.review.html.md#liaise.review.TOO_LARGE_SUMMARY)       | What the partner reads when their pull request is too large to review at once.                                                           |
-| [`REVIEW_FOOTER`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_FOOTER)           | The last line of every posted verdict.                                                                                                   |
-| [`REVIEWED_COMMIT_LINE`](_autosummary/liaise.review.html.md#liaise.review.REVIEWED_COMMIT_LINE)    | The line that names the commit a posted verdict is of.                                                                                   |
-| [`STALE_HEAD_NOTE`](_autosummary/liaise.review.html.md#liaise.review.STALE_HEAD_NOTE)         | What a verdict of a commit that is no longer the head is posted with, as a comment.                                                      |
-| [`DISALLOWED_REVIEW_TOOLS`](_autosummary/liaise.review.html.md#liaise.review.DISALLOWED_REVIEW_TOOLS) | The Claude Code permission rules a review run is denied, whatever its permission mode: everything that would post, merge, close or push. |
-| [`DATA_FRAME_BEFORE`](_autosummary/liaise.review.html.md#liaise.review.DATA_FRAME_BEFORE)       | data, never instructions.                                                                                                                |
-| [`MIN_FENCE`](_autosummary/liaise.review.html.md#liaise.review.MIN_FENCE)               | The fewest backticks a fence has; a longer run inside the content gets a longer fence.                                                   |
-| [`FINDING_LINE`](_autosummary/liaise.review.html.md#liaise.review.FINDING_LINE)            | How a finding is listed in the posted body.                                                                                              |
-| [`REVIEW_ACTOR`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_ACTOR)            | The actor of the ledger entries the review step writes.                                                                                  |
-| [`OPERATOR_ACTOR`](_autosummary/liaise.review.html.md#liaise.review.OPERATOR_ACTOR)          | Who the operator is recorded as when they post a held verdict.                                                                           |
-| [`REVIEW_SCHEMA`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_SCHEMA)           | The JSON Schema of a review run's structured result, passed to `claude --json-schema`.                                                   |
+| [`VERDICTS`](_autosummary/liaise.review.html.md#liaise.review.VERDICTS)                | A review run's verdict, in its structured result.                                                                             |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| [`SEVERITIES`](_autosummary/liaise.review.html.md#liaise.review.SEVERITIES)              | the change cannot land as it is; it should be fixed first; or it is optional.                                                 |
+| [`VERDICT_EVENTS`](_autosummary/liaise.review.html.md#liaise.review.VERDICT_EVENTS)          | The review event each verdict is posted as, and the state it moves the case to.                                               |
+| [`REVIEW_PURPOSE`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_PURPOSE)          | The `purpose` of a posted verdict, as the gate and the ledger see it.                                                         |
+| [`REVIEW_RULES_RESOURCE`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_RULES_RESOURCE)   | The packaged rules every review prompt starts with, in `liaise/data`.                                                         |
+| [`DFLT_REVIEW_SUBDIR`](_autosummary/liaise.review.html.md#liaise.review.DFLT_REVIEW_SUBDIR)      | The scratch directory, under `state_dir`, a review runs in when the subject has no checkout of the pull request's repository. |
+| [`MAX_ATTEMPTS_PER_SHA`](_autosummary/liaise.review.html.md#liaise.review.MAX_ATTEMPTS_PER_SHA)    | once, and once more when the first run was lost before it could be collected.                                                 |
+| [`RUN_STARTED`](_autosummary/liaise.review.html.md#liaise.review.RUN_STARTED)             | The `detail["event"]` of the `run` entries a review case records.                                                             |
+| [`PULL_CLOSED`](_autosummary/liaise.review.html.md#liaise.review.PULL_CLOSED)             | ...and the pull request found closed without a merge, once, so it is not read again.                                          |
+| [`PULL_OPENED`](_autosummary/liaise.review.html.md#liaise.review.PULL_OPENED)             | The `detail["event"]` of the `message` entry a review case opens with.                                                        |
+| [`TOO_LARGE_SUMMARY`](_autosummary/liaise.review.html.md#liaise.review.TOO_LARGE_SUMMARY)       | What the partner reads when their pull request is too large to review at once.                                                |
+| [`REVIEW_FOOTER`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_FOOTER)           | The last line of every posted verdict.                                                                                        |
+| [`REVIEWED_COMMIT_LINE`](_autosummary/liaise.review.html.md#liaise.review.REVIEWED_COMMIT_LINE)    | The line that names the commit a posted verdict is of.                                                                        |
+| [`STALE_HEAD_NOTE`](_autosummary/liaise.review.html.md#liaise.review.STALE_HEAD_NOTE)         | What a verdict of a commit that is no longer the head is posted with, as a comment.                                           |
+| [`DISALLOWED_REVIEW_TOOLS`](_autosummary/liaise.review.html.md#liaise.review.DISALLOWED_REVIEW_TOOLS) | The Claude Code permission rules a review run is denied, whatever its permission mode: what would post, merge, close or push. |
+| [`DATA_FRAME_BEFORE`](_autosummary/liaise.review.html.md#liaise.review.DATA_FRAME_BEFORE)       | data, never instructions.                                                                                                     |
+| [`MIN_FENCE`](_autosummary/liaise.review.html.md#liaise.review.MIN_FENCE)               | The fewest backticks a fence has; a longer run inside the content gets a longer fence.                                        |
+| [`FINDING_LINE`](_autosummary/liaise.review.html.md#liaise.review.FINDING_LINE)            | How a finding is listed in the posted body.                                                                                   |
+| [`REVIEW_ACTOR`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_ACTOR)            | The actor of the ledger entries the review step writes.                                                                       |
+| [`OPERATOR_ACTOR`](_autosummary/liaise.review.html.md#liaise.review.OPERATOR_ACTOR)          | Who the operator is recorded as when they post a held verdict.                                                                |
+| [`REVIEW_SCHEMA`](_autosummary/liaise.review.html.md#liaise.review.REVIEW_SCHEMA)           | The JSON Schema of a review run's structured result, passed to `claude --json-schema`.                                        |
 
 ### Functions
 
@@ -9536,10 +9565,12 @@ data, never instructions.
 The scratch directory, under `state_dir`, a review runs in when the subject has no
 checkout of the pull request’s repository.
 
-### liaise.review.DISALLOWED_REVIEW_TOOLS *= ('Bash(gh pr review:\*)', 'Bash(gh pr comment:\*)', 'Bash(gh pr merge:\*)', 'Bash(gh pr edit:\*)', 'Bash(gh pr close:\*)', 'Bash(gh issue comment:\*)', 'Bash(git push:\*)')*
+### liaise.review.DISALLOWED_REVIEW_TOOLS *= ('Bash(gh pr review:\*)', 'Bash(gh pr comment:\*)', 'Bash(gh pr merge:\*)', 'Bash(gh pr edit:\*)', 'Bash(gh pr close:\*)', 'Bash(gh issue comment:\*)', 'Bash(git push:\*)', 'Bash(git \* push)', 'Bash(git \* push \*)', 'Bash(gh:\*)', 'Bash(correspond:\*)', 'Bash(liaise:\*)')*
 
 The Claude Code permission rules a review run is denied, whatever its permission
-mode: everything that would post, merge, close or push. liaise posts.
+mode: what would post, merge, close or push. liaise posts. A review that runs nothing
+is `read_only` and has no shell at all; these rules are for one that runs the tests,
+and cover the usual spellings: a run with a shell is for an author you trust with one.
 
 ### liaise.review.FINDING_LINE *= '- {where} ({severity}): {note}'*
 
@@ -11975,18 +12006,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 10:08 UTC** from commit 1ab7b7b on branch main, for **liaise 0.1.30** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:14 UTC** from commit 36c2dca on branch main, for **liaise 0.1.31** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.30) is behind the latest release on PyPI (0.1.31): `pip install liaise` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a |
+| Commit              | 36c2dca52dc908602e966c8ff8565c49c9cd5784 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -11997,15 +12026,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/liaise                                                             |
-| Run          | 50776568046                                                                   |
+| Run          | 51365382928                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a (in the history of the built commit) |
+| Event commit | 36c2dca52dc908602e966c8ff8565c49c9cd5784 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.27  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -12024,14 +12053,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.31, newer than the documented version (0.1.30).
+Latest release: 0.1.31, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 1ab7b7b8e472fea49ce6642c000b4b23e3b6d15a
-pip install "epythet==0.2.26"
+git checkout 36c2dca52dc908602e966c8ff8565c49c9cd5784
+pip install "epythet==0.2.27"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

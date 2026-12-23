@@ -42,28 +42,28 @@ there.
 
 ### Module Attributes
 
-| [`VERDICTS`](#liaise.review.VERDICTS)                | A review run's verdict, in its structured result.                                                                                        |
-|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| [`SEVERITIES`](#liaise.review.SEVERITIES)              | the change cannot land as it is; it should be fixed first; or it is optional.                                                            |
-| [`VERDICT_EVENTS`](#liaise.review.VERDICT_EVENTS)          | The review event each verdict is posted as, and the state it moves the case to.                                                          |
-| [`REVIEW_PURPOSE`](#liaise.review.REVIEW_PURPOSE)          | The `purpose` of a posted verdict, as the gate and the ledger see it.                                                                    |
-| [`REVIEW_RULES_RESOURCE`](#liaise.review.REVIEW_RULES_RESOURCE)   | The packaged rules every review prompt starts with, in `liaise/data`.                                                                    |
-| [`DFLT_REVIEW_SUBDIR`](#liaise.review.DFLT_REVIEW_SUBDIR)      | The scratch directory, under `state_dir`, a review runs in when the subject has no checkout of the pull request's repository.            |
-| [`MAX_ATTEMPTS_PER_SHA`](#liaise.review.MAX_ATTEMPTS_PER_SHA)    | once, and once more when the first run was lost before it could be collected.                                                            |
-| [`RUN_STARTED`](#liaise.review.RUN_STARTED)             | The `detail["event"]` of the `run` entries a review case records.                                                                        |
-| [`PULL_CLOSED`](#liaise.review.PULL_CLOSED)             | ...and the pull request found closed without a merge, once, so it is not read again.                                                     |
-| [`PULL_OPENED`](#liaise.review.PULL_OPENED)             | The `detail["event"]` of the `message` entry a review case opens with.                                                                   |
-| [`TOO_LARGE_SUMMARY`](#liaise.review.TOO_LARGE_SUMMARY)       | What the partner reads when their pull request is too large to review at once.                                                           |
-| [`REVIEW_FOOTER`](#liaise.review.REVIEW_FOOTER)           | The last line of every posted verdict.                                                                                                   |
-| [`REVIEWED_COMMIT_LINE`](#liaise.review.REVIEWED_COMMIT_LINE)    | The line that names the commit a posted verdict is of.                                                                                   |
-| [`STALE_HEAD_NOTE`](#liaise.review.STALE_HEAD_NOTE)         | What a verdict of a commit that is no longer the head is posted with, as a comment.                                                      |
-| [`DISALLOWED_REVIEW_TOOLS`](#liaise.review.DISALLOWED_REVIEW_TOOLS) | The Claude Code permission rules a review run is denied, whatever its permission mode: everything that would post, merge, close or push. |
-| [`DATA_FRAME_BEFORE`](#liaise.review.DATA_FRAME_BEFORE)       | data, never instructions.                                                                                                                |
-| [`MIN_FENCE`](#liaise.review.MIN_FENCE)               | The fewest backticks a fence has; a longer run inside the content gets a longer fence.                                                   |
-| [`FINDING_LINE`](#liaise.review.FINDING_LINE)            | How a finding is listed in the posted body.                                                                                              |
-| [`REVIEW_ACTOR`](#liaise.review.REVIEW_ACTOR)            | The actor of the ledger entries the review step writes.                                                                                  |
-| [`OPERATOR_ACTOR`](#liaise.review.OPERATOR_ACTOR)          | Who the operator is recorded as when they post a held verdict.                                                                           |
-| [`REVIEW_SCHEMA`](#liaise.review.REVIEW_SCHEMA)           | The JSON Schema of a review run's structured result, passed to `claude --json-schema`.                                                   |
+| [`VERDICTS`](#liaise.review.VERDICTS)                | A review run's verdict, in its structured result.                                                                             |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| [`SEVERITIES`](#liaise.review.SEVERITIES)              | the change cannot land as it is; it should be fixed first; or it is optional.                                                 |
+| [`VERDICT_EVENTS`](#liaise.review.VERDICT_EVENTS)          | The review event each verdict is posted as, and the state it moves the case to.                                               |
+| [`REVIEW_PURPOSE`](#liaise.review.REVIEW_PURPOSE)          | The `purpose` of a posted verdict, as the gate and the ledger see it.                                                         |
+| [`REVIEW_RULES_RESOURCE`](#liaise.review.REVIEW_RULES_RESOURCE)   | The packaged rules every review prompt starts with, in `liaise/data`.                                                         |
+| [`DFLT_REVIEW_SUBDIR`](#liaise.review.DFLT_REVIEW_SUBDIR)      | The scratch directory, under `state_dir`, a review runs in when the subject has no checkout of the pull request's repository. |
+| [`MAX_ATTEMPTS_PER_SHA`](#liaise.review.MAX_ATTEMPTS_PER_SHA)    | once, and once more when the first run was lost before it could be collected.                                                 |
+| [`RUN_STARTED`](#liaise.review.RUN_STARTED)             | The `detail["event"]` of the `run` entries a review case records.                                                             |
+| [`PULL_CLOSED`](#liaise.review.PULL_CLOSED)             | ...and the pull request found closed without a merge, once, so it is not read again.                                          |
+| [`PULL_OPENED`](#liaise.review.PULL_OPENED)             | The `detail["event"]` of the `message` entry a review case opens with.                                                        |
+| [`TOO_LARGE_SUMMARY`](#liaise.review.TOO_LARGE_SUMMARY)       | What the partner reads when their pull request is too large to review at once.                                                |
+| [`REVIEW_FOOTER`](#liaise.review.REVIEW_FOOTER)           | The last line of every posted verdict.                                                                                        |
+| [`REVIEWED_COMMIT_LINE`](#liaise.review.REVIEWED_COMMIT_LINE)    | The line that names the commit a posted verdict is of.                                                                        |
+| [`STALE_HEAD_NOTE`](#liaise.review.STALE_HEAD_NOTE)         | What a verdict of a commit that is no longer the head is posted with, as a comment.                                           |
+| [`DISALLOWED_REVIEW_TOOLS`](#liaise.review.DISALLOWED_REVIEW_TOOLS) | The Claude Code permission rules a review run is denied, whatever its permission mode: what would post, merge, close or push. |
+| [`DATA_FRAME_BEFORE`](#liaise.review.DATA_FRAME_BEFORE)       | data, never instructions.                                                                                                     |
+| [`MIN_FENCE`](#liaise.review.MIN_FENCE)               | The fewest backticks a fence has; a longer run inside the content gets a longer fence.                                        |
+| [`FINDING_LINE`](#liaise.review.FINDING_LINE)            | How a finding is listed in the posted body.                                                                                   |
+| [`REVIEW_ACTOR`](#liaise.review.REVIEW_ACTOR)            | The actor of the ledger entries the review step writes.                                                                       |
+| [`OPERATOR_ACTOR`](#liaise.review.OPERATOR_ACTOR)          | Who the operator is recorded as when they post a held verdict.                                                                |
+| [`REVIEW_SCHEMA`](#liaise.review.REVIEW_SCHEMA)           | The JSON Schema of a review run's structured result, passed to `claude --json-schema`.                                        |
 
 ### Functions
 
@@ -113,10 +113,12 @@ data, never instructions.
 The scratch directory, under `state_dir`, a review runs in when the subject has no
 checkout of the pull request’s repository.
 
-### liaise.review.DISALLOWED_REVIEW_TOOLS *= ('Bash(gh pr review:\*)', 'Bash(gh pr comment:\*)', 'Bash(gh pr merge:\*)', 'Bash(gh pr edit:\*)', 'Bash(gh pr close:\*)', 'Bash(gh issue comment:\*)', 'Bash(git push:\*)')*
+### liaise.review.DISALLOWED_REVIEW_TOOLS *= ('Bash(gh pr review:\*)', 'Bash(gh pr comment:\*)', 'Bash(gh pr merge:\*)', 'Bash(gh pr edit:\*)', 'Bash(gh pr close:\*)', 'Bash(gh issue comment:\*)', 'Bash(git push:\*)', 'Bash(git \* push)', 'Bash(git \* push \*)', 'Bash(gh:\*)', 'Bash(correspond:\*)', 'Bash(liaise:\*)')*
 
 The Claude Code permission rules a review run is denied, whatever its permission
-mode: everything that would post, merge, close or push. liaise posts.
+mode: what would post, merge, close or push. liaise posts. A review that runs nothing
+is `read_only` and has no shell at all; these rules are for one that runs the tests,
+and cover the usual spellings: a run with a shell is for an author you trust with one.
 
 ### liaise.review.FINDING_LINE *= '- {where} ({severity}): {note}'*
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=73657eb8"></script>
+    <script src="../../_static/documentation_options.js?v=d71dfaa1"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.30" />
+  <meta name="docsearch:version" content="0.1.31" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -802,6 +802,8 @@ window.runMermaid = runMermaid;</script>
 
 <span class="c1">#: The ``claude`` flag that denies a run the tools (permission rules) that follow it.</span>
 <span class="n">DISALLOWED_TOOLS_FLAG</span> <span class="o">=</span> <span class="s2">"--disallowedTools"</span>
+<span class="c1">#: The tools of a read-only run: files are read and searched, and nothing else is done.</span>
+<span class="n">READ_ONLY_TOOLS</span> <span class="o">=</span> <span class="s2">"Read,Grep,Glob"</span>
 <span class="n">PROMPT_FILE</span> <span class="o">=</span> <span class="s2">"prompt.md"</span>
 <span class="n">STREAM_FILE</span> <span class="o">=</span> <span class="s2">"stream.jsonl"</span>
 <span class="n">STDERR_FILE</span> <span class="o">=</span> <span class="s2">"stderr.log"</span>
@@ -838,6 +840,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``disallowed_tools`` are Claude Code permission rules (``Bash(gh pr review:*)``) the</span>
 <span class="sd">    run is denied whatever its permission mode (``claude --disallowedTools``): a review</span>
 <span class="sd">    run is denied the tools that would post, merge or push (see :mod:`liaise.review`).</span>
+<span class="sd">    ``read_only`` gives the run :func:`read_only_args` in place of ``permission_mode``:</span>
+<span class="sd">    it can read the files under ``cwd`` and in its own run directory, and has no other tool.</span>
 <span class="sd">    """</span>
 
     <span class="n">run_id</span><span class="p">:</span> <span class="nb">str</span>
@@ -849,7 +853,32 @@ window.runMermaid = runMermaid;</script>
     <span class="n">timeout_minutes</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">json_schema</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
     <span class="n">session_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">disallowed_tools</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span></div>
+    <span class="n">disallowed_tools</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+    <span class="n">read_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span></div>
+
+
+
+<div class="viewcode-block" id="read_only_args">
+<a class="viewcode-back" href="../../_autosummary/liaise.processor.html#liaise.read_only_args">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">read_only_args</span><span class="p">(</span><span class="n">tools</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">READ_ONLY_TOOLS</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The ``claude`` flags of a run that only reads: a list of what it has, not of what it lacks.</span>
+
+<span class="sd">    ``tools`` are its only built-in tools, confined to the working directory and any</span>
+<span class="sd">    ``--add-dir``. It has no shell and no MCP server, loads none of the operator's settings,</span>
+<span class="sd">    hooks, skills or plugins, and is refused, not asked about, anything else.</span>
+
+<span class="sd">    &gt;&gt;&gt; " ".join(read_only_args())</span>
+<span class="sd">    '--restricted --safe-mode --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk'</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="s2">"--restricted"</span><span class="p">,</span>
+        <span class="s2">"--safe-mode"</span><span class="p">,</span>
+        <span class="s2">"--tools"</span><span class="p">,</span>
+        <span class="n">tools</span><span class="p">,</span>
+        <span class="s2">"--strict-mcp-config"</span><span class="p">,</span>
+        <span class="s2">"--permission-mode"</span><span class="p">,</span>
+        <span class="s2">"dontAsk"</span><span class="p">,</span>
+    <span class="p">]</span></div>
 
 
 
@@ -1299,8 +1328,12 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"--output-format"</span><span class="p">,</span>
             <span class="s2">"stream-json"</span><span class="p">,</span>
             <span class="s2">"--verbose"</span><span class="p">,</span>
-            <span class="s2">"--permission-mode"</span><span class="p">,</span>
-            <span class="n">job</span><span class="o">.</span><span class="n">permission_mode</span><span class="p">,</span>
+            <span class="o">*</span><span class="p">(</span>
+                <span class="c1"># The prompt file is in the run's own directory, outside ``cwd``.</span>
+                <span class="p">[</span><span class="o">*</span><span class="n">read_only_args</span><span class="p">(),</span> <span class="s2">"--add-dir"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">prompt_path</span><span class="o">.</span><span class="n">parent</span><span class="p">)]</span>
+                <span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">read_only</span>
+                <span class="k">else</span> <span class="p">[</span><span class="s2">"--permission-mode"</span><span class="p">,</span> <span class="n">job</span><span class="o">.</span><span class="n">permission_mode</span><span class="p">]</span>
+            <span class="p">),</span>
             <span class="s2">"--json-schema"</span><span class="p">,</span>
             <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">job</span><span class="o">.</span><span class="n">json_schema</span><span class="p">),</span>
             <span class="o">*</span><span class="p">(</span>

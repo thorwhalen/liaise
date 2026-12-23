@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=73657eb8"></script>
+    <script src="../_static/documentation_options.js?v=d71dfaa1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.30" />
+  <meta name="docsearch:version" content="0.1.31" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1210,7 +1210,7 @@ read as it should.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="liaise.Job">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">permission_mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_minutes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disallowed_tools</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#Job"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Job" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">permission_mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_minutes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disallowed_tools</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#Job"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Job" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Everything a <a class="reference internal" href="#liaise.Processor" title="liaise.Processor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Processor</span></code></a> needs to run one case once.</p>
 <p><code class="docutils literal notranslate"><span class="pre">run_id</span></code> names the run, and its directory, so it is one path segment. <code class="docutils literal notranslate"><span class="pre">prompt</span></code>
@@ -1221,7 +1221,9 @@ with. <code class="docutils literal notranslate"><span class="pre">timeout_minut
 <a class="reference internal" href="#liaise.Processor.resume" title="liaise.Processor.resume"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Processor.resume()</span></code></a>, while <code class="docutils literal notranslate"><span class="pre">start</span></code> always opens a new session.
 <code class="docutils literal notranslate"><span class="pre">disallowed_tools</span></code> are Claude Code permission rules (<code class="docutils literal notranslate"><span class="pre">Bash(gh</span> <span class="pre">pr</span> <span class="pre">review:*)</span></code>) the
 run is denied whatever its permission mode (<code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">--disallowedTools</span></code>): a review
-run is denied the tools that would post, merge or push (see <a class="reference internal" href="liaise.review.html#module-liaise.review" title="liaise.review"><code class="xref py py-mod docutils literal notranslate"><span class="pre">liaise.review</span></code></a>).</p>
+run is denied the tools that would post, merge or push (see <a class="reference internal" href="liaise.review.html#module-liaise.review" title="liaise.review"><code class="xref py py-mod docutils literal notranslate"><span class="pre">liaise.review</span></code></a>).
+<code class="docutils literal notranslate"><span class="pre">read_only</span></code> gives the run <code class="xref py py-func docutils literal notranslate"><span class="pre">read_only_args()</span></code> in place of <code class="docutils literal notranslate"><span class="pre">permission_mode</span></code>:
+it can read the files under <code class="docutils literal notranslate"><span class="pre">cwd</span></code> and in its own run directory, and has no other tool.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

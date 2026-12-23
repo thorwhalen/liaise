@@ -545,7 +545,7 @@ One line per event taken in, per case, and per problem, under a summary line.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* liaise.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=())
+### *class* liaise.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=(), read_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -560,6 +560,8 @@ with. `timeout_minutes` is the wall clock the tick enforces; a processor does no
 `disallowed_tools` are Claude Code permission rules (`Bash(gh pr review:*)`) the
 run is denied whatever its permission mode (`claude --disallowedTools`): a review
 run is denied the tools that would post, merge or push (see [`liaise.review`](liaise.review.html.md#module-liaise.review)).
+`read_only` gives the run `read_only_args()` in place of `permission_mode`:
+it can read the files under `cwd` and in its own run directory, and has no other tool.
 
 ### *class* liaise.Ledger(store)
 

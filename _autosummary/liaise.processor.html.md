@@ -43,12 +43,14 @@ by the next. [`EchoProcessor`](#liaise.processor.EchoProcessor) runs nothing and
 | [`DFLT_AUTH_CHECK`](#liaise.processor.DFLT_AUTH_CHECK)       | `claude auth status`, which exits non-zero once the login is gone.                                                                                                      |
 | [`DFLT_AUTH_TIMEOUT_S`](#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.                                                         |
 | [`DISALLOWED_TOOLS_FLAG`](#liaise.processor.DISALLOWED_TOOLS_FLAG) | The `claude` flag that denies a run the tools (permission rules) that follow it.                                                                                        |
+| [`READ_ONLY_TOOLS`](#liaise.processor.READ_ONLY_TOOLS)       | files are read and searched, and nothing else is done.                                                                                                                  |
 | [`PROMPT_POINTER`](#liaise.processor.PROMPT_POINTER)        | The only instruction on the command line; the prompt itself stays in its file.                                                                                          |
 
 ### Functions
 
-| [`child_env`](#liaise.processor.child_env)(environ)   | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](#liaise.processor.CHILD_ENV_OVERRIDES).   |
-|-----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`child_env`](#liaise.processor.child_env)(environ)      | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](#liaise.processor.CHILD_ENV_OVERRIDES).   |
+|--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`read_only_args`](#liaise.processor.read_only_args)([tools]) | The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.                                                                                                      |
 
 ### Classes
 
@@ -218,7 +220,7 @@ calls, for tests to assert on.
 
 A run is a new session (`fresh`) or continues a stored one (`resume`).
 
-### *class* liaise.processor.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=())
+### *class* liaise.processor.Job(run_id, case_id, subject, prompt, cwd, permission_mode, timeout_minutes, json_schema, session_id=None, disallowed_tools=(), read_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -233,6 +235,8 @@ with. `timeout_minutes` is the wall clock the tick enforces; a processor does no
 `disallowed_tools` are Claude Code permission rules (`Bash(gh pr review:*)`) the
 run is denied whatever its permission mode (`claude --disallowedTools`): a review
 run is denied the tools that would post, merge or push (see [`liaise.review`](liaise.review.html.md#module-liaise.review)).
+`read_only` gives the run [`read_only_args()`](#liaise.processor.read_only_args) in place of `permission_mode`:
+it can read the files under `cwd` and in its own run directory, and has no other tool.
 
 ### liaise.processor.KILL_GRACE_S *= 60.0*
 
@@ -295,6 +299,13 @@ With `persist=False`, as in a dry run, the processor writes nothing of its own.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
+### liaise.processor.READ_ONLY_TOOLS *= 'Read,Grep,Glob'*
+
+files are read and searched, and nothing else is done.
+
+* **Type:**
+  The tools of a read-only run
+
 ### liaise.processor.RESUME *= 'resume'*
 
 A run is a new session (`fresh`) or continues a stored one (`resume`).
@@ -324,3 +335,19 @@ The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](#liaise.proc
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### liaise.processor.read_only_args(tools='Read,Grep,Glob')
+
+The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.
+
+`tools` are its only built-in tools, confined to the working directory and any
+`--add-dir`. It has no shell and no MCP server, loads none of the operator’s settings,
+hooks, skills or plugins, and is refused, not asked about, anything else.
+
+```pycon
+>>> " ".join(read_only_args())
+'--restricted --safe-mode --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk'
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]

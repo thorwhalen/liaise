@@ -19,6 +19,7 @@ liaise.processor
       DFLT_AUTH_CHECK
       DFLT_AUTH_TIMEOUT_S
       DISALLOWED_TOOLS_FLAG
+      READ_ONLY_TOOLS
       PROMPT_POINTER
    
    .. rubric:: Functions
@@ -26,6 +27,7 @@ liaise.processor
    .. autosummary::
    
       child_env
+      read_only_args
    
    .. rubric:: Classes
 

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=73657eb8"></script>
+    <script src="../_static/documentation_options.js?v=d71dfaa1"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.30" />
+  <meta name="docsearch:version" content="0.1.31" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -481,7 +481,10 @@ by the next. <a class="reference internal" href="#liaise.processor.EchoProcessor
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.processor.DISALLOWED_TOOLS_FLAG" title="liaise.processor.DISALLOWED_TOOLS_FLAG"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DISALLOWED_TOOLS_FLAG</span></code></a></p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">claude</span></code> flag that denies a run the tools (permission rules) that follow it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.processor.PROMPT_POINTER" title="liaise.processor.PROMPT_POINTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROMPT_POINTER</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.processor.READ_ONLY_TOOLS" title="liaise.processor.READ_ONLY_TOOLS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">READ_ONLY_TOOLS</span></code></a></p></td>
+<td><p>files are read and searched, and nothing else is done.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.processor.PROMPT_POINTER" title="liaise.processor.PROMPT_POINTER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROMPT_POINTER</span></code></a></p></td>
 <td><p>The only instruction on the command line; the prompt itself stays in its file.</p></td>
 </tr>
 </tbody>
@@ -492,6 +495,9 @@ by the next. <a class="reference internal" href="#liaise.processor.EchoProcessor
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.processor.child_env" title="liaise.processor.child_env"><code class="xref py py-obj docutils literal notranslate"><span class="pre">child_env</span></code></a>(environ)</p></td>
 <td><p>The environment a run gets: <code class="docutils literal notranslate"><span class="pre">environ</span></code> without <a class="reference internal" href="#liaise.processor.SCRUBBED_ENV_VARS" title="liaise.processor.SCRUBBED_ENV_VARS"><code class="xref py py-data docutils literal notranslate"><span class="pre">SCRUBBED_ENV_VARS</span></code></a>, plus <a class="reference internal" href="#liaise.processor.CHILD_ENV_OVERRIDES" title="liaise.processor.CHILD_ENV_OVERRIDES"><code class="xref py py-data docutils literal notranslate"><span class="pre">CHILD_ENV_OVERRIDES</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.processor.read_only_args" title="liaise.processor.read_only_args"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_only_args</span></code></a>([tools])</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">claude</span></code> flags of a run that only reads: a list of what it has, not of what it lacks.</p></td>
 </tr>
 </tbody>
 </table>
@@ -720,7 +726,7 @@ calls, for tests to assert on.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="liaise.processor.Job">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.processor.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">permission_mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_minutes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disallowed_tools</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#Job"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.processor.Job" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.processor.</span></span><span class="sig-name descname"><span class="pre">Job</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">case_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subject</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cwd</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">permission_mode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_minutes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">json_schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">session_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disallowed_tools</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#Job"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.processor.Job" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Everything a <a class="reference internal" href="#liaise.processor.Processor" title="liaise.processor.Processor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Processor</span></code></a> needs to run one case once.</p>
 <p><code class="docutils literal notranslate"><span class="pre">run_id</span></code> names the run, and its directory, so it is one path segment. <code class="docutils literal notranslate"><span class="pre">prompt</span></code>
@@ -731,7 +737,9 @@ with. <code class="docutils literal notranslate"><span class="pre">timeout_minut
 <a class="reference internal" href="#liaise.processor.Processor.resume" title="liaise.processor.Processor.resume"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Processor.resume()</span></code></a>, while <code class="docutils literal notranslate"><span class="pre">start</span></code> always opens a new session.
 <code class="docutils literal notranslate"><span class="pre">disallowed_tools</span></code> are Claude Code permission rules (<code class="docutils literal notranslate"><span class="pre">Bash(gh</span> <span class="pre">pr</span> <span class="pre">review:*)</span></code>) the
 run is denied whatever its permission mode (<code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">--disallowedTools</span></code>): a review
-run is denied the tools that would post, merge or push (see <a class="reference internal" href="liaise.review.html#module-liaise.review" title="liaise.review"><code class="xref py py-mod docutils literal notranslate"><span class="pre">liaise.review</span></code></a>).</p>
+run is denied the tools that would post, merge or push (see <a class="reference internal" href="liaise.review.html#module-liaise.review" title="liaise.review"><code class="xref py py-mod docutils literal notranslate"><span class="pre">liaise.review</span></code></a>).
+<code class="docutils literal notranslate"><span class="pre">read_only</span></code> gives the run <a class="reference internal" href="#liaise.processor.read_only_args" title="liaise.processor.read_only_args"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_only_args()</span></code></a> in place of <code class="docutils literal notranslate"><span class="pre">permission_mode</span></code>:
+it can read the files under <code class="docutils literal notranslate"><span class="pre">cwd</span></code> and in its own run directory, and has no other tool.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -825,6 +833,17 @@ with SIGKILL (POSIX only: on Windows every cancel already ends the run outright)
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="liaise.processor.READ_ONLY_TOOLS">
+<span class="sig-prename descclassname"><span class="pre">liaise.processor.</span></span><span class="sig-name descname"><span class="pre">READ_ONLY_TOOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Read,Grep,Glob'</span></span><a class="headerlink" href="#liaise.processor.READ_ONLY_TOOLS" title="Link to this definition">#</a></dt>
+<dd><p>files are read and searched, and nothing else is done.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The tools of a read-only run</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="liaise.processor.RESUME">
 <span class="sig-prename descclassname"><span class="pre">liaise.processor.</span></span><span class="sig-name descname"><span class="pre">RESUME</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'resume'</span></span><a class="headerlink" href="#liaise.processor.RESUME" title="Link to this definition">#</a></dt>
 <dd><p>A run is a new session (<code class="docutils literal notranslate"><span class="pre">fresh</span></code>) or continues a stored one (<code class="docutils literal notranslate"><span class="pre">resume</span></code>).</p>
@@ -861,6 +880,24 @@ the subscription the operator logged in with.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="liaise.processor.read_only_args">
+<span class="sig-prename descclassname"><span class="pre">liaise.processor.</span></span><span class="sig-name descname"><span class="pre">read_only_args</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tools</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'Read,Grep,Glob'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#read_only_args"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.processor.read_only_args" title="Link to this definition">#</a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">claude</span></code> flags of a run that only reads: a list of what it has, not of what it lacks.</p>
+<p><code class="docutils literal notranslate"><span class="pre">tools</span></code> are its only built-in tools, confined to the working directory and any
+<code class="docutils literal notranslate"><span class="pre">--add-dir</span></code>. It has no shell and no MCP server, loads none of the operator’s settings,
+hooks, skills or plugins, and is refused, not asked about, anything else.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">read_only_args</span><span class="p">())</span>
+<span class="go">'--restricted --safe-mode --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -944,10 +981,12 @@ the subscription the operator logged in with.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.Processor.status"><code class="docutils literal notranslate"><span class="pre">Processor.status()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.READ_ONLY_TOOLS"><code class="docutils literal notranslate"><span class="pre">READ_ONLY_TOOLS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.RESUME"><code class="docutils literal notranslate"><span class="pre">RESUME</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.RUN_STATUSES"><code class="docutils literal notranslate"><span class="pre">RUN_STATUSES</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.SCRUBBED_ENV_VARS"><code class="docutils literal notranslate"><span class="pre">SCRUBBED_ENV_VARS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.child_env"><code class="docutils literal notranslate"><span class="pre">child_env()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.processor.read_only_args"><code class="docutils literal notranslate"><span class="pre">read_only_args()</span></code></a></li>
 </ul>
   </nav></div>
 
