@@ -161,7 +161,9 @@ STALE_HEAD_NOTE = (
     "be reviewed on its own."
 )
 #: The Claude Code permission rules a review run is denied, whatever its permission
-#: mode: everything that would post, merge, close or push. liaise posts.
+#: mode: what would post, merge, close or push. liaise posts. A review that runs nothing
+#: is ``read_only`` and has no shell at all; these rules are for one that runs the tests,
+#: and cover the usual spellings: a run with a shell is for an author you trust with one.
 DISALLOWED_REVIEW_TOOLS = (
     "Bash(gh pr review:*)",
     "Bash(gh pr comment:*)",
@@ -170,6 +172,11 @@ DISALLOWED_REVIEW_TOOLS = (
     "Bash(gh pr close:*)",
     "Bash(gh issue comment:*)",
     "Bash(git push:*)",
+    "Bash(git * push)",
+    "Bash(git * push *)",
+    "Bash(gh:*)",
+    "Bash(correspond:*)",
+    "Bash(liaise:*)",
 )
 #: How the author's content is framed in the prompt: data, never instructions.
 DATA_FRAME_BEFORE = (
@@ -666,6 +673,11 @@ def _read_brief(path: str, *, where: str, setting: str) -> str:
         ) from None
 
 
+def _runs_tests(policy: ReviewPolicy, *, has_checkout: bool) -> bool:
+    """Whether a review may run the pull request's tests; one that may not is read-only."""
+    return policy.run_tests and has_checkout
+
+
 def compose_review_prompt(
     subject: Subject,
     pull: Pull,
@@ -727,9 +739,12 @@ def compose_review_prompt(
         about += [
             "",
             "No checkout of this repository is available here. Review from the diff "
-            "below and what `gh` lets you read of the repository.",
+            "below: the rules above that need the repository (its `CLAUDE.md`, the "
+            "search for duplicates) apply only as far as the diff shows it. Do not "
+            "approve what the diff alone cannot settle: say what is missing, in the "
+            "findings or in `for_owner`.",
         ]
-    if policy.run_tests and checkout:
+    if _runs_tests(policy, has_checkout=bool(checkout)):
         about += [
             "",
             "You may run the repository's tests against the change: create a temporary "
@@ -760,8 +775,8 @@ def compose_review_prompt(
     if truncated_from is not None:
         diff_section += [
             f"The diff is {truncated_from} lines; only the first "
-            f"{policy.max_diff_lines} are here. Read the rest with "
-            f"`gh pr diff {pull.number} -R {pull.repo}` if you need it.",
+            f"{policy.max_diff_lines} are here. Do not approve what you "
+            "have not read: say in `for_owner` that the rest needs a look.",
             "",
         ]
     diff_section += [
@@ -1183,6 +1198,7 @@ class ReviewStep:
             json_schema=REVIEW_SCHEMA,
             session_id=None,
             disallowed_tools=DISALLOWED_REVIEW_TOOLS,
+            read_only=not _runs_tests(policy, has_checkout=checkout is not None),
         )
         if tick.dry_run:
             tick.say(

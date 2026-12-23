@@ -88,6 +88,8 @@ DFLT_AUTH_TIMEOUT_S = 15.0
 
 #: The ``claude`` flag that denies a run the tools (permission rules) that follow it.
 DISALLOWED_TOOLS_FLAG = "--disallowedTools"
+#: The tools of a read-only run: files are read and searched, and nothing else is done.
+READ_ONLY_TOOLS = "Read,Grep,Glob"
 PROMPT_FILE = "prompt.md"
 STREAM_FILE = "stream.jsonl"
 STDERR_FILE = "stderr.log"
@@ -122,6 +124,8 @@ class Job:
     ``disallowed_tools`` are Claude Code permission rules (``Bash(gh pr review:*)``) the
     run is denied whatever its permission mode (``claude --disallowedTools``): a review
     run is denied the tools that would post, merge or push (see :mod:`liaise.review`).
+    ``read_only`` gives the run :func:`read_only_args` in place of ``permission_mode``:
+    it can read the files under ``cwd`` and in its own run directory, and has no other tool.
     """
 
     run_id: str
@@ -134,6 +138,28 @@ class Job:
     json_schema: Mapping[str, Any]
     session_id: Optional[str] = None
     disallowed_tools: tuple[str, ...] = ()
+    read_only: bool = False
+
+
+def read_only_args(tools: str = READ_ONLY_TOOLS) -> list[str]:
+    """The ``claude`` flags of a run that only reads: a list of what it has, not of what it lacks.
+
+    ``tools`` are its only built-in tools, confined to the working directory and any
+    ``--add-dir``. It has no shell and no MCP server, loads none of the operator's settings,
+    hooks, skills or plugins, and is refused, not asked about, anything else.
+
+    >>> " ".join(read_only_args())
+    '--restricted --safe-mode --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk'
+    """
+    return [
+        "--restricted",
+        "--safe-mode",
+        "--tools",
+        tools,
+        "--strict-mcp-config",
+        "--permission-mode",
+        "dontAsk",
+    ]
 
 
 @runtime_checkable
@@ -535,8 +561,12 @@ class ClaudeHeadless:
             "--output-format",
             "stream-json",
             "--verbose",
-            "--permission-mode",
-            job.permission_mode,
+            *(
+                # The prompt file is in the run's own directory, outside ``cwd``.
+                [*read_only_args(), "--add-dir", str(prompt_path.parent)]
+                if job.read_only
+                else ["--permission-mode", job.permission_mode]
+            ),
             "--json-schema",
             json.dumps(job.json_schema),
             *(
