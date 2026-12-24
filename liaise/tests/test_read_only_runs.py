@@ -1,6 +1,8 @@
 """What a read-only run is started with: the tools it has are listed, and there is no shell."""
 
 import json
+import re
+import tempfile
 from datetime import timedelta
 
 import pytest
@@ -113,16 +115,16 @@ def _asked(tmp_path, *, read_only=True, **fake):
     return processor.preflight(job)
 
 
-@pytest.mark.parametrize("version", ["2.1.247 (Claude Code)", "2.0.999", "1.9", "v2.1.99"])
+@pytest.mark.parametrize("version", ["2.1.247 (Claude Code)", "2.0.999", "1.9", "v2.1.99", "Claude Code 2.1.200", "\x1b[1m2.1.200\x1b[0m (Claude Code)"])
 def test_a_read_only_run_needs_a_claude_that_knows_its_flags(tmp_path, version):
     health = _asked(tmp_path, version=version)
     assert (health.ok, health.error) == (False, "outdated_cli")
     assert "2.1.248 or later" in health.detail
-    assert f"this is {version.split()[0].lstrip('v')}:" in health.detail
+    assert re.search(r"this is [\d.]+:", health.detail)[0][8:-1] in version
     assert not (tmp_path / "runs").exists(), "nothing is started"
 
 
-@pytest.mark.parametrize("version", ["2.1.248 (Claude Code)", "2.1.1000", "2.2", "3.0.0-beta.1", "", "a build of mine"])
+@pytest.mark.parametrize("version", ["2.1.248 (Claude Code)", "2.1.1000", "2.2", "3.0.0-beta.1", "", "a build of mine", "9" * 6000 + ".1"])
 def test_one_that_is_new_enough_or_does_not_say_passes(tmp_path, version):
     assert _asked(tmp_path, version=version) == Health(ok=True)
 
@@ -134,6 +136,21 @@ def test_any_other_run_is_not_asked_the_version(tmp_path):
 
 def test_an_expired_login_is_still_seen(tmp_path):
     assert _asked(tmp_path, auth="auth_expired").error == "auth_expired"
+
+
+def test_a_notice_of_a_newer_version_is_not_the_version(tmp_path):
+    said = "A new version is there: 2.1.300\n2.1.200 (Claude Code)"
+    assert "this is 2.1.200:" in _asked(tmp_path, version=said).detail
+
+
+@pytest.mark.parametrize("read_only", [True, False])
+def test_without_a_folder_for_temporary_files_the_login_is_asked_all_the_same(tmp_path, monkeypatch, read_only):
+    def none(*args, **kwargs):
+        raise FileNotFoundError("no usable temporary folder")
+
+    monkeypatch.setattr(tempfile, "TemporaryFile", none)
+    assert _asked(tmp_path, read_only=read_only) == Health(ok=True)
+    assert _asked(tmp_path, read_only=read_only, auth="auth_expired").error == "auth_expired"
 
 
 def test_the_version_needed_is_a_version():
@@ -150,6 +167,8 @@ def test_a_claude_that_is_too_old_holds_nothing_and_is_told_once_a_day(world):  
     assert any(old.detail in line for line in report.plan_lines)
     told = lambda: [t for t, _, _ in world.notes if "outdated_cli" in t]  # noqa: E731
     assert len(told()) == 1, "one for all the reviews that wait"
+    notes = lambda: [e.text for c in world.ledger.cases() for e in c.entries if e.kind == "note"]  # noqa: E731
+    assert notes() == [old.detail] * 2, "each has the version needed"
 
     world.tick(NOW + timedelta(minutes=30))
     assert len(world.processor.preflights) == 2, "asked again after an hour, not at each tick"
@@ -158,6 +177,7 @@ def test_a_claude_that_is_too_old_holds_nothing_and_is_told_once_a_day(world):  
     world.tick(NOW + timedelta(hours=26))
     assert len(told()) == 2
 
+    assert len(notes()) == 2
     world.processor = EchoProcessor()
     for hours in (28, 29, 30):  # one run at a time
         world.tick(NOW + timedelta(hours=hours))

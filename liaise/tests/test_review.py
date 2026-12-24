@@ -641,6 +641,9 @@ def test_in_draft_mode_the_verdict_waits_for_the_owner_who_posts_it(world):
     assert "draft reply mode" in draft["reason"]
     assert (report.diverted[0].reason, [t for t, _, _ in world.notes]) == (draft["reason"], [f"liaise: a draft for {CASE_1} waits for you"])
 
+    (body,) = world.bodies()
+    assert "cause: outbound_policy" in body and draft["reason"] not in body  # a reason can name a person
+
     # the owner reads it and releases it: judged with their approval of what they saw
     shown, approval = release_review_draft(
         world.subject, case, draft, ledger=world.ledger, github=world.labeler, now=LATER,

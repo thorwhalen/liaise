@@ -1606,7 +1606,13 @@ def post_verdict(
                     detail={**detail, **extra},
                 ),
             )
-        words = _held_words(reason=reason, head=head, notes=notes, extra=extra)
+        words = _held_words(
+            reason=reason,
+            cause=decision.diverted_by,
+            head=head,
+            notes=notes,
+            extra=extra,
+        )
         return Posted(False, outbound=outbound, decision=decision, **words)
 
     if decision.send is None:
@@ -1659,13 +1665,18 @@ def post_verdict(
 
 
 def _held_words(
-    *, reason: str, head: str, notes: tuple[str, ...], extra: Mapping[str, Any]
+    *,
+    reason: str,
+    cause: Optional[str],
+    head: str,
+    notes: tuple[str, ...],
+    extra: Mapping[str, Any],
 ) -> dict[str, Any]:
     if extra.get("decision") == "divert":
         return {
             "lines": (f"{head}: diverted ({reason}), kept as a draft", *notes),
             "notice": NOTICE_DIVERTED,
-            "cause": reason,
+            "cause": cause,
             "reason": reason,
         }
     return {

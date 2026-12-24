@@ -167,13 +167,24 @@ def read_only_args(tools: str = READ_ONLY_TOOLS) -> list[str]:
     ]
 
 
+_VERSION = r"(\d{1,6}(?:\.\d{1,6}){1,3})(?![\d.]*\d)"
+#: Bytes read of what ``claude --version`` says.
+_VERSION_SAID_AT_MOST = 10_000
+
+
 def cli_version(said: str) -> Optional[tuple[int, ...]]:
-    """The version ``claude --version`` said, or None when it said none.
+    """The version ``claude --version`` said, or None when it said none: the one before
+    ``(Claude Code)``, else one that starts a line, whatever else it says around.
 
     >>> cli_version("2.1.248 (Claude Code)"), cli_version("no such option")
     ((2, 1, 248), None)
+    >>> cli_version("A new version is there: 2.1.300\\n2.1.200 (Claude Code)")
+    (2, 1, 200)
     """
-    found = re.match(r"\s*v?(\d+(?:\.\d+)+)", said)
+    said = re.sub(r"\x1b\[[\d;]*m", "", said)  # colours
+    found = re.search(rf"\b{_VERSION} \(Claude Code\)", said) or re.search(
+        rf"^\s*(?:Claude Code )?v?{_VERSION}", said, re.MULTILINE
+    )
     return tuple(map(int, found[1].split("."))) if found else None
 
 
@@ -307,36 +318,45 @@ class ClaudeHeadless:
         return Health(ok=True)
 
     def _login_expired(self, claude: str) -> bool:
-        """Whether ``claude <auth_check>`` says the login is gone, by exiting non-zero."""
-        return self._ask(claude, *self.auth_check)[0] not in (0, None)
+        """Whether ``claude <auth_check>`` says the login is gone, by exiting non-zero.
+
+        Its output is not read, so it goes nowhere: a pipe could keep the wait going past
+        the timeout on Windows, where the child of a ``.cmd`` shim holds it open.
+        """
+        return self._ask(claude, *self.auth_check) not in (0, None)
 
     def _version(self, claude: str) -> Optional[tuple[int, ...]]:
-        """The version of ``claude``, or None when it does not say."""
-        code, said = self._ask(claude, "--version")
-        return cli_version(said) if code == 0 else None
+        """The version of ``claude``, or None when it does not say, or it cannot be read.
 
-    def _ask(self, claude: str, *args: str) -> tuple[Optional[int], str]:
-        """``claude <args>``'s exit code and output; no code when it cannot be run, or does
-        not answer in ``auth_timeout_s``.
-
-        The output goes through a file: a pipe could keep the wait going past the timeout on
-        Windows, where the child of a ``.cmd`` shim holds it open.
+        It is read from a file, for the reason :meth:`_login_expired` reads nothing.
         """
-        with tempfile.TemporaryFile() as out:
-            try:
-                done = subprocess.run(
-                    [claude, *args],
-                    stdin=subprocess.DEVNULL,
-                    stdout=out,
-                    stderr=subprocess.DEVNULL,
-                    env=child_env(os.environ),
-                    timeout=self.auth_timeout_s,
-                    check=False,
-                )
-            except (OSError, subprocess.TimeoutExpired):
-                return None, ""
-            out.seek(0)
-            return done.returncode, out.read().decode("utf-8", errors="replace")
+        try:
+            with tempfile.TemporaryFile() as out:
+                if self._ask(claude, "--version", stdout=out) != 0:
+                    return None
+                out.seek(0)
+                said = out.read(_VERSION_SAID_AT_MOST)
+        except OSError:  # no folder for it, or no room
+            return None
+        return cli_version(said.decode("utf-8", errors="replace"))
+
+    def _ask(
+        self, claude: str, *args: str, stdout: Any = subprocess.DEVNULL
+    ) -> Optional[int]:
+        """``claude <args>``'s exit code; None when it cannot be run, or does not answer in
+        ``auth_timeout_s``."""
+        try:
+            return subprocess.run(
+                [claude, *args],
+                stdin=subprocess.DEVNULL,
+                stdout=stdout,
+                stderr=subprocess.DEVNULL,
+                env=child_env(os.environ),
+                timeout=self.auth_timeout_s,
+                check=False,
+            ).returncode
+        except (OSError, subprocess.TimeoutExpired):
+            return None
 
     def start(self, job: Job) -> RunRecord:
         """Spawn ``job`` in a new session (``--session-id``) and return its record at once.

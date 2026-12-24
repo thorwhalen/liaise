@@ -114,6 +114,10 @@ def _cap_notice_key(subject: str, day: Union[date, str]) -> str:
     return _key("budget_notified", subject, _day_stamp(day))
 
 
+def _preflight_notice_key(error: str, day: Union[date, str]) -> str:
+    return _key("preflight_notified", error, _day_stamp(day))
+
+
 def _delete(store: MutableMapping[str, Any], key: str) -> None:
     """Delete ``key``, leaving a ``None`` tombstone where a lower layer still holds it."""
     try:
@@ -447,6 +451,16 @@ class Ledger:
         :meth:`daily_cap_notified` then says so, so they are told once per subject per day.
         """
         self.store[_cap_notice_key(subject, day)] = at.isoformat()
+
+    def preflight_notified(self, error: str, day: Union[date, str]) -> bool:
+        """Whether the operator has been told on ``day`` that preflight answers ``error``."""
+        return self._get(_preflight_notice_key(error, day)) is not None
+
+    def mark_preflight_notified(
+        self, error: str, day: Union[date, str], *, at: datetime
+    ) -> None:
+        """Record that the operator was told, ``at``, that preflight answers ``error`` on ``day``."""
+        self.store[_preflight_notice_key(error, day)] = at.isoformat()
 
     # ---- reads of a case's issue state ----
 

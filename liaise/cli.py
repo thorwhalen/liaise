@@ -1810,7 +1810,7 @@ def review_post(
         lines.append("gate: passed")
     lines += [f"  note: {note}" for note in decision.notes] if decision else []
     if not shown.sent:
-        lines += [f"not posted: {shown.cause or 'the gate holds it back'}"]
+        lines += [f"not posted: {shown.reason or 'the gate holds it back'}"]
         raise cw.CommandError("\n".join(lines), code=DIVERTED_EXIT_CODE)
     text = shown.outbound.text if shown.outbound else draft.get("text", "")
     lines += [
@@ -1830,7 +1830,7 @@ def review_post(
         )
     if not posted.sent:
         raise cw.CommandError(
-            f"not posted: {posted.cause or 'the gate holds it back'}",
+            f"not posted: {posted.reason or 'the gate holds it back'}",
             code=DIVERTED_EXIT_CODE,
         )
     return f"posted {draft.get('event')} on {ref}; {case.id} is now {ledger.get_case(case.id).state}"

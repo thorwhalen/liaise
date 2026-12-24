@@ -311,8 +311,6 @@ _TIMED_OUT = "timed_out"
 _WORKSPACE_CONFLICT = "workspace_conflict"
 #: The ``event`` of the note a case gets when preflight says what there is to do.
 PREFLIGHT_FAILED = "preflight-failed"
-#: How often the operator is told the same thing preflight says, over all cases.
-PREFLIGHT_TOLD_EVERY = timedelta(days=1)
 _REPLY_KIND = "reply"
 
 #: ``(subject, *, lock_dir, sessions_dir, own_pids) -> SharedCheckout | None``: the
@@ -3095,14 +3093,13 @@ class _Tick:
         defer = health.defer_until
         if defer is None and health.error in ERROR_ACTIONS:
             defer = defer_for_error(health.error, now=self.now)
-        told = health.detail is not None and self._told_of_preflight(health)
-        if health.detail is not None and not told:
-            self._entry(
-                case.id,
-                "note",
-                text=health.detail,
-                detail={"event": PREFLIGHT_FAILED, "error": health.error},
-            )
+        told = False
+        if health.detail is not None:
+            self._note_preflight(case, health)
+            day = self.now.date()
+            told = self.ledger.preflight_notified(health.error, day)
+            if not told:  # once a day, over all the cases that wait
+                self.ledger.mark_preflight_notified(health.error, day, at=self.now)
         self._apply_error(
             subject,
             case.id,
@@ -3112,17 +3109,20 @@ class _Tick:
             notify_operator=not told,
         )
 
-    def _told_of_preflight(self, health: Any) -> bool:
-        """Whether a case has this same answer of preflight from the last day, so the operator heard."""
-        return any(
-            entry.kind == "note"
-            and entry.detail.get("event") == PREFLIGHT_FAILED
-            and entry.detail.get("error") == health.error
-            and entry.text == health.detail
-            and self.now - entry.at < PREFLIGHT_TOLD_EVERY
-            for case in self.ledger.cases()
-            for entry in case.entries
+    def _note_preflight(self, case: Case, health: Any) -> None:
+        """Note on the case what preflight says there is to do, unless its last such note says it."""
+        said = (
+            entry.text
+            for entry in reversed(self._case(case.id).entries)
+            if entry.kind == "note" and entry.detail.get("event") == PREFLIGHT_FAILED
         )
+        if next(said, None) != health.detail:
+            self._entry(
+                case.id,
+                "note",
+                text=health.detail,
+                detail={"event": PREFLIGHT_FAILED, "error": health.error},
+            )
 
     def _start_failed(
         self, subject: Subject, case: Case, run_id: str, why: str
