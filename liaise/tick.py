@@ -90,6 +90,7 @@ from liaise.config import ConfigError, GlobalConfig
 from liaise.detect import key_source
 from liaise.errors import ERROR_ACTIONS, classify_delivery_failure
 from liaise.errors import defer_until as defer_for_error
+from liaise.errors import reset_time
 from liaise.gate import (
     DELAY,
     DFLT_OUTBOUND_FILTERS,
@@ -102,6 +103,7 @@ from liaise.holds import (
     AUTO_SET_BY_PREFIX,
     auto_hold,
     blocking_hold,
+    hold_kinds,
     release_auto_holds,
     scopes_for,
 )
@@ -473,15 +475,6 @@ def _issue_seen_closed(case: Case) -> Optional[bool]:
     marks = [entry for entry in case.entries if entry.kind == "run"]
     states = [entry.detail["closed"] for entry in marks if "closed" in entry.detail]
     return states[-1] if states else None
-
-
-def _hold_kinds(scopes: Iterable[str]) -> str:
-    """The kinds of hold ``scopes`` are (``subject hold``), as a notification may name them.
-
-    Never a scope's value, which for a ``checkout:`` hold is a local path.
-    """
-    kinds = (f"{scope.partition(':')[0]} hold" for scope in scopes)
-    return ", ".join(dict.fromkeys(kinds))
 
 
 def _is_auto(found: Optional[Hold]) -> bool:
@@ -1520,7 +1513,8 @@ class _Tick:
             defer = defer_for_error(
                 error, now=self.now, attempt=attempt, rate_limit=result.rate_limit
             )
-        quota_notified = error == _QUOTA_EXHAUSTED and self._quota_notified(defer)
+        reset = reset_time(result.rate_limit) if error == _QUOTA_EXHAUSTED else None
+        quota_notified = self._quota_notified(reset)
         detail = {
             "event": RUN_COLLECTED,
             "run_id": run.run_id,
@@ -1529,6 +1523,8 @@ class _Tick:
         }
         if defer is not None:
             detail["defer_until"] = defer.isoformat()
+        if reset is not None:
+            detail["quota_resets_at"] = reset.isoformat()
         self._entry(case.id, "run", text=result.summary or None, detail=detail)
         self.say(
             f"  run {run.run_id} ({case.id}): collected, "
@@ -1562,7 +1558,7 @@ class _Tick:
         return any(
             entry.kind == "run"
             and entry.detail.get("error") == _QUOTA_EXHAUSTED
-            and entry.detail.get("defer_until") == stamp
+            and entry.detail.get("quota_resets_at") == stamp
             for case in self.ledger.cases()
             for entry in case.entries
         )
@@ -1737,7 +1733,7 @@ class _Tick:
                 NOTICE_EFFECTS_HELD,
                 subject=subject.slug,
                 case_ids=(case_id,),
-                cause=_hold_kinds(held),
+                cause=hold_kinds(held),
             )
         elif isinstance(final, _DeliveryGroup):
             pass  # its deploy decides the state
@@ -2184,7 +2180,7 @@ class _Tick:
                     NOTICE_EFFECTS_HELD,
                     subject=subject.slug,
                     case_ids=(case.id,),
-                    cause=_hold_kinds((hold.scope,)),
+                    cause=hold_kinds((hold.scope,)),
                 )
             elif isinstance(action, StoreDraft):
                 self._add_draft(case.id, {**action.draft, "outcome": purpose})

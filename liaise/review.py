@@ -55,6 +55,7 @@ from urllib.parse import quote
 from liaise.config import ConfigError
 from liaise.errors import ERROR_ACTIONS
 from liaise.errors import defer_until as defer_for_error
+from liaise.errors import reset_time
 from liaise.gate import (
     DFLT_OUTBOUND_FILTERS,
     GateContext,
@@ -72,26 +73,28 @@ from liaise.github import (
     GitHubError,
     Pull,
 )
-from liaise.holds import DFLT_SET_BY, blocking_hold, scopes_for
+from liaise.holds import DFLT_SET_BY, blocking_hold, hold_kinds, scopes_for
 from liaise.ledger import Ledger
 from liaise.model import (
     PR_STATES,
     PULL_KIND,
     Approval,
     Case,
+    Hold,
     LedgerEntry,
     RunRecord,
     RunResult,
 )
 from liaise.notify import (
     NOTICE_DIVERTED,
+    NOTICE_EFFECTS_HELD,
     NOTICE_MERGE_FAILED,
     NOTICE_PR_MERGED,
     NOTICE_REVIEW_POSTED,
     NOTICE_RUN_LOST,
     NOTICE_SEND_FAILED,
 )
-from liaise.outcomes import make_draft
+from liaise.outcomes import HELD_REASON_PREFIX, make_draft
 from liaise.policy import Provenance
 from liaise.processor import FRESH, RUNNING, Job
 from liaise.projection import github_issue, github_repos, hold_label
@@ -898,6 +901,14 @@ class ReviewStep:
             except ValueError as problem:
                 tick.problem(f"run {run.run_id}: {problem}")
                 error = "needs_human"
+        defer = None
+        if error in ERROR_ACTIONS:
+            attempt = max(len(attempts_for(case, head_sha or "")) - 1, 0)
+            defer = defer_for_error(
+                error, now=tick.now, attempt=attempt, rate_limit=result.rate_limit
+            )
+        reset = reset_time(result.rate_limit) if error == "quota_exhausted" else None
+        quota_notified = tick._quota_notified(reset)
         detail = {
             "event": RUN_COLLECTED,
             "run_id": run.run_id,
@@ -905,19 +916,15 @@ class ReviewStep:
             "error": error,
             "cost_usd": result.cost_usd,
         }
+        if defer is not None:
+            detail["defer_until"] = defer.isoformat()
+        if reset is not None:
+            detail["quota_resets_at"] = reset.isoformat()
         tick._entry(case.id, "run", text=result.summary or None, detail=detail)
         tick.say(
             f"  run {run.run_id} ({case.id}): review collected, {error or 'no error'}"
         )
         if error is not None:
-            attempt = max(len(attempts_for(case, head_sha or "")) - 1, 0)
-            defer = (
-                defer_for_error(
-                    error, now=tick.now, attempt=attempt, rate_limit=result.rate_limit
-                )
-                if error in ERROR_ACTIONS
-                else None
-            )
             tick._apply_error(
                 subject,
                 case.id,
@@ -925,6 +932,7 @@ class ReviewStep:
                 source=f"run {run.run_id}",
                 defer=defer,
                 uncount_run=run.run_id,
+                notify_operator=not quota_notified,
             )
             return
         assert review is not None
@@ -1367,6 +1375,7 @@ class ReviewStep:
             dry_run=tick.dry_run,
             actor=REVIEW_ACTOR,
             stale_head=stale_head,
+            waits_for=tick._effect_hold(subject, case),
         )
         tick.touched[case.id] = None
         for line in posted.lines:
@@ -1404,6 +1413,10 @@ class ReviewStep:
         if policy.merge != MERGE_SQUASH:
             return
         label = f"  merge {pull.ref} ({case.id})"
+        waits_for = tick._effect_hold(subject, case)
+        if waits_for is not None:
+            tick.say(f"{label}: not yet: {HELD_REASON_PREFIX}{waits_for.scope}")
+            return
         try:
             fresh = tick.labeler.get_pull(pull.repo, pull.number)
         except GitHubError as error:
@@ -1511,11 +1524,14 @@ def post_verdict(
     actor: str = REVIEW_ACTOR,
     approval: Optional[Approval] = None,
     stale_head: Optional[str] = None,
+    waits_for: Optional[Hold] = None,
 ) -> Posted:
     """Put ``review``'s body through the gate and, when it passes, post it as a pull-request review.
 
     ``stale_head`` is the pull request's current head when ``head_sha`` is no longer it:
     the body then says so and goes out as a ``COMMENT``, never as the verdict's event.
+    ``waits_for`` is the hold that keeps this case's effects waiting, if there is one: the
+    verdict is then kept as a draft, whatever the gate says.
 
     The message goes to the case's reporter on the pull request, with ``purpose``
     ``review``; the audience is asked of the channel now. A verdict the gate holds back
@@ -1591,6 +1607,12 @@ def post_verdict(
     if decision.send is None:
         reason = decision.diverted or "held by the gate"
         return held(reason, extra={"decision": "divert", "reason": reason})
+    if waits_for is not None:
+        reason = f"{HELD_REASON_PREFIX}{waits_for.scope}"
+        posted = held(reason, extra={"decision": "divert", "reason": reason})
+        # what is told names the kind of hold only: a scope can hold a path or a person
+        kinds = hold_kinds((waits_for.scope,))
+        return replace(posted, notice=NOTICE_EFFECTS_HELD, cause=kinds)
     passed = decision.send
     if not dry_run:
         issue = github_issue(ref)
@@ -1677,7 +1699,8 @@ def release_review_draft(
     from the case's ``review`` entry for the draft's head commit, so what is posted is
     what the reviewer wrote, and the audience is asked of the channel now. A draft of a
     commit that is no longer the pull request's head raises ``ValueError``, posting
-    nothing: the next tick prunes it and reviews the new head.
+    nothing: the next tick prunes it and reviews the new head. So does a hold that keeps
+    the case's effects waiting: it is lifted first.
 
     ``approve_shown`` is how a caller that shows the operator a decision and asks them
     releases it, as ``liaise case send-draft`` does: the verdict is judged once as it
@@ -1707,6 +1730,21 @@ def release_review_draft(
             f"{case.id}: the held verdict is of head {head_sha[:8]}, and the pull "
             f"request's head is now {str(current or '?')[:8]}; it is not posted, and the "
             f"next tick takes it off the case and reviews the new head"
+        )
+
+    repo = issue[0] if issue is not None else None
+    scopes = scopes_for(
+        subject=subject.slug,
+        person=case.reporter,
+        repo=repo,
+        checkout=subject.workspace.path or None,
+        processor=False,
+    )
+    hold = blocking_hold(ledger, scopes, for_="effect")
+    if hold is not None:
+        raise ValueError(
+            f"{case.id}: the verdict was not posted: the hold on {hold.scope} "
+            f"({hold.mode}) keeps it waiting; liaise unhold {hold.scope} first"
         )
 
     def judge(*, approval: Optional[Approval], dry_run: bool) -> Posted:

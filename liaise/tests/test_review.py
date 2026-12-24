@@ -10,6 +10,7 @@ repository, runs claude or gh, or posts anywhere.
 from __future__ import annotations
 
 import sys
+import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -60,7 +61,9 @@ from liaise.subjects import (
     Workspace,
     load_subject,
 )
+from liaise.holds import hold, unhold
 from liaise.testing import FakeGitHubChannel, demo_registry
+from liaise.tests._fake_claude import fake_claude
 from liaise.tick import run_once
 
 T0 = datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc)
@@ -508,6 +511,97 @@ def test_a_rate_limited_review_is_deferred_then_tried_again_without_counting(wor
     world.processor = EchoProcessor(results={CASE_1: APPROVED})
     retried = world.tick(LATER + timedelta(minutes=5))
     assert retried.dispatched == (_run_id(CASE_1, 2),)
+
+
+def test_a_review_over_quota_waits_for_the_reset_and_the_owner_hears_once(world):
+    reset = LATER + timedelta(hours=3)
+    limit = {"status": "rejected", "resetsAt": int(reset.timestamp())}
+    over = RunResult(run_id="", error="quota_exhausted", rate_limit=limit)
+    world.processor = EchoProcessor(default=over)
+    world.pull()
+    world.pull(8, sha=SHA_B)
+    for minutes in (0, 5, 10):  # one run at a time: the second pull request's ends a tick later
+        world.tick(NOW + timedelta(minutes=minutes))
+    assert [world.case(c).defer_until for c in (CASE_1, "example-app-2")] == [reset, reset]
+    assert len([title for title, _, _ in world.notes if "quota_exhausted" in title]) == 1
+    assert world.tick(reset - timedelta(minutes=1)).dispatched == ()
+    assert _run_id(CASE_1, 2) in world.tick(reset + timedelta(minutes=1)).dispatched
+
+
+def test_the_owner_hears_once_even_when_a_run_ends_after_the_reset(world):
+    reset = LATER + timedelta(minutes=2)
+    limit = {"status": "rejected", "resetsAt": int(reset.timestamp())}
+    world.processor = EchoProcessor(default=RunResult(run_id="", error="quota_exhausted", rate_limit=limit))
+    world.pull()
+    world.pull(8, sha=SHA_B)
+    for minutes in (0, 5, 10):  # the second one is collected 3 minutes after the reset
+        world.tick(NOW + timedelta(minutes=minutes))
+    assert world.case("example-app-2").defer_until > reset
+    assert len([title for title, _, _ in world.notes if "quota_exhausted" in title]) == 1
+
+
+@pytest.mark.parametrize("mode, posted", [("block", []), ("cancel", []), ("drain", ["APPROVE"])])
+def test_a_verdict_waits_as_a_draft_while_a_hold_keeps_effects_waiting(world, mode, posted):
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    hold(world.ledger, "subject:example-app", mode=mode, now=NOW)
+    world.tick(LATER)
+    assert [event for _, _, _, event in world.labeler.reviews] == posted
+    assert [d["reason"] for d in world.case().drafts] == ([] if posted else ["held: subject:example-app"])
+    assert world.case().state == ("pr-approved" if posted else "pr-reviewing")
+
+
+@pytest.mark.parametrize("scope", ["person:pat", "checkout"])
+def test_a_verdict_kept_by_a_hold_is_told_without_the_scope_and_posted_after_the_unhold(world, scope):
+    scope = f"checkout:{world.workspace}" if scope == "checkout" else scope
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    kept = hold(world.ledger, scope, mode="block", now=NOW)
+    world.tick(LATER)
+    (told,) = [note for note in world.notes if "effects are held" in note[0]]
+    assert f"{scope.partition(':')[0]} hold" in told[1] and scope.partition(":")[2] not in " ".join(told[:2])
+
+    (draft,) = world.case().drafts
+    release = dict(ledger=world.ledger, github=world.labeler, now=LATER, registry=demo_registry(github=FakeGitHubChannel()))
+    with pytest.raises(ValueError, match="liaise unhold"):
+        release_review_draft(world.subject, world.case(), draft, approve_shown=True, **release)
+    unhold(world.ledger, kept.scope)
+    _, approval = release_review_draft(world.subject, world.case(), draft, approve_shown=True, **release)
+    release_review_draft(world.subject, world.case(), draft, approval=approval, **release)
+    assert [event for _, _, _, event in world.labeler.reviews] == ["APPROVE"] and world.case().state == "pr-approved"
+
+
+def test_nothing_is_merged_while_a_hold_keeps_effects_waiting(world):
+    world.subject = _subject(world.workspace, review=ReviewPolicy(authors=("pat",), merge="squash", veto_minutes=1))
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    world.tick(LATER)
+    assert world.case().state == "pr-approved"
+    hold(world.ledger, "global", mode="block", now=LATER)
+    waiting = world.tick(LATER + timedelta(minutes=5))
+    assert world.labeler.merges == [] and any("not yet: held: global" in line for line in waiting.plan_lines)
+    unhold(world.ledger, "global")
+    world.tick(LATER + timedelta(minutes=10))
+    assert world.labeler.merges == [(REPO, 7, "squash", SHA_A)]
+
+
+def test_a_verdict_read_from_a_real_run_is_posted(world):
+    """The whole path: a `claude` process, its stream, the verdict, the review on the pull request."""
+    claude = fake_claude(world.tmp_path / "claude", structured=dict(CHANGES.structured))
+    world.processor = ClaudeHeadless(claude_bin=claude, runs_dir=world.tmp_path / "runs")
+    world.pull()
+    assert world.tick().dispatched == (RUN_1,)
+    deadline = time.monotonic() + 60
+    second = world.tick(LATER)
+    while not second.collected and time.monotonic() < deadline:
+        time.sleep(0.05)
+        second = world.tick(LATER)
+    assert second.collected == (RUN_1,)
+    assert [event for _, _, _, event in world.labeler.reviews] == ["REQUEST_CHANGES"]
+    assert not any("needs_human" in title for title, _, _ in world.notes)
 
 
 def test_a_result_that_is_not_a_verdict_is_needs_human(world):

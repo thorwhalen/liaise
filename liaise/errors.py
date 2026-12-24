@@ -61,6 +61,8 @@ _EFFECT_BLOCKED_RE = re.compile(
 #: Fallbacks and caps for deferrals, named rather than inlined.
 DFLT_QUOTA_DEFER = timedelta(minutes=30)
 RATE_LIMITED_DEFER_CAP = timedelta(minutes=30)
+#: The longest usage window is a week: a reset further away than this is no reset.
+QUOTA_DEFER_CAP = timedelta(days=8)
 
 
 @dataclass(frozen=True)
@@ -221,16 +223,21 @@ ERROR_ACTIONS: Mapping[str, ErrorAction] = {
 
 
 def reset_time(rate_limit: Optional[Mapping]) -> Optional[datetime]:
-    """When a rejected quota resets, from `rate_limit_info.resets_at` (epoch or ISO), if given."""
-    raw = (rate_limit or {}).get("resets_at")
-    if raw is None:
+    """When a rejected quota resets (epoch or ISO), if the run's `rate_limit_info` says.
+
+    Claude Code writes `resetsAt`; `resets_at` is read too. The reset of a window that is
+    not the one that refused the run (its `status` is not `rejected`) is None.
+    """
+    info = rate_limit or {}
+    raw = info.get("resets_at") if info.get("resetsAt") is None else info["resetsAt"]
+    if raw is None or info.get("status", "rejected") != "rejected":
         return None
-    if isinstance(raw, (int, float)):
-        seconds = raw / 1000 if raw > 1e12 else raw  # tolerate milliseconds
-        return datetime.fromtimestamp(seconds, tz=timezone.utc)
     try:
+        if isinstance(raw, (int, float)):
+            seconds = raw / 1000 if raw >= 1e12 else raw  # tolerate milliseconds
+            return datetime.fromtimestamp(seconds, tz=timezone.utc)
         stamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
-    except ValueError:
+    except (ValueError, OverflowError, OSError):  # no date, or none a clock can show
         return None
     return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
 
@@ -242,9 +249,16 @@ def defer_until(
     attempt: int = 0,
     rate_limit: Optional[Mapping] = None,
 ) -> Optional[datetime]:
-    """When a case whose run ended in `error` may be dispatched again, or None for no deferral."""
+    """When a case whose run ended in `error` may be dispatched again, or None for no deferral.
+
+    A quota waits for its reset. One that is not known, already past, or further away than
+    :data:`QUOTA_DEFER_CAP` waits :data:`DFLT_QUOTA_DEFER` instead: a wrong time neither
+    means a retry on every tick nor parks a case for good.
+    """
     if error == "quota_exhausted":
-        return reset_time(rate_limit) or now + DFLT_QUOTA_DEFER
+        reset = reset_time(rate_limit)
+        known = reset is not None and now < reset <= now + QUOTA_DEFER_CAP
+        return reset if known else now + DFLT_QUOTA_DEFER
     base = ERROR_ACTIONS[error].defer
     if base is None:
         return None

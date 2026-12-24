@@ -205,7 +205,7 @@ def test_a_rejected_quota_keeps_its_rate_limit_info(tmp_path):
     )
     result = _run_to_the_end(_processor(tmp_path, claude), tmp_path)
     assert result.rate_limit["status"] == "rejected"
-    assert result.rate_limit["resets_at"] == 1767272400
+    assert result.rate_limit["resetsAt"] == 1767272400
 
 
 def test_a_success_with_a_malformed_outcome_has_no_outcomes(tmp_path):
@@ -213,6 +213,20 @@ def test_a_success_with_a_malformed_outcome_has_no_outcomes(tmp_path):
     processor = _processor(tmp_path, fake_claude(tmp_path / "claude", outcomes=bad))
     result = _run_to_the_end(processor, tmp_path)
     assert (result.error, result.outcomes) == ("needs_human", ())
+
+
+def test_a_structured_output_of_another_shape_is_handed_on_unjudged(tmp_path):
+    verdict = {"verdict": "approve", "summary": "Looks right."}
+    processor = _processor(tmp_path, fake_claude(tmp_path / "claude", structured=verdict))
+    result = _run_to_the_end(processor, tmp_path)
+    assert (result.error, result.outcomes) == (None, ())
+    assert (result.structured, result.summary) == (verdict, "Looks right.")
+
+
+def test_a_success_with_no_structured_output_needs_a_person(tmp_path):
+    processor = _processor(tmp_path, fake_claude(tmp_path / "claude", structured={}))
+    result = _run_to_the_end(processor, tmp_path)
+    assert (result.error, result.structured) == ("needs_human", {})
 
 
 def test_a_garbage_stream_is_crashed(tmp_path):

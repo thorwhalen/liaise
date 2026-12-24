@@ -75,7 +75,7 @@ if scenario == "success":
     emit({{"type": "result", "subtype": "success", "is_error": False, "session_id": sid,
           "result": "done", "num_turns": 3, "total_cost_usd": 0.0123,
           "usage": {{"input_tokens": 100, "output_tokens": 50}},
-          "structured_output": {{"outcomes": CONFIG["outcomes"], "summary": "done"}}}})
+          "structured_output": CONFIG["structured"]}})
     sys.exit(0)
 if scenario == "auth_expired":
     emit({{"type": "system", "subtype": "api_retry", "attempt": 1, "max_retries": 3,
@@ -85,7 +85,7 @@ if scenario == "auth_expired":
     sys.exit(1)
 if scenario == "quota_exhausted":
     emit({{"type": "rate_limit_event", "rate_limit_info": {{"status": "rejected",
-          "resets_at": CONFIG["resets_at"], "rate_limit_type": "five_hour",
+          "resetsAt": CONFIG["resets_at"], "rateLimitType": "five_hour",
           "utilization": 1.0}}}})
     emit({{"type": "result", "subtype": "error_during_execution", "is_error": True,
           "session_id": sid, "result": "You've hit your limit"}})
@@ -98,6 +98,7 @@ def fake_claude(
     *,
     scenario: str = "success",
     outcomes: Optional[Sequence[dict]] = None,
+    structured: Optional[dict] = None,
     session_id: str = "sess-fake-1",
     sleep_s: float = 30.0,
     resets_at: int = 1767272400,
@@ -105,6 +106,7 @@ def fake_claude(
 ) -> Path:
     """Write a fake `claude` for `scenario` at `path`; return the runnable path.
 
+    A success ends with `structured`, or with `outcomes` in the shape of a case run's result.
     `auth` is how it answers `claude auth status`. The runnable path can differ from `path`
     on Windows. Recorded argv goes to `argv_log(path)`.
     """
@@ -112,12 +114,14 @@ def fake_claude(
         raise ValueError(f"unknown scenario {scenario!r}; known: {', '.join(SCENARIOS)}")
     if auth not in AUTH_SCENARIOS:
         raise ValueError(f"unknown auth {auth!r}; known: {', '.join(AUTH_SCENARIOS)}")
+    if structured is None:
+        if outcomes is None:
+            outcomes = [{"kind": "reply", "text": "Done."}]
+        structured = {"outcomes": list(outcomes), "summary": "done"}
     config = json.dumps(
         {
             "scenario": scenario,
-            "outcomes": list(
-                outcomes if outcomes is not None else [{"kind": "reply", "text": "Done."}]
-            ),
+            "structured": structured,
             "session_id": session_id,
             "sleep_s": sleep_s,
             "resets_at": resets_at,
