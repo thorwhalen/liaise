@@ -5,7 +5,10 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from liaise.errors import (
+    DFLT_QUOTA_DEFER,
     ERROR_ACTIONS,
     ERROR_CLASSES,
     classify,
@@ -212,3 +215,16 @@ def test_fixed_deferrals_and_none():
     assert defer_until("unavailable", now=T0) == T0 + timedelta(minutes=5)
     assert defer_until("workspace_conflict", now=T0) == T0 + timedelta(minutes=10)
     assert defer_until("crashed", now=T0) is None
+
+
+@pytest.mark.parametrize("key", ["resetsAt", "resets_at"])
+def test_the_reset_is_read_under_the_name_claude_writes_and_the_old_one(key):
+    reset = T0 + timedelta(hours=5)
+    limit = {"status": "rejected", key: int(reset.timestamp())}
+    assert reset_time(limit) == reset
+    assert defer_until("quota_exhausted", now=T0, rate_limit=limit) == reset
+
+
+def test_a_reset_already_past_waits_the_usual_while_not_no_time_at_all():
+    limit = {"status": "rejected", "resetsAt": int((T0 - timedelta(minutes=1)).timestamp())}
+    assert defer_until("quota_exhausted", now=T0, rate_limit=limit) == T0 + DFLT_QUOTA_DEFER

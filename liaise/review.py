@@ -898,6 +898,13 @@ class ReviewStep:
             except ValueError as problem:
                 tick.problem(f"run {run.run_id}: {problem}")
                 error = "needs_human"
+        defer = None
+        if error in ERROR_ACTIONS:
+            attempt = max(len(attempts_for(case, head_sha or "")) - 1, 0)
+            defer = defer_for_error(
+                error, now=tick.now, attempt=attempt, rate_limit=result.rate_limit
+            )
+        quota_notified = error == "quota_exhausted" and tick._quota_notified(defer)
         detail = {
             "event": RUN_COLLECTED,
             "run_id": run.run_id,
@@ -905,19 +912,13 @@ class ReviewStep:
             "error": error,
             "cost_usd": result.cost_usd,
         }
+        if defer is not None:
+            detail["defer_until"] = defer.isoformat()
         tick._entry(case.id, "run", text=result.summary or None, detail=detail)
         tick.say(
             f"  run {run.run_id} ({case.id}): review collected, {error or 'no error'}"
         )
         if error is not None:
-            attempt = max(len(attempts_for(case, head_sha or "")) - 1, 0)
-            defer = (
-                defer_for_error(
-                    error, now=tick.now, attempt=attempt, rate_limit=result.rate_limit
-                )
-                if error in ERROR_ACTIONS
-                else None
-            )
             tick._apply_error(
                 subject,
                 case.id,
@@ -925,6 +926,7 @@ class ReviewStep:
                 source=f"run {run.run_id}",
                 defer=defer,
                 uncount_run=run.run_id,
+                notify_operator=not quota_notified,
             )
             return
         assert review is not None

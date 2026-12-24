@@ -415,7 +415,9 @@ class ClaudeHeadless:
         """``run``'s result, or None while it is running. Never raises on a bad stream.
 
         The outcomes are the last ``result`` event's ``structured_output.outcomes``; if
-        any of them is malformed the run has no outcomes. The error class comes from
+        any of them is malformed the run has no outcomes. A structured output of another
+        shape (a review's verdict) is not judged here: it is handed on in ``structured``
+        for whoever asked for that shape. The error class comes from
         :func:`liaise.errors.classify`, given ``stderr.log`` and ``timed_out`` (which the
         tick sets for a run it cancelled for passing its wall clock). ``persist`` is as
         for :meth:`status`. A run whose id names another case's record is ``config_error``,
@@ -830,6 +832,7 @@ def _run_result(
     result = summary.result or {}
     structured = _structured_output(result)
     outcomes = _valid_outcomes(structured.get("outcomes"))
+    other_shape = bool(structured) and "outcomes" not in structured
     return RunResult(
         run_id=run.run_id,
         outcomes=outcomes or (),
@@ -840,10 +843,11 @@ def _run_result(
             summary,
             stderr_text=stderr_text,
             timed_out=timed_out,
-            has_outcomes=outcomes is not None,
+            has_outcomes=outcomes is not None or other_shape,
         ),
         session_id=_string(result.get("session_id")) or run.session_id,
         summary=_string(structured.get("summary")) or _string(result.get("result")),
+        structured=dict(structured),
     )
 
 

@@ -221,8 +221,12 @@ ERROR_ACTIONS: Mapping[str, ErrorAction] = {
 
 
 def reset_time(rate_limit: Optional[Mapping]) -> Optional[datetime]:
-    """When a rejected quota resets, from `rate_limit_info.resets_at` (epoch or ISO), if given."""
-    raw = (rate_limit or {}).get("resets_at")
+    """When a rejected quota resets (epoch or ISO), if the run's `rate_limit_info` says.
+
+    Claude Code writes `resetsAt`; `resets_at` is read too.
+    """
+    info = rate_limit or {}
+    raw = info.get("resetsAt", info.get("resets_at"))
     if raw is None:
         return None
     if isinstance(raw, (int, float)):
@@ -242,9 +246,14 @@ def defer_until(
     attempt: int = 0,
     rate_limit: Optional[Mapping] = None,
 ) -> Optional[datetime]:
-    """When a case whose run ended in `error` may be dispatched again, or None for no deferral."""
+    """When a case whose run ended in `error` may be dispatched again, or None for no deferral.
+
+    A quota waits for its reset; one that is not known, or already past, waits
+    :data:`DFLT_QUOTA_DEFER` instead, so a stale time never means a retry on every tick.
+    """
     if error == "quota_exhausted":
-        return reset_time(rate_limit) or now + DFLT_QUOTA_DEFER
+        reset = reset_time(rate_limit)
+        return reset if reset and reset > now else now + DFLT_QUOTA_DEFER
     base = ERROR_ACTIONS[error].defer
     if base is None:
         return None

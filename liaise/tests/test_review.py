@@ -10,6 +10,7 @@ repository, runs claude or gh, or posts anywhere.
 from __future__ import annotations
 
 import sys
+import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -61,6 +62,7 @@ from liaise.subjects import (
     load_subject,
 )
 from liaise.testing import FakeGitHubChannel, demo_registry
+from liaise.tests._fake_claude import fake_claude
 from liaise.tick import run_once
 
 T0 = datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc)
@@ -508,6 +510,37 @@ def test_a_rate_limited_review_is_deferred_then_tried_again_without_counting(wor
     world.processor = EchoProcessor(results={CASE_1: APPROVED})
     retried = world.tick(LATER + timedelta(minutes=5))
     assert retried.dispatched == (_run_id(CASE_1, 2),)
+
+
+def test_a_review_over_quota_waits_for_the_reset_and_the_owner_hears_once(world):
+    reset = LATER + timedelta(hours=3)
+    limit = {"status": "rejected", "resetsAt": int(reset.timestamp())}
+    over = RunResult(run_id="", error="quota_exhausted", rate_limit=limit)
+    world.processor = EchoProcessor(default=over)
+    world.pull()
+    world.pull(8, sha=SHA_B)
+    for minutes in (0, 5, 10):  # one run at a time: the second pull request's ends a tick later
+        world.tick(NOW + timedelta(minutes=minutes))
+    assert [world.case(c).defer_until for c in (CASE_1, "example-app-2")] == [reset, reset]
+    assert len([title for title, _, _ in world.notes if "quota_exhausted" in title]) == 1
+    assert world.tick(reset - timedelta(minutes=1)).dispatched == ()
+    assert _run_id(CASE_1, 2) in world.tick(reset + timedelta(minutes=1)).dispatched
+
+
+def test_a_verdict_read_from_a_real_run_is_posted(world):
+    """The whole path: a `claude` process, its stream, the verdict, the review on the pull request."""
+    claude = fake_claude(world.tmp_path / "claude", structured=dict(CHANGES.structured))
+    world.processor = ClaudeHeadless(claude_bin=claude, runs_dir=world.tmp_path / "runs")
+    world.pull()
+    assert world.tick().dispatched == (RUN_1,)
+    deadline = time.monotonic() + 60
+    second = world.tick(LATER)
+    while not second.collected and time.monotonic() < deadline:
+        time.sleep(0.05)
+        second = world.tick(LATER)
+    assert second.collected == (RUN_1,)
+    assert [event for _, _, _, event in world.labeler.reviews] == ["REQUEST_CHANGES"]
+    assert not any("needs_human" in title for title, _, _ in world.notes)
 
 
 def test_a_result_that_is_not_a_verdict_is_needs_human(world):

@@ -200,14 +200,14 @@ When a run plans no state of its own, its case moves to `needs-partner` if a mes
 |---|---|---|---|---|---|
 | `config_error` | `claude` or the checkout is missing, or the request is rejected | `needs-owner` | `processor` | yes | yes |
 | `auth_expired` | the login has expired | back to `intake`, its session kept | `processor`, lifted once preflight passes again | once, when the hold is new | no |
-| `quota_exhausted` | the account's usage limit is reached | back to `intake` until the quota resets | none | once per reset | no |
+| `quota_exhausted` | the account's usage limit is reached | back to `intake` until the quota resets (30 minutes when the run does not say when) | none | once per reset | no |
 | `rate_limited` | a 429 | back to `intake` for 2 minutes, doubling up to 30 | none | no | no |
 | `unavailable` | the API is overloaded or failing | back to `intake` for 5 minutes | none | no | no |
 | `policy_refusal` | a usage-policy refusal | `needs-owner` | none | yes | yes |
 | `budget_exceeded` | the run's turn or spend limit | `needs-owner` | none | yes | yes |
 | `timed_out` | past `timeout_minutes`, the first tick to see it stops it; a run that ignores the stop is killed a minute later (macOS and Linux), and given up if it still runs 10 minutes after that first stop | `needs-owner` | none | yes | yes |
 | `crashed` | no result, an error result, a processor method that raised, or a checkout lock that could not be released | `needs-owner` | none | yes | yes |
-| `needs_human` | no valid outcomes, or denied permissions | `needs-owner` | none | yes | yes |
+| `needs_human` | no valid outcomes (for a review, no valid verdict), or denied permissions | `needs-owner` | none | yes | yes |
 | `workspace_conflict` | before a start: the checkout is busy | unchanged, deferred 10 minutes | none | no | no |
 | `effect_blocked` | a deploy refused for CI minutes, billing or a 403 | `needs-owner` | `effect:deploy` | yes | the run already counted |
 
