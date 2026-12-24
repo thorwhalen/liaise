@@ -103,6 +103,7 @@ from liaise.holds import (
     AUTO_SET_BY_PREFIX,
     auto_hold,
     blocking_hold,
+    hold_kinds,
     release_auto_holds,
     scopes_for,
 )
@@ -474,15 +475,6 @@ def _issue_seen_closed(case: Case) -> Optional[bool]:
     marks = [entry for entry in case.entries if entry.kind == "run"]
     states = [entry.detail["closed"] for entry in marks if "closed" in entry.detail]
     return states[-1] if states else None
-
-
-def _hold_kinds(scopes: Iterable[str]) -> str:
-    """The kinds of hold ``scopes`` are (``subject hold``), as a notification may name them.
-
-    Never a scope's value, which for a ``checkout:`` hold is a local path.
-    """
-    kinds = (f"{scope.partition(':')[0]} hold" for scope in scopes)
-    return ", ".join(dict.fromkeys(kinds))
 
 
 def _is_auto(found: Optional[Hold]) -> bool:
@@ -1741,7 +1733,7 @@ class _Tick:
                 NOTICE_EFFECTS_HELD,
                 subject=subject.slug,
                 case_ids=(case_id,),
-                cause=_hold_kinds(held),
+                cause=hold_kinds(held),
             )
         elif isinstance(final, _DeliveryGroup):
             pass  # its deploy decides the state
@@ -2188,7 +2180,7 @@ class _Tick:
                     NOTICE_EFFECTS_HELD,
                     subject=subject.slug,
                     case_ids=(case.id,),
-                    cause=_hold_kinds((hold.scope,)),
+                    cause=hold_kinds((hold.scope,)),
                 )
             elif isinstance(action, StoreDraft):
                 self._add_draft(case.id, {**action.draft, "outcome": purpose})

@@ -549,6 +549,28 @@ def test_a_verdict_waits_as_a_draft_while_a_hold_keeps_effects_waiting(world, mo
     world.tick(LATER)
     assert [event for _, _, _, event in world.labeler.reviews] == posted
     assert [d["reason"] for d in world.case().drafts] == ([] if posted else ["held: subject:example-app"])
+    assert world.case().state == ("pr-approved" if posted else "pr-reviewing")
+
+
+@pytest.mark.parametrize("scope", ["person:pat", "checkout"])
+def test_a_verdict_kept_by_a_hold_is_told_without_the_scope_and_posted_after_the_unhold(world, scope):
+    scope = f"checkout:{world.workspace}" if scope == "checkout" else scope
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    kept = hold(world.ledger, scope, mode="block", now=NOW)
+    world.tick(LATER)
+    (told,) = [note for note in world.notes if "effects are held" in note[0]]
+    assert f"{scope.partition(':')[0]} hold" in told[1] and scope.partition(":")[2] not in " ".join(told[:2])
+
+    (draft,) = world.case().drafts
+    release = dict(ledger=world.ledger, github=world.labeler, now=LATER, registry=demo_registry(github=FakeGitHubChannel()))
+    with pytest.raises(ValueError, match="liaise unhold"):
+        release_review_draft(world.subject, world.case(), draft, approve_shown=True, **release)
+    unhold(world.ledger, kept.scope)
+    _, approval = release_review_draft(world.subject, world.case(), draft, approve_shown=True, **release)
+    release_review_draft(world.subject, world.case(), draft, approval=approval, **release)
+    assert [event for _, _, _, event in world.labeler.reviews] == ["APPROVE"] and world.case().state == "pr-approved"
 
 
 def test_nothing_is_merged_while_a_hold_keeps_effects_waiting(world):

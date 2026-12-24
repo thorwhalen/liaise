@@ -112,6 +112,15 @@ def parse_scope(scope: Any) -> tuple[str, Optional[str]]:
     )
 
 
+def hold_kinds(scopes: Iterable[str]) -> str:
+    """The kinds of hold ``scopes`` are (``subject hold``), as a notification may name them.
+
+    Never a scope's value, which for a ``checkout:`` hold is a local path.
+    """
+    kinds = (f"{scope.partition(':')[0]} hold" for scope in scopes)
+    return ", ".join(dict.fromkeys(kinds))
+
+
 def canonical_scope(scope: str) -> str:
     """``scope`` as holds are stored and matched: validated, a checkout path resolved, and a
     repository lower-cased, since GitHub's names ignore case as its references do.

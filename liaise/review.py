@@ -73,7 +73,7 @@ from liaise.github import (
     GitHubError,
     Pull,
 )
-from liaise.holds import DFLT_SET_BY, blocking_hold, scopes_for
+from liaise.holds import DFLT_SET_BY, blocking_hold, hold_kinds, scopes_for
 from liaise.ledger import Ledger
 from liaise.model import (
     PR_STATES,
@@ -87,6 +87,7 @@ from liaise.model import (
 )
 from liaise.notify import (
     NOTICE_DIVERTED,
+    NOTICE_EFFECTS_HELD,
     NOTICE_MERGE_FAILED,
     NOTICE_PR_MERGED,
     NOTICE_REVIEW_POSTED,
@@ -1608,7 +1609,10 @@ def post_verdict(
         return held(reason, extra={"decision": "divert", "reason": reason})
     if waits_for is not None:
         reason = f"{HELD_REASON_PREFIX}{waits_for.scope}"
-        return held(reason, extra={"decision": "divert", "reason": reason})
+        posted = held(reason, extra={"decision": "divert", "reason": reason})
+        # what is told names the kind of hold only: a scope can hold a path or a person
+        kinds = hold_kinds((waits_for.scope,))
+        return replace(posted, notice=NOTICE_EFFECTS_HELD, cause=kinds)
     passed = decision.send
     if not dry_run:
         issue = github_issue(ref)
@@ -1695,7 +1699,8 @@ def release_review_draft(
     from the case's ``review`` entry for the draft's head commit, so what is posted is
     what the reviewer wrote, and the audience is asked of the channel now. A draft of a
     commit that is no longer the pull request's head raises ``ValueError``, posting
-    nothing: the next tick prunes it and reviews the new head.
+    nothing: the next tick prunes it and reviews the new head. So does a hold that keeps
+    the case's effects waiting: it is lifted first.
 
     ``approve_shown`` is how a caller that shows the operator a decision and asks them
     releases it, as ``liaise case send-draft`` does: the verdict is judged once as it
@@ -1725,6 +1730,21 @@ def release_review_draft(
             f"{case.id}: the held verdict is of head {head_sha[:8]}, and the pull "
             f"request's head is now {str(current or '?')[:8]}; it is not posted, and the "
             f"next tick takes it off the case and reviews the new head"
+        )
+
+    repo = issue[0] if issue is not None else None
+    scopes = scopes_for(
+        subject=subject.slug,
+        person=case.reporter,
+        repo=repo,
+        checkout=subject.workspace.path or None,
+        processor=False,
+    )
+    hold = blocking_hold(ledger, scopes, for_="effect")
+    if hold is not None:
+        raise ValueError(
+            f"{case.id}: the verdict was not posted: the hold on {hold.scope} "
+            f"({hold.mode}) keeps it waiting; liaise unhold {hold.scope} first"
         )
 
     def judge(*, approval: Optional[Approval], dry_run: bool) -> Posted:
