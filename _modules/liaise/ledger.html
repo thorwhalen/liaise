@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -728,6 +728,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    counter__cases                      the last case number handed out</span>
 <span class="sd">    daily__&lt;subject&gt;__&lt;YYYY-MM-DD&gt;      that day's dispatches, as 0.0.x kept them</span>
 <span class="sd">    budget_notified__&lt;subject&gt;__&lt;day&gt;   when the operator heard that day's cap was reached</span>
+<span class="sd">    preflight_notified__&lt;error&gt;__&lt;day&gt;  when the operator heard that preflight answers it</span>
 <span class="sd">    issue_check__&lt;case_id&gt;              an IssueCheck: the tick's reads of the case's issue state</span>
 <span class="sd">    message__&lt;message_id&gt;               an OutboundMessage: one sent or held outside any case</span>
 <span class="sd">    hook_pending__&lt;key&gt;                 what the Claude Code hook asked about, until the tool ran</span>
@@ -829,6 +830,10 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_cap_notice_key</span><span class="p">(</span><span class="n">subject</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">date</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">_key</span><span class="p">(</span><span class="s2">"budget_notified"</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">_day_stamp</span><span class="p">(</span><span class="n">day</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_preflight_notice_key</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">date</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_key</span><span class="p">(</span><span class="s2">"preflight_notified"</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">_day_stamp</span><span class="p">(</span><span class="n">day</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_delete</span><span class="p">(</span><span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -1252,6 +1257,22 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        :meth:`daily_cap_notified` then says so, so they are told once per subject per day.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="n">_cap_notice_key</span><span class="p">(</span><span class="n">subject</span><span class="p">,</span> <span class="n">day</span><span class="p">)]</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Ledger.preflight_notified">
+<a class="viewcode-back" href="../../_autosummary/liaise.ledger.html#liaise.Ledger.preflight_notified">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preflight_notified</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">date</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the operator has been told on ``day`` that preflight answers ``error``."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">(</span><span class="n">_preflight_notice_key</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">day</span><span class="p">))</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span></div>
+
+
+<div class="viewcode-block" id="Ledger.mark_preflight_notified">
+<a class="viewcode-back" href="../../_autosummary/liaise.ledger.html#liaise.Ledger.mark_preflight_notified">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">mark_preflight_notified</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">day</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">date</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">:</span> <span class="n">datetime</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record that the operator was told, ``at``, that preflight answers ``error`` on ``day``."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="n">_preflight_notice_key</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">day</span><span class="p">)]</span> <span class="o">=</span> <span class="n">at</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span></div>
 
 
     <span class="c1"># ---- reads of a case's issue state ----</span>

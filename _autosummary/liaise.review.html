@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -706,9 +706,11 @@ the first run was lost before it could be collected.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="liaise.review.Posted">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.review.</span></span><span class="sig-name descname"><span class="pre">Posted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outbound</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cause</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/review.html#Posted"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.review.Posted" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.review.</span></span><span class="sig-name descname"><span class="pre">Posted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outbound</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cause</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reason</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/review.html#Posted"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.review.Posted" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>What <a class="reference internal" href="#liaise.review.post_verdict" title="liaise.review.post_verdict"><code class="xref py py-func docutils literal notranslate"><span class="pre">post_verdict()</span></code></a> did: sent, held as a draft, or failed; and what to say.</p>
+<p><code class="docutils literal notranslate"><span class="pre">reason</span></code> is why it is a draft, in the words the draft has; <code class="docutils literal notranslate"><span class="pre">cause</span></code> is what the
+operator’s notification (<code class="docutils literal notranslate"><span class="pre">notice</span></code>) may say of it.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -1009,7 +1011,7 @@ verdict is then kept as a draft, whatever the gate says.</p>
 <code class="docutils literal notranslate"><span class="pre">review</span></code>; the audience is asked of the channel now. A verdict the gate holds back
 is kept on the case as a draft carrying its <code class="docutils literal notranslate"><span class="pre">verdict</span></code>, <code class="docutils literal notranslate"><span class="pre">event</span></code> and <code class="docutils literal notranslate"><span class="pre">head_sha</span></code>
 (<code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">post</span></code> releases it), with a <code class="docutils literal notranslate"><span class="pre">gate</span></code> entry and <code class="xref py py-data docutils literal notranslate"><span class="pre">NOTICE_DIVERTED</span></code>
-to say. One that passes is posted through <code class="docutils literal notranslate"><span class="pre">github.post_review</span></code> with the gate’s text
+to say, or <code class="xref py py-data docutils literal notranslate"><span class="pre">NOTICE_EFFECTS_HELD</span></code> when only a hold keeps it. One that passes is posted through <code class="docutils literal notranslate"><span class="pre">github.post_review</span></code> with the gate’s text
 (the mention added) and the verdict’s event, and recorded as sent; a post GitHub
 refuses becomes a draft too. A dry run judges and posts nothing. <code class="docutils literal notranslate"><span class="pre">approval</span></code> is the
 operator’s, when they release a held verdict. It records on <code class="docutils literal notranslate"><span class="pre">ledger</span></code> and sends

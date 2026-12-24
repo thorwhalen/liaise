@@ -20,6 +20,7 @@ liaise.processor
       DFLT_AUTH_TIMEOUT_S
       DISALLOWED_TOOLS_FLAG
       READ_ONLY_TOOLS
+      READ_ONLY_MIN_VERSION
       PROMPT_POINTER
    
    .. rubric:: Functions
@@ -27,6 +28,7 @@ liaise.processor
    .. autosummary::
    
       child_env
+      cli_version
       read_only_args
    
    .. rubric:: Classes

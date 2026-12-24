@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-24 07:00 UTC** from commit 301d83d on branch main, for **liaise 0.1.33** (from pyproject.toml).
+This documentation was built on **2026-12-24 07:59 UTC** from commit 7418b37 on branch main, for **liaise 0.1.34** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 301d83df35e9b8acaeae8fe628df9a03cb2bcd72 |
+| Commit              | 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/liaise                                                             |
-| Run          | 51531368801                                                                   |
+| Run          | 51540609595                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 301d83df35e9b8acaeae8fe628df9a03cb2bcd72 (in the history of the built commit) |
+| Event commit | 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.33, the same as the documented version.
+Latest release: 0.1.34, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 301d83df35e9b8acaeae8fe628df9a03cb2bcd72
+git checkout 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

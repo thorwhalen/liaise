@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -435,6 +435,7 @@ flat string with no “/”, since <code class="docutils literal notranslate"><s
 <span class="n">counter__cases</span>                      <span class="n">the</span> <span class="n">last</span> <span class="n">case</span> <span class="n">number</span> <span class="n">handed</span> <span class="n">out</span>
 <span class="n">daily__</span><span class="o">&lt;</span><span class="n">subject</span><span class="o">&gt;</span><span class="n">__</span><span class="o">&lt;</span><span class="n">YYYY</span><span class="o">-</span><span class="n">MM</span><span class="o">-</span><span class="n">DD</span><span class="o">&gt;</span>      <span class="n">that</span> <span class="n">day</span><span class="s1">'s dispatches, as 0.0.x kept them</span>
 <span class="n">budget_notified__</span><span class="o">&lt;</span><span class="n">subject</span><span class="o">&gt;</span><span class="n">__</span><span class="o">&lt;</span><span class="n">day</span><span class="o">&gt;</span>   <span class="n">when</span> <span class="n">the</span> <span class="n">operator</span> <span class="n">heard</span> <span class="n">that</span> <span class="n">day</span><span class="s1">'s cap was reached</span>
+<span class="n">preflight_notified__</span><span class="o">&lt;</span><span class="n">error</span><span class="o">&gt;</span><span class="n">__</span><span class="o">&lt;</span><span class="n">day</span><span class="o">&gt;</span>  <span class="n">when</span> <span class="n">the</span> <span class="n">operator</span> <span class="n">heard</span> <span class="n">that</span> <span class="n">preflight</span> <span class="n">answers</span> <span class="n">it</span>
 <span class="n">issue_check__</span><span class="o">&lt;</span><span class="n">case_id</span><span class="o">&gt;</span>              <span class="n">an</span> <span class="n">IssueCheck</span><span class="p">:</span> <span class="n">the</span> <span class="n">tick</span><span class="s1">'s reads of the case'</span><span class="n">s</span> <span class="n">issue</span> <span class="n">state</span>
 <span class="n">message__</span><span class="o">&lt;</span><span class="n">message_id</span><span class="o">&gt;</span>               <span class="n">an</span> <span class="n">OutboundMessage</span><span class="p">:</span> <span class="n">one</span> <span class="n">sent</span> <span class="ow">or</span> <span class="n">held</span> <span class="n">outside</span> <span class="nb">any</span> <span class="n">case</span>
 <span class="n">hook_pending__</span><span class="o">&lt;</span><span class="n">key</span><span class="o">&gt;</span>                 <span class="n">what</span> <span class="n">the</span> <span class="n">Claude</span> <span class="n">Code</span> <span class="n">hook</span> <span class="n">asked</span> <span class="n">about</span><span class="p">,</span> <span class="n">until</span> <span class="n">the</span> <span class="n">tool</span> <span class="n">ran</span>
@@ -732,6 +733,17 @@ login expired. A day with no dispatches stays at zero, and nothing is written.</
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="liaise.ledger.Ledger.mark_preflight_notified">
+<span class="sig-name descname"><span class="pre">mark_preflight_notified</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.mark_preflight_notified"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.ledger.Ledger.mark_preflight_notified" title="Link to this definition">#</a></dt>
+<dd><p>Record that the operator was told, <code class="docutils literal notranslate"><span class="pre">at</span></code>, that preflight answers <code class="docutils literal notranslate"><span class="pre">error</span></code> on <code class="docutils literal notranslate"><span class="pre">day</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="liaise.ledger.Ledger.mark_seen">
 <span class="sig-name descname"><span class="pre">mark_seen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.mark_seen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.ledger.Ledger.mark_seen" title="Link to this definition">#</a></dt>
 <dd><p>Record the event with <code class="docutils literal notranslate"><span class="pre">delivery_id</span></code> as taken in, so <a class="reference internal" href="#liaise.ledger.Ledger.seen" title="liaise.ledger.Ledger.seen"><code class="xref py py-meth docutils literal notranslate"><span class="pre">seen()</span></code></a> dedupes it.</p>
@@ -799,6 +811,17 @@ case: its messages go to that case.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="liaise.ledger.Ledger.preflight_notified">
+<span class="sig-name descname"><span class="pre">preflight_notified</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.preflight_notified"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.ledger.Ledger.preflight_notified" title="Link to this definition">#</a></dt>
+<dd><p>Whether the operator has been told on <code class="docutils literal notranslate"><span class="pre">day</span></code> that preflight answers <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1020,12 +1043,14 @@ to another case.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.hook_pending"><code class="docutils literal notranslate"><span class="pre">Ledger.hook_pending()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.increment_daily"><code class="docutils literal notranslate"><span class="pre">Ledger.increment_daily()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.mark_daily_cap_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_daily_cap_notified()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.mark_preflight_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_preflight_notified()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.mark_seen"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_seen()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.messages"><code class="docutils literal notranslate"><span class="pre">Ledger.messages()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.new_case"><code class="docutils literal notranslate"><span class="pre">Ledger.new_case()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.new_message_id"><code class="docutils literal notranslate"><span class="pre">Ledger.new_message_id()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.overrides"><code class="docutils literal notranslate"><span class="pre">Ledger.overrides()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.pop_hook_pending"><code class="docutils literal notranslate"><span class="pre">Ledger.pop_hook_pending()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.preflight_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.preflight_notified()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.runs"><code class="docutils literal notranslate"><span class="pre">Ledger.runs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.save_case"><code class="docutils literal notranslate"><span class="pre">Ledger.save_case()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.ledger.Ledger.save_issue_check"><code class="docutils literal notranslate"><span class="pre">Ledger.save_issue_check()</span></code></a></li>

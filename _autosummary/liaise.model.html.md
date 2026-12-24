@@ -41,7 +41,7 @@ are pure and take the time they record as an argument.
 | [`Approval`](#liaise.model.Approval)(by, at[, payload_hash, ...])             | The operator's release of a held message, bound to the message and audience they saw.                            |
 |----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | [`Case`](#liaise.model.Case)(id, subject, conversations, reporter, ...)   | One piece of work on a subject, from its first message to its delivery.                                          |
-| [`Health`](#liaise.model.Health)(ok[, defer_until, error])                  | Whether a processor can take work now, and if not, until when or why.                                            |
+| [`Health`](#liaise.model.Health)(ok[, defer_until, error, detail])          | Whether a processor can take work now, and if not, until when or why.                                            |
 | [`Hold`](#liaise.model.Hold)(scope, mode[, reason, set_by, set_at])       | A stop on work in `scope` (`global`, `subject:<slug>`, `repo:<o/r>`, ...).                                       |
 | [`IssueCheck`](#liaise.model.IssueCheck)([read_at, failures])                   | The tick's reads of a case's GitHub issue state: when one last succeeded, and the failures since.                |
 | [`LedgerEntry`](#liaise.model.LedgerEntry)(at, kind[, actor, grade, ...])        | One thing that happened on a case: appended, never changed.                                                      |
@@ -152,11 +152,14 @@ which `liaise status` lists; a `review` is a pull request’s verdict
 
 How a [`Hold`](#liaise.model.Hold) stops work in its scope.
 
-### *class* liaise.model.Health(ok, defer_until=None, error=None)
+### *class* liaise.model.Health(ok, defer_until=None, error=None, detail=None)
 
 Bases: `_Record`
 
 Whether a processor can take work now, and if not, until when or why.
+
+`error` is one of `liaise.errors.ERROR_CLASSES`; `detail` says it in words
+when there is something to do about it (which version is needed).
 
 ### *class* liaise.model.Hold(scope, mode, reason='', set_by=None, set_at=None)
 

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -492,7 +492,7 @@ are pure and take the time they record as an argument.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.model.Case" title="liaise.model.Case"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Case</span></code></a>(id, subject, conversations, reporter, ...)</p></td>
 <td><p>One piece of work on a subject, from its first message to its delivery.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.model.Health" title="liaise.model.Health"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Health</span></code></a>(ok[, defer_until, error])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.model.Health" title="liaise.model.Health"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Health</span></code></a>(ok[, defer_until, error, detail])</p></td>
 <td><p>Whether a processor can take work now, and if not, until when or why.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.model.Hold" title="liaise.model.Hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Hold</span></code></a>(scope, mode[, reason, set_by, set_at])</p></td>
@@ -643,9 +643,11 @@ which <code class="docutils literal notranslate"><span class="pre">liaise</span>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="liaise.model.Health">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.model.</span></span><span class="sig-name descname"><span class="pre">Health</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ok</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defer_until</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/model.html#Health"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.model.Health" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.model.</span></span><span class="sig-name descname"><span class="pre">Health</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ok</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defer_until</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/model.html#Health"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.model.Health" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_Record</span></code></p>
 <p>Whether a processor can take work now, and if not, until when or why.</p>
+<p><code class="docutils literal notranslate"><span class="pre">error</span></code> is one of <code class="xref py py-data docutils literal notranslate"><span class="pre">liaise.errors.ERROR_CLASSES</span></code>; <code class="docutils literal notranslate"><span class="pre">detail</span></code> says it in words
+when there is something to do about it (which version is needed).</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

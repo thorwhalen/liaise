@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -734,6 +734,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">ERROR_CLASSES</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"config_error"</span><span class="p">,</span>
+    <span class="s2">"outdated_cli"</span><span class="p">,</span>
     <span class="s2">"auth_expired"</span><span class="p">,</span>
     <span class="s2">"quota_exhausted"</span><span class="p">,</span>
     <span class="s2">"rate_limited"</span><span class="p">,</span>
@@ -933,6 +934,10 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">ERROR_ACTIONS</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ErrorAction</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"config_error"</span><span class="p">:</span> <span class="n">ErrorAction</span><span class="p">(</span><span class="s2">"needs-owner"</span><span class="p">,</span> <span class="n">auto_hold</span><span class="o">=</span><span class="s2">"processor"</span><span class="p">,</span> <span class="n">notify</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="c1"># only one kind of run needs the newer version, so nothing else waits for it</span>
+    <span class="s2">"outdated_cli"</span><span class="p">:</span> <span class="n">ErrorAction</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span> <span class="n">notify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">defer</span><span class="o">=</span><span class="n">timedelta</span><span class="p">(</span><span class="n">hours</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="p">),</span>
     <span class="s2">"auth_expired"</span><span class="p">:</span> <span class="n">ErrorAction</span><span class="p">(</span>
         <span class="s2">"intake"</span><span class="p">,</span> <span class="n">auto_hold</span><span class="o">=</span><span class="s2">"processor"</span><span class="p">,</span> <span class="n">notify</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">counts</span><span class="o">=</span><span class="kc">False</span>
     <span class="p">),</span>

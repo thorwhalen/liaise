@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -520,7 +520,7 @@ nothing.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.GlobalConfig" title="liaise.GlobalConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GlobalConfig</span></code></a>(owner_login, state_dir[, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">~/.config/liaise/config.toml</span></code>: the owner, the state directory, and notifications.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.Health" title="liaise.Health"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Health</span></code></a>(ok[, defer_until, error])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.Health" title="liaise.Health"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Health</span></code></a>(ok[, defer_until, error, detail])</p></td>
 <td><p>Whether a processor can take work now, and if not, until when or why.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.Hold" title="liaise.Hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Hold</span></code></a>(scope, mode[, reason, set_by, set_at])</p></td>
@@ -682,8 +682,8 @@ how long a graceful cancel waits after its interrupt before it may terminate, an
 <code class="docutils literal notranslate"><span class="pre">kill_grace_s</span></code> how long a run that was sent SIGTERM may go on before a cancel kills
 it (POSIX). <code class="docutils literal notranslate"><span class="pre">auth_check</span></code> is the arguments that ask <code class="docutils literal notranslate"><span class="pre">claude</span></code> whether its login
 still works (<code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_AUTH_CHECK</span></code>), which <a class="reference internal" href="#liaise.ClaudeHeadless.preflight" title="liaise.ClaudeHeadless.preflight"><code class="xref py py-meth docutils literal notranslate"><span class="pre">preflight()</span></code></a> gives
-<code class="docutils literal notranslate"><span class="pre">auth_timeout_s</span></code> seconds to answer; None skips that check, for a <code class="docutils literal notranslate"><span class="pre">claude</span></code> without
-the command.</p>
+<code class="docutils literal notranslate"><span class="pre">auth_timeout_s</span></code> seconds to answer, as it does <code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">--version</span></code>; None skips that
+check, for a <code class="docutils literal notranslate"><span class="pre">claude</span></code> without the command.</p>
 <p>A run is spawned in its own process group (a new session on POSIX), so it outlives
 the tick that started it and a cancel reaches everything it started. Its environment
 is <code class="xref py py-func docutils literal notranslate"><span class="pre">child_env()</span></code>.</p>
@@ -735,7 +735,9 @@ and that record’s files are not read.</p>
 <span class="sig-name descname"><span class="pre">preflight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">job</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#ClaudeHeadless.preflight"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.ClaudeHeadless.preflight" title="Link to this definition">#</a></dt>
 <dd><p>Whether <code class="docutils literal notranslate"><span class="pre">job</span></code> could start now. It starts no run.</p>
 <p><code class="docutils literal notranslate"><span class="pre">config_error</span></code> without <code class="docutils literal notranslate"><span class="pre">runs_dir</span></code>, a runnable <code class="docutils literal notranslate"><span class="pre">claude_bin</span></code>, or <code class="docutils literal notranslate"><span class="pre">job.cwd</span></code>.
-Then <code class="docutils literal notranslate"><span class="pre">auth_expired</span></code> when <code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">auth</span> <span class="pre">status</span></code> (<code class="docutils literal notranslate"><span class="pre">auth_check</span></code>) exits non-zero,
+Then, for a read-only job, <code class="docutils literal notranslate"><span class="pre">outdated_cli</span></code> when <code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">--version</span></code> is older than
+<code class="xref py py-data docutils literal notranslate"><span class="pre">READ_ONLY_MIN_VERSION</span></code>, with both versions in <code class="docutils literal notranslate"><span class="pre">detail</span></code>: only such a job
+needs it, so other work goes on. Then <code class="docutils literal notranslate"><span class="pre">auth_expired</span></code> when <code class="docutils literal notranslate"><span class="pre">claude</span> <span class="pre">auth</span> <span class="pre">status</span></code> (<code class="docutils literal notranslate"><span class="pre">auth_check</span></code>) exits non-zero,
 so a login that has expired costs no run. A check that cannot be run, or does not
 answer within <code class="docutils literal notranslate"><span class="pre">auth_timeout_s</span></code>, tells nothing: preflight passes, and the run’s
 own classification has the last word.</p>
@@ -1170,9 +1172,11 @@ merged, or GitHub refuses.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="liaise.Health">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">Health</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ok</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defer_until</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/model.html#Health"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Health" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">liaise.</span></span><span class="sig-name descname"><span class="pre">Health</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ok</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">defer_until</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/model.html#Health"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Health" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_Record</span></code></p>
 <p>Whether a processor can take work now, and if not, until when or why.</p>
+<p><code class="docutils literal notranslate"><span class="pre">error</span></code> is one of <code class="xref py py-data docutils literal notranslate"><span class="pre">liaise.errors.ERROR_CLASSES</span></code>; <code class="docutils literal notranslate"><span class="pre">detail</span></code> says it in words
+when there is something to do about it (which version is needed).</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -1466,6 +1470,17 @@ login expired. A day with no dispatches stays at zero, and nothing is written.</
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="liaise.Ledger.mark_preflight_notified">
+<span class="sig-name descname"><span class="pre">mark_preflight_notified</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.mark_preflight_notified"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Ledger.mark_preflight_notified" title="Link to this definition">#</a></dt>
+<dd><p>Record that the operator was told, <code class="docutils literal notranslate"><span class="pre">at</span></code>, that preflight answers <code class="docutils literal notranslate"><span class="pre">error</span></code> on <code class="docutils literal notranslate"><span class="pre">day</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="liaise.Ledger.mark_seen">
 <span class="sig-name descname"><span class="pre">mark_seen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">delivery_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.mark_seen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Ledger.mark_seen" title="Link to this definition">#</a></dt>
 <dd><p>Record the event with <code class="docutils literal notranslate"><span class="pre">delivery_id</span></code> as taken in, so <a class="reference internal" href="#liaise.Ledger.seen" title="liaise.Ledger.seen"><code class="xref py py-meth docutils literal notranslate"><span class="pre">seen()</span></code></a> dedupes it.</p>
@@ -1533,6 +1548,17 @@ case: its messages go to that case.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="liaise.Ledger.preflight_notified">
+<span class="sig-name descname"><span class="pre">preflight_notified</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/ledger.html#Ledger.preflight_notified"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.Ledger.preflight_notified" title="Link to this definition">#</a></dt>
+<dd><p>Whether the operator has been told on <code class="docutils literal notranslate"><span class="pre">day</span></code> that preflight answers <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -2737,12 +2763,14 @@ latest), the drafts waiting for the operator, the messages held in the outbox, a
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.hook_pending"><code class="docutils literal notranslate"><span class="pre">Ledger.hook_pending()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.increment_daily"><code class="docutils literal notranslate"><span class="pre">Ledger.increment_daily()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.mark_daily_cap_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_daily_cap_notified()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.mark_preflight_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_preflight_notified()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.mark_seen"><code class="docutils literal notranslate"><span class="pre">Ledger.mark_seen()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.messages"><code class="docutils literal notranslate"><span class="pre">Ledger.messages()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.new_case"><code class="docutils literal notranslate"><span class="pre">Ledger.new_case()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.new_message_id"><code class="docutils literal notranslate"><span class="pre">Ledger.new_message_id()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.overrides"><code class="docutils literal notranslate"><span class="pre">Ledger.overrides()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.pop_hook_pending"><code class="docutils literal notranslate"><span class="pre">Ledger.pop_hook_pending()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.preflight_notified"><code class="docutils literal notranslate"><span class="pre">Ledger.preflight_notified()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.runs"><code class="docutils literal notranslate"><span class="pre">Ledger.runs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.save_case"><code class="docutils literal notranslate"><span class="pre">Ledger.save_case()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.Ledger.save_issue_check"><code class="docutils literal notranslate"><span class="pre">Ledger.save_issue_check()</span></code></a></li>

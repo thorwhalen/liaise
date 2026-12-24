@@ -38,6 +38,7 @@ liaise.tick
       RUN_DEPLOY_FAILED
       PLAN_TEXT_CHARS
       DEPLOY_OUTPUT_TAIL_CHARS
+      PREFLIGHT_FAILED
       WorkspaceFactory
       Triage
       OWN_MESSAGE_PROVENANCE

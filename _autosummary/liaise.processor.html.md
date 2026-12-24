@@ -4,8 +4,8 @@ Processors (design §3.6): what runs a case’s work, detached, and how that run
 
 A [`Processor`](#liaise.processor.Processor) has six verbs, each with its default in [`ClaudeHeadless`](#liaise.processor.ClaudeHeadless):
 
-- `preflight(job)`: whether work could start now: the command, the checkout, and whether
-  the login still works. It never starts any.
+- `preflight(job)`: whether work could start now: the command (and, for a read-only job,
+  its version), the checkout, and whether the login still works. It never starts any.
 - `start(job)` and `resume(session_id, job)`: spawn a detached run and return its
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord) at once. Both are idempotent on `job.run_id`.
 - `status(run)`: never blocks. It refreshes the heartbeat, the status and the end time.
@@ -41,15 +41,17 @@ by the next. [`EchoProcessor`](#liaise.processor.EchoProcessor) runs nothing and
 | [`SCRUBBED_ENV_VARS`](#liaise.processor.SCRUBBED_ENV_VARS)     | with either set, claude bills that key instead of the subscription the operator logged in with.                                                                         |
 | [`CHILD_ENV_OVERRIDES`](#liaise.processor.CHILD_ENV_OVERRIDES)   | claude retries transient API errors, a bounded number of times, before it gives up and reports them.                                                                    |
 | [`DFLT_AUTH_CHECK`](#liaise.processor.DFLT_AUTH_CHECK)       | `claude auth status`, which exits non-zero once the login is gone.                                                                                                      |
-| [`DFLT_AUTH_TIMEOUT_S`](#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.                                                         |
+| [`DFLT_AUTH_TIMEOUT_S`](#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives each question it asks `claude`.                                               |
 | [`DISALLOWED_TOOLS_FLAG`](#liaise.processor.DISALLOWED_TOOLS_FLAG) | The `claude` flag that denies a run the tools (permission rules) that follow it.                                                                                        |
 | [`READ_ONLY_TOOLS`](#liaise.processor.READ_ONLY_TOOLS)       | files are read and searched, and nothing else is done.                                                                                                                  |
+| [`READ_ONLY_MIN_VERSION`](#liaise.processor.READ_ONLY_MIN_VERSION) | The first Claude Code that knows every flag of [`read_only_args()`](#liaise.processor.read_only_args).                                                       |
 | [`PROMPT_POINTER`](#liaise.processor.PROMPT_POINTER)        | The only instruction on the command line; the prompt itself stays in its file.                                                                                          |
 
 ### Functions
 
 | [`child_env`](#liaise.processor.child_env)(environ)      | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](#liaise.processor.CHILD_ENV_OVERRIDES).   |
 |--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`cli_version`](#liaise.processor.cli_version)(said)       | The version `claude --version` said, or None when it said none: the one before `(Claude Code)`, else one that starts a line, whatever else it says around.                                     |
 | [`read_only_args`](#liaise.processor.read_only_args)([tools]) | The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.                                                                                                      |
 
 ### Classes
@@ -85,8 +87,8 @@ how long a graceful cancel waits after its interrupt before it may terminate, an
 `kill_grace_s` how long a run that was sent SIGTERM may go on before a cancel kills
 it (POSIX). `auth_check` is the arguments that ask `claude` whether its login
 still works ([`DFLT_AUTH_CHECK`](#liaise.processor.DFLT_AUTH_CHECK)), which [`preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives
-`auth_timeout_s` seconds to answer; None skips that check, for a `claude` without
-the command.
+`auth_timeout_s` seconds to answer, as it does `claude --version`; None skips that
+check, for a `claude` without the command.
 
 A run is spawned in its own process group (a new session on POSIX), so it outlives
 the tick that started it and a cancel reaches everything it started. Its environment
@@ -132,7 +134,9 @@ and that record’s files are not read.
 Whether `job` could start now. It starts no run.
 
 `config_error` without `runs_dir`, a runnable `claude_bin`, or `job.cwd`.
-Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
+Then, for a read-only job, `outdated_cli` when `claude --version` is older than
+[`READ_ONLY_MIN_VERSION`](#liaise.processor.READ_ONLY_MIN_VERSION), with both versions in `detail`: only such a job
+needs it, so other work goes on. Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
 so a login that has expired costs no run. A check that cannot be run, or does not
 answer within `auth_timeout_s`, tells nothing: preflight passes, and the run’s
 own classification has the last word.
@@ -196,7 +200,7 @@ status`, which exits non-zero once the login is gone.
 
 ### liaise.processor.DFLT_AUTH_TIMEOUT_S *= 15.0*
 
-Seconds [`ClaudeHeadless.preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.
+Seconds [`ClaudeHeadless.preflight()`](#liaise.processor.ClaudeHeadless.preflight) gives each question it asks `claude`.
 
 ### liaise.processor.DFLT_GRACE_S *= 15.0*
 
@@ -301,6 +305,10 @@ With `persist=False`, as in a dry run, the processor writes nothing of its own.
 * **Return type:**
   [`RunRecord`](liaise.model.html.md#liaise.model.RunRecord)
 
+### liaise.processor.READ_ONLY_MIN_VERSION *= (2, 1, 248)*
+
+The first Claude Code that knows every flag of [`read_only_args()`](#liaise.processor.read_only_args).
+
 ### liaise.processor.READ_ONLY_TOOLS *= 'Read,Grep,Glob'*
 
 files are read and searched, and nothing else is done.
@@ -337,6 +345,22 @@ The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](#liaise.proc
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### liaise.processor.cli_version(said)
+
+The version `claude --version` said, or None when it said none: the one before
+`(Claude Code)`, else one that starts a line, whatever else it says around. The highest
+of several, since a `claude` that is good must not be taken for an old one.
+
+```pycon
+>>> cli_version("2.1.248 (Claude Code)"), cli_version("no such option")
+((2, 1, 248), None)
+>>> cli_version("A new version is there: 2.1.300\nv2.1.200-beta.1 (Claude Code)")
+(2, 1, 200)
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]]
 
 ### liaise.processor.read_only_args(tools='Read,Grep,Glob')
 

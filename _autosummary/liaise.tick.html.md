@@ -88,6 +88,7 @@ tell a running tick from a finished or an interrupted one. [`status_lines()`](#l
 | [`RUN_DEPLOY_FAILED`](#liaise.tick.RUN_DEPLOY_FAILED)        | ...and a deploy that failed, the tail of its output the entry's text, which `liaise case show` prints and no notification carries.                                             |
 | [`PLAN_TEXT_CHARS`](#liaise.tick.PLAN_TEXT_CHARS)          | How many characters of a message a plan line shows.                                                                                                                            |
 | [`DEPLOY_OUTPUT_TAIL_CHARS`](#liaise.tick.DEPLOY_OUTPUT_TAIL_CHARS) | How many of a failed deploy's last output characters its `run` entry keeps.                                                                                                    |
+| [`PREFLIGHT_FAILED`](#liaise.tick.PREFLIGHT_FAILED)         | The `event` of the note a case gets when preflight says what there is to do.                                                                                                   |
 | [`WorkspaceFactory`](#liaise.tick.WorkspaceFactory)         | the workspace seam (see [`liaise.workspace.workspace_for()`](liaise.workspace.html.md#liaise.workspace.workspace_for)).                                     |
 | [`Triage`](#liaise.tick.Triage)                   | the triage seam (#19).                                                                                                                                                         |
 | [`OWN_MESSAGE_PROVENANCE`](#liaise.tick.OWN_MESSAGE_PROVENANCE)   | a fixed text no run wrote, so nothing a run read is in it.                                                                                                                     |
@@ -223,6 +224,10 @@ a rate limit, a login, an exception) counts nothing, and the case waits for the 
 ### liaise.tick.PLAN_TEXT_CHARS *= 72*
 
 How many characters of a message a plan line shows.
+
+### liaise.tick.PREFLIGHT_FAILED *= 'preflight-failed'*
+
+The `event` of the note a case gets when preflight says what there is to do.
 
 ### liaise.tick.PROCESSOR_SCOPE *= 'processor'*
 

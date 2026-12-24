@@ -47,7 +47,7 @@ Names are imported on first use, so `import liaise.detect` (the outbound detecto
 | [`GhCli`](#liaise.GhCli)(\*[, gh_bin])                               | The default [`GitHub`](#liaise.GitHub): every call shells out to the `gh` CLI.                                      |
 | [`GitHub`](#liaise.GitHub)(\*args, \*\*kwargs)                        | What `liaise` needs from GitHub.                                                                                                                 |
 | [`GlobalConfig`](#liaise.GlobalConfig)(owner_login, state_dir[, ...])       | `~/.config/liaise/config.toml`: the owner, the state directory, and notifications.                                                               |
-| [`Health`](#liaise.Health)(ok[, defer_until, error])                  | Whether a processor can take work now, and if not, until when or why.                                                                            |
+| [`Health`](#liaise.Health)(ok[, defer_until, error, detail])          | Whether a processor can take work now, and if not, until when or why.                                                                            |
 | [`Hold`](#liaise.Hold)(scope, mode[, reason, set_by, set_at])       | A stop on work in `scope` (`global`, `subject:<slug>`, `repo:<o/r>`, ...).                                                                       |
 | [`IntakeReport`](#liaise.IntakeReport)(subject[, events, new_cases, ...])   | What one [`intake()`](#liaise.intake) of a subject took in.                                                         |
 | [`Job`](#liaise.Job)(run_id, case_id, subject, prompt, cwd, ...)   | Everything a [`Processor`](#liaise.Processor) needs to run one case once.                                              |
@@ -153,8 +153,8 @@ how long a graceful cancel waits after its interrupt before it may terminate, an
 `kill_grace_s` how long a run that was sent SIGTERM may go on before a cancel kills
 it (POSIX). `auth_check` is the arguments that ask `claude` whether its login
 still works (`DFLT_AUTH_CHECK`), which [`preflight()`](#liaise.ClaudeHeadless.preflight) gives
-`auth_timeout_s` seconds to answer; None skips that check, for a `claude` without
-the command.
+`auth_timeout_s` seconds to answer, as it does `claude --version`; None skips that
+check, for a `claude` without the command.
 
 A run is spawned in its own process group (a new session on POSIX), so it outlives
 the tick that started it and a cancel reaches everything it started. Its environment
@@ -200,7 +200,9 @@ and that record’s files are not read.
 Whether `job` could start now. It starts no run.
 
 `config_error` without `runs_dir`, a runnable `claude_bin`, or `job.cwd`.
-Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
+Then, for a read-only job, `outdated_cli` when `claude --version` is older than
+`READ_ONLY_MIN_VERSION`, with both versions in `detail`: only such a job
+needs it, so other work goes on. Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
 so a login that has expired costs no run. A check that cannot be run, or does not
 answer within `auth_timeout_s`, tells nothing: preflight passes, and the run’s
 own classification has the last word.
@@ -517,11 +519,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 The other fields are the 0.0.x defaults a partner file inherits, which only
 [`liaise.migrate`](liaise.migrate.html.md#module-liaise.migrate) still reads. A 0.1 subject file has defaults of its own.
 
-### *class* liaise.Health(ok, defer_until=None, error=None)
+### *class* liaise.Health(ok, defer_until=None, error=None, detail=None)
 
 Bases: `_Record`
 
 Whether a processor can take work now, and if not, until when or why.
+
+`error` is one of `liaise.errors.ERROR_CLASSES`; `detail` says it in words
+when there is something to do about it (which version is needed).
 
 ### *class* liaise.Hold(scope, mode, reason='', set_by=None, set_at=None)
 
@@ -728,6 +733,13 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### mark_preflight_notified(error, day, `*`, at)
+
+Record that the operator was told, `at`, that preflight answers `error` on `day`.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](#liaise.Ledger.seen) dedupes it.
@@ -778,6 +790,13 @@ The pending ask under `key`, removed; None when there is none.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+#### preflight_notified(error, day)
+
+Whether the operator has been told on `day` that preflight answers `error`.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### runs(`*`, status=None)
 

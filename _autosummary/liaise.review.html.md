@@ -158,11 +158,14 @@ Who the operator is recorded as when they post a held verdict.
 
 The `detail["event"]` of the `message` entry a review case opens with.
 
-### *class* liaise.review.Posted(sent, outbound=None, decision=None, lines=(), notice=None, cause=None)
+### *class* liaise.review.Posted(sent, outbound=None, decision=None, lines=(), notice=None, cause=None, reason=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What [`post_verdict()`](#liaise.review.post_verdict) did: sent, held as a draft, or failed; and what to say.
+
+`reason` is why it is a draft, in the words the draft has; `cause` is what the
+operator’s notification (`notice`) may say of it.
 
 ### liaise.review.REVIEWED_COMMIT_LINE *= 'Reviewed commit: \`{sha}\`.'*
 
@@ -383,7 +386,7 @@ The message goes to the case’s reporter on the pull request, with `purpose`
 `review`; the audience is asked of the channel now. A verdict the gate holds back
 is kept on the case as a draft carrying its `verdict`, `event` and `head_sha`
 (`liaise review post` releases it), with a `gate` entry and `NOTICE_DIVERTED`
-to say. One that passes is posted through `github.post_review` with the gate’s text
+to say, or `NOTICE_EFFECTS_HELD` when only a hold keeps it. One that passes is posted through `github.post_review` with the gate’s text
 (the mention added) and the verdict’s event, and recorded as sent; a post GitHub
 refuses becomes a draft too. A dry run judges and posts nothing. `approval` is the
 operator’s, when they release a held verdict. It records on `ledger` and sends

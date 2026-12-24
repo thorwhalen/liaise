@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -2190,7 +2190,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">cause</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">review</span><span class="o">.</span><span class="n">verdict</span><span class="si">}{</span><span class="n">stale</span><span class="si">}{</span><span class="n">noted</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">elif</span> <span class="n">posted</span><span class="o">.</span><span class="n">outbound</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">tick</span><span class="o">.</span><span class="n">_record_diversion</span><span class="p">(</span><span class="n">posted</span><span class="o">.</span><span class="n">outbound</span><span class="p">,</span> <span class="n">posted</span><span class="o">.</span><span class="n">cause</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="n">tick</span><span class="o">.</span><span class="n">_record_diversion</span><span class="p">(</span><span class="n">posted</span><span class="o">.</span><span class="n">outbound</span><span class="p">,</span> <span class="n">posted</span><span class="o">.</span><span class="n">reason</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
 
     <span class="c1"># ---- merging ----</span>
 
@@ -2288,14 +2288,19 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../_autosummary/liaise.review.html#liaise.Posted">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Posted</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""What :func:`post_verdict` did: sent, held as a draft, or failed; and what to say."""</span>
+<span class="w">    </span><span class="sd">"""What :func:`post_verdict` did: sent, held as a draft, or failed; and what to say.</span>
+
+<span class="sd">    ``reason`` is why it is a draft, in the words the draft has; ``cause`` is what the</span>
+<span class="sd">    operator's notification (``notice``) may say of it.</span>
+<span class="sd">    """</span>
 
     <span class="n">sent</span><span class="p">:</span> <span class="nb">bool</span>
     <span class="n">outbound</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Outbound</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">decision</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">GateDecision</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">lines</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">notice</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">cause</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+    <span class="n">cause</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
 
 
@@ -2331,7 +2336,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``review``; the audience is asked of the channel now. A verdict the gate holds back</span>
 <span class="sd">    is kept on the case as a draft carrying its ``verdict``, ``event`` and ``head_sha``</span>
 <span class="sd">    (``liaise review post`` releases it), with a ``gate`` entry and :data:`NOTICE_DIVERTED`</span>
-<span class="sd">    to say. One that passes is posted through ``github.post_review`` with the gate's text</span>
+<span class="sd">    to say, or :data:`NOTICE_EFFECTS_HELD` when only a hold keeps it. One that passes is posted through ``github.post_review`` with the gate's text</span>
 <span class="sd">    (the mention added) and the verdict's event, and recorded as sent; a post GitHub</span>
 <span class="sd">    refuses becomes a draft too. A dry run judges and posts nothing. ``approval`` is the</span>
 <span class="sd">    operator's, when they release a held verdict. It records on ``ledger`` and sends</span>
@@ -2395,7 +2400,13 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">detail</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">detail</span><span class="p">,</span> <span class="o">**</span><span class="n">extra</span><span class="p">},</span>
                 <span class="p">),</span>
             <span class="p">)</span>
-        <span class="n">words</span> <span class="o">=</span> <span class="n">_held_words</span><span class="p">(</span><span class="n">reason</span><span class="o">=</span><span class="n">reason</span><span class="p">,</span> <span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span> <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">)</span>
+        <span class="n">words</span> <span class="o">=</span> <span class="n">_held_words</span><span class="p">(</span>
+            <span class="n">reason</span><span class="o">=</span><span class="n">reason</span><span class="p">,</span>
+            <span class="n">cause</span><span class="o">=</span><span class="n">decision</span><span class="o">.</span><span class="n">diverted_by</span><span class="p">,</span>
+            <span class="n">head</span><span class="o">=</span><span class="n">head</span><span class="p">,</span>
+            <span class="n">notes</span><span class="o">=</span><span class="n">notes</span><span class="p">,</span>
+            <span class="n">extra</span><span class="o">=</span><span class="n">extra</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">Posted</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="n">outbound</span><span class="o">=</span><span class="n">outbound</span><span class="p">,</span> <span class="n">decision</span><span class="o">=</span><span class="n">decision</span><span class="p">,</span> <span class="o">**</span><span class="n">words</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">decision</span><span class="o">.</span><span class="n">send</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -2449,15 +2460,24 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_held_words</span><span class="p">(</span>
-    <span class="o">*</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">head</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">notes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">extra</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">cause</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+    <span class="n">head</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">notes</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">extra</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
     <span class="k">if</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"decision"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"divert"</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{</span>
             <span class="s2">"lines"</span><span class="p">:</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">head</span><span class="si">}</span><span class="s2">: diverted (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">), kept as a draft"</span><span class="p">,</span> <span class="o">*</span><span class="n">notes</span><span class="p">),</span>
             <span class="s2">"notice"</span><span class="p">:</span> <span class="n">NOTICE_DIVERTED</span><span class="p">,</span>
-            <span class="s2">"cause"</span><span class="p">:</span> <span class="n">reason</span><span class="p">,</span>
+            <span class="s2">"cause"</span><span class="p">:</span> <span class="n">cause</span><span class="p">,</span>
+            <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">,</span>
         <span class="p">}</span>
-    <span class="k">return</span> <span class="p">{</span><span class="s2">"lines"</span><span class="p">:</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">head</span><span class="si">}</span><span class="s2">: not posted (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">), kept as a draft"</span><span class="p">,</span> <span class="o">*</span><span class="n">notes</span><span class="p">)}</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"lines"</span><span class="p">:</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">head</span><span class="si">}</span><span class="s2">: not posted (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">), kept as a draft"</span><span class="p">,</span> <span class="o">*</span><span class="n">notes</span><span class="p">),</span>
+        <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">,</span>
+    <span class="p">}</span>
 
 
 <span class="c1"># ---- the operator's commands ----</span>

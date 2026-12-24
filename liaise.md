@@ -1,4 +1,4 @@
-> built 2026-12-24 07:00 UTC from 301d83d (main) · liaise 0.1.33. Details: build_info.json
+> built 2026-12-24 07:59 UTC from 7418b37 (main) · liaise 0.1.34. Details: build_info.json
 
 # index.html.md
 
@@ -200,20 +200,21 @@ When a run plans no state of its own, its case moves to `needs-partner` if a mes
 
 **How a run ended.** The tick classifies each finished run from its stream, structured fields before strings, the first match winning, and does what the class says. None of them sends anything to the partner.
 
-| Class                | When                                                                                                                                                                                              | The case                                                                            | Auto-hold                                       | You are told                                                | Counts toward the daily cap   |
-|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|-------------------------------------------------|-------------------------------------------------------------|-------------------------------|
-| `config_error`       | `claude` or the checkout is missing, or the request is rejected                                                                                                                                   | `needs-owner`                                                                       | `processor`                                     | yes                                                         | yes                           |
-| `auth_expired`       | the login has expired                                                                                                                                                                             | back to `intake`, its session kept                                                  | `processor`, lifted once preflight passes again | once, when the hold is new                                  | no                            |
-| `quota_exhausted`    | the account’s usage limit is reached                                                                                                                                                              | back to `intake` until the quota resets (30 minutes when the run does not say when) | none                                            | once per reset, or each time when the run does not say when | no                            |
-| `rate_limited`       | a 429                                                                                                                                                                                             | back to `intake` for 2 minutes, doubling up to 30                                   | none                                            | no                                                          | no                            |
-| `unavailable`        | the API is overloaded or failing                                                                                                                                                                  | back to `intake` for 5 minutes                                                      | none                                            | no                                                          | no                            |
-| `policy_refusal`     | a usage-policy refusal                                                                                                                                                                            | `needs-owner`                                                                       | none                                            | yes                                                         | yes                           |
-| `budget_exceeded`    | the run’s turn or spend limit                                                                                                                                                                     | `needs-owner`                                                                       | none                                            | yes                                                         | yes                           |
-| `timed_out`          | past `timeout_minutes`, the first tick to see it stops it; a run that ignores the stop is killed a minute later (macOS and Linux), and given up if it still runs 10 minutes after that first stop | `needs-owner`                                                                       | none                                            | yes                                                         | yes                           |
-| `crashed`            | no result, an error result, a processor method that raised, or a checkout lock that could not be released                                                                                         | `needs-owner`                                                                       | none                                            | yes                                                         | yes                           |
-| `needs_human`        | no valid outcomes (for a review, no valid verdict), or a failed run that was denied permissions                                                                                                   | `needs-owner`                                                                       | none                                            | yes                                                         | yes                           |
-| `workspace_conflict` | before a start: the checkout is busy                                                                                                                                                              | unchanged, deferred 10 minutes                                                      | none                                            | no                                                          | no                            |
-| `effect_blocked`     | a deploy refused for CI minutes, billing or a 403                                                                                                                                                 | `needs-owner`                                                                       | `effect:deploy`                                 | yes                                                         | the run already counted       |
+| Class                | When                                                                                                                                                                                              | The case                                                                            | Auto-hold                                       | You are told                                                  | Counts toward the daily cap   |
+|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|-------------------------------------------------|---------------------------------------------------------------|-------------------------------|
+| `config_error`       | `claude` or the checkout is missing, or the request is rejected                                                                                                                                   | `needs-owner`                                                                       | `processor`                                     | yes                                                           | yes                           |
+| `outdated_cli`       | before a start: `claude` is older than a read-only run needs                                                                                                                                      | unchanged, deferred an hour                                                         | none, so other runs go on                       | once a day, and `liaise review show` names the version needed | no                            |
+| `auth_expired`       | the login has expired                                                                                                                                                                             | back to `intake`, its session kept                                                  | `processor`, lifted once preflight passes again | once, when the hold is new                                    | no                            |
+| `quota_exhausted`    | the account’s usage limit is reached                                                                                                                                                              | back to `intake` until the quota resets (30 minutes when the run does not say when) | none                                            | once per reset, or each time when the run does not say when   | no                            |
+| `rate_limited`       | a 429                                                                                                                                                                                             | back to `intake` for 2 minutes, doubling up to 30                                   | none                                            | no                                                            | no                            |
+| `unavailable`        | the API is overloaded or failing                                                                                                                                                                  | back to `intake` for 5 minutes                                                      | none                                            | no                                                            | no                            |
+| `policy_refusal`     | a usage-policy refusal                                                                                                                                                                            | `needs-owner`                                                                       | none                                            | yes                                                           | yes                           |
+| `budget_exceeded`    | the run’s turn or spend limit                                                                                                                                                                     | `needs-owner`                                                                       | none                                            | yes                                                           | yes                           |
+| `timed_out`          | past `timeout_minutes`, the first tick to see it stops it; a run that ignores the stop is killed a minute later (macOS and Linux), and given up if it still runs 10 minutes after that first stop | `needs-owner`                                                                       | none                                            | yes                                                           | yes                           |
+| `crashed`            | no result, an error result, a processor method that raised, or a checkout lock that could not be released                                                                                         | `needs-owner`                                                                       | none                                            | yes                                                           | yes                           |
+| `needs_human`        | no valid outcomes (for a review, no valid verdict), or a failed run that was denied permissions                                                                                                   | `needs-owner`                                                                       | none                                            | yes                                                           | yes                           |
+| `workspace_conflict` | before a start: the checkout is busy                                                                                                                                                              | unchanged, deferred 10 minutes                                                      | none                                            | no                                                            | no                            |
+| `effect_blocked`     | a deploy refused for CI minutes, billing or a 403                                                                                                                                                 | `needs-owner`                                                                       | `effect:deploy`                                 | yes                                                           | the run already counted       |
 
 **A crash never ends the tick** (issue #24). Any exception a processor method raises is a `crashed` run: its case goes to `needs-owner`, you are told, and the tick goes on with the other cases. A deploy that raises hands its cases to `needs-owner` the same way. A case left `working` with no run in flight has lost its run, to a tick that died after collecting it or to a 0.0.x `working` label it was adopted with: it goes to `needs-owner` too, and you hear `run lost` once.
 
@@ -293,7 +294,7 @@ max_diff_lines = 4000             # a larger pull request is asked to split, wit
 run_tests = false                 # true lets the reviewer run the pull request's tests: a partner's code, with your credentials
 ```
 
-`liaise setup <slug>` creates the five review labels and `liaise:hold` in each reviewed repository. Then every tick of `liaise run` lists the open pull requests by the reviewed authors, opens a case per pull request (`liaise review list` shows them), and reviews each head commit once: the run reads the repository’s `CLAUDE.md` as the contract (when it has a checkout), the subject’s brief and the review brief, the pull request and its diff, and ends with a structured verdict. It runs in the subject’s checkout when the pull request is on a repository the subject binds, and never changes the checkout; on another repository it works from the diff alone. The run can read and search files under its directory and has no other tool: no shell, no MCP server, none of your settings, hooks or plugins (this needs Claude Code 2.1.248 or later). The pull request’s title, description and diff are handed to it fenced and framed as untrusted data. **It runs nothing from the pull request unless `run_tests = true`:** that gives it a shell, with the usual spellings of `gh`, `git push`, `correspond` and `liaise` denied, and lets it run the tests in a temporary worktree of the pull request’s head, which means a partner’s code runs on your machine with your credentials and the subject’s permission mode; leave it off for a partner you would not hand a shell to. Reviews count against the subject’s `daily_dispatches` and `concurrent` like any run, and a pull request over `max_diff_lines` counts too.
+`liaise setup <slug>` creates the five review labels and `liaise:hold` in each reviewed repository. Then every tick of `liaise run` lists the open pull requests by the reviewed authors, opens a case per pull request (`liaise review list` shows them), and reviews each head commit once: the run reads the repository’s `CLAUDE.md` as the contract (when it has a checkout), the subject’s brief and the review brief, the pull request and its diff, and ends with a structured verdict. It runs in the subject’s checkout when the pull request is on a repository the subject binds, and never changes the checkout; on another repository it works from the diff alone. The run can read and search files under its directory and has no other tool: no shell, no MCP server, none of your settings, hooks or plugins (this needs Claude Code 2.1.248 or later: with an older one reviews wait, and you are told). The pull request’s title, description and diff are handed to it fenced and framed as untrusted data. **It runs nothing from the pull request unless `run_tests = true`:** that gives it a shell, with the usual spellings of `gh`, `git push`, `correspond` and `liaise` denied, and lets it run the tests in a temporary worktree of the pull request’s head, which means a partner’s code runs on your machine with your credentials and the subject’s permission mode; leave it off for a partner you would not hand a shell to. Reviews count against the subject’s `daily_dispatches` and `concurrent` like any run, and a pull request over `max_diff_lines` counts too.
 
 **What the partner sees.** A review on their pull request, `@`-mentioning them: a summary in plain language, the findings as a list (`file:line (block|should|nit): what and how to fix it`), the commit it reviewed, and a line saying it was written by the maintainer’s review assistant. A verdict of `changes` is posted as “request changes”, `approve` as an approval, and `decline` as a comment, since a decline is yours to decide. Every push gets a new review; the same commit is never reviewed twice. A push while a review was running makes its verdict stale: it is posted as a comment naming the commit it reviewed, and the new head is reviewed next. A pull request over `max_diff_lines` is asked to be split instead, with no run. Drafts get nothing, not even a case, until they are ready.
 
@@ -447,7 +448,7 @@ Names are imported on first use, so `import liaise.detect` (the outbound detecto
 | [`GhCli`](_autosummary/liaise.html.md#liaise.GhCli)(\*[, gh_bin])                               | The default [`GitHub`](_autosummary/liaise.html.md#liaise.GitHub): every call shells out to the `gh` CLI.                                      |
 | [`GitHub`](_autosummary/liaise.html.md#liaise.GitHub)(\*args, \*\*kwargs)                        | What `liaise` needs from GitHub.                                                                                                                 |
 | [`GlobalConfig`](_autosummary/liaise.html.md#liaise.GlobalConfig)(owner_login, state_dir[, ...])       | `~/.config/liaise/config.toml`: the owner, the state directory, and notifications.                                                               |
-| [`Health`](_autosummary/liaise.html.md#liaise.Health)(ok[, defer_until, error])                  | Whether a processor can take work now, and if not, until when or why.                                                                            |
+| [`Health`](_autosummary/liaise.html.md#liaise.Health)(ok[, defer_until, error, detail])          | Whether a processor can take work now, and if not, until when or why.                                                                            |
 | [`Hold`](_autosummary/liaise.html.md#liaise.Hold)(scope, mode[, reason, set_by, set_at])       | A stop on work in `scope` (`global`, `subject:<slug>`, `repo:<o/r>`, ...).                                                                       |
 | [`IntakeReport`](_autosummary/liaise.html.md#liaise.IntakeReport)(subject[, events, new_cases, ...])   | What one [`intake()`](_autosummary/liaise.html.md#liaise.intake) of a subject took in.                                                         |
 | [`Job`](_autosummary/liaise.html.md#liaise.Job)(run_id, case_id, subject, prompt, cwd, ...)   | Everything a [`Processor`](_autosummary/liaise.html.md#liaise.Processor) needs to run one case once.                                              |
@@ -553,8 +554,8 @@ how long a graceful cancel waits after its interrupt before it may terminate, an
 `kill_grace_s` how long a run that was sent SIGTERM may go on before a cancel kills
 it (POSIX). `auth_check` is the arguments that ask `claude` whether its login
 still works (`DFLT_AUTH_CHECK`), which [`preflight()`](_autosummary/liaise.html.md#liaise.ClaudeHeadless.preflight) gives
-`auth_timeout_s` seconds to answer; None skips that check, for a `claude` without
-the command.
+`auth_timeout_s` seconds to answer, as it does `claude --version`; None skips that
+check, for a `claude` without the command.
 
 A run is spawned in its own process group (a new session on POSIX), so it outlives
 the tick that started it and a cancel reaches everything it started. Its environment
@@ -600,7 +601,9 @@ and that record’s files are not read.
 Whether `job` could start now. It starts no run.
 
 `config_error` without `runs_dir`, a runnable `claude_bin`, or `job.cwd`.
-Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
+Then, for a read-only job, `outdated_cli` when `claude --version` is older than
+`READ_ONLY_MIN_VERSION`, with both versions in `detail`: only such a job
+needs it, so other work goes on. Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
 so a login that has expired costs no run. A check that cannot be run, or does not
 answer within `auth_timeout_s`, tells nothing: preflight passes, and the run’s
 own classification has the last word.
@@ -917,11 +920,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 The other fields are the 0.0.x defaults a partner file inherits, which only
 [`liaise.migrate`](_autosummary/liaise.migrate.html.md#module-liaise.migrate) still reads. A 0.1 subject file has defaults of its own.
 
-### *class* liaise.Health(ok, defer_until=None, error=None)
+### *class* liaise.Health(ok, defer_until=None, error=None, detail=None)
 
 Bases: `_Record`
 
 Whether a processor can take work now, and if not, until when or why.
+
+`error` is one of `liaise.errors.ERROR_CLASSES`; `detail` says it in words
+when there is something to do about it (which version is needed).
 
 ### *class* liaise.Hold(scope, mode, reason='', set_by=None, set_at=None)
 
@@ -1128,6 +1134,13 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### mark_preflight_notified(error, day, `*`, at)
+
+Record that the operator was told, `at`, that preflight answers `error` on `day`.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](_autosummary/liaise.html.md#liaise.Ledger.seen) dedupes it.
@@ -1178,6 +1191,13 @@ The pending ask under `key`, removed; None when there is none.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+#### preflight_notified(error, day)
+
+Whether the operator has been told on `day` that preflight answers `error`.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### runs(`*`, status=None)
 
@@ -3068,7 +3088,8 @@ posted as the review it was meant to be (approve, request changes, or a comment)
 once you answer `y`. Your answer is an approval bound to that text and that
 audience, recorded with `--justification`. The case then moves to the verdict’s
 state, and its label follows on the next tick. `--dry-run` judges and shows, asks
-nothing and posts nothing. A verdict the gate diverts again exits 2.
+nothing and posts nothing. A verdict the gate diverts again exits 2. While a hold keeps
+the case’s effects waiting nothing is posted: `liaise unhold` it first.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -5626,6 +5647,7 @@ cursor__<encoded ref>               a channel cursor (see Ledger.cursors)
 counter__cases                      the last case number handed out
 daily__<subject>__<YYYY-MM-DD>      that day's dispatches, as 0.0.x kept them
 budget_notified__<subject>__<day>   when the operator heard that day's cap was reached
+preflight_notified__<error>__<day>  when the operator heard that preflight answers it
 issue_check__<case_id>              an IssueCheck: the tick's reads of the case's issue state
 message__<message_id>               an OutboundMessage: one sent or held outside any case
 hook_pending__<key>                 what the Claude Code hook asked about, until the tool ran
@@ -5830,6 +5852,13 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### mark_preflight_notified(error, day, `*`, at)
+
+Record that the operator was told, `at`, that preflight answers `error` on `day`.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](_autosummary/liaise.ledger.html.md#liaise.ledger.Ledger.seen) dedupes it.
@@ -5880,6 +5909,13 @@ The pending ask under `key`, removed; None when there is none.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+#### preflight_notified(error, day)
+
+Whether the operator has been told on `day` that preflight answers `error`.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### runs(`*`, status=None)
 
@@ -6597,7 +6633,7 @@ are pure and take the time they record as an argument.
 | [`Approval`](_autosummary/liaise.model.html.md#liaise.model.Approval)(by, at[, payload_hash, ...])             | The operator's release of a held message, bound to the message and audience they saw.                            |
 |----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
 | [`Case`](_autosummary/liaise.model.html.md#liaise.model.Case)(id, subject, conversations, reporter, ...)   | One piece of work on a subject, from its first message to its delivery.                                          |
-| [`Health`](_autosummary/liaise.model.html.md#liaise.model.Health)(ok[, defer_until, error])                  | Whether a processor can take work now, and if not, until when or why.                                            |
+| [`Health`](_autosummary/liaise.model.html.md#liaise.model.Health)(ok[, defer_until, error, detail])          | Whether a processor can take work now, and if not, until when or why.                                            |
 | [`Hold`](_autosummary/liaise.model.html.md#liaise.model.Hold)(scope, mode[, reason, set_by, set_at])       | A stop on work in `scope` (`global`, `subject:<slug>`, `repo:<o/r>`, ...).                                       |
 | [`IssueCheck`](_autosummary/liaise.model.html.md#liaise.model.IssueCheck)([read_at, failures])                   | The tick's reads of a case's GitHub issue state: when one last succeeded, and the failures since.                |
 | [`LedgerEntry`](_autosummary/liaise.model.html.md#liaise.model.LedgerEntry)(at, kind[, actor, grade, ...])        | One thing that happened on a case: appended, never changed.                                                      |
@@ -6708,11 +6744,14 @@ which `liaise status` lists; a `review` is a pull request’s verdict
 
 How a [`Hold`](_autosummary/liaise.model.html.md#liaise.model.Hold) stops work in its scope.
 
-### *class* liaise.model.Health(ok, defer_until=None, error=None)
+### *class* liaise.model.Health(ok, defer_until=None, error=None, detail=None)
 
 Bases: `_Record`
 
 Whether a processor can take work now, and if not, until when or why.
+
+`error` is one of `liaise.errors.ERROR_CLASSES`; `detail` says it in words
+when there is something to do about it (which version is needed).
 
 ### *class* liaise.model.Hold(scope, mode, reason='', set_by=None, set_at=None)
 
@@ -8217,8 +8256,8 @@ Processors (design §3.6): what runs a case’s work, detached, and how that run
 
 A [`Processor`](_autosummary/liaise.processor.html.md#liaise.processor.Processor) has six verbs, each with its default in [`ClaudeHeadless`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless):
 
-- `preflight(job)`: whether work could start now: the command, the checkout, and whether
-  the login still works. It never starts any.
+- `preflight(job)`: whether work could start now: the command (and, for a read-only job,
+  its version), the checkout, and whether the login still works. It never starts any.
 - `start(job)` and `resume(session_id, job)`: spawn a detached run and return its
   [`RunRecord`](_autosummary/liaise.model.html.md#liaise.model.RunRecord) at once. Both are idempotent on `job.run_id`.
 - `status(run)`: never blocks. It refreshes the heartbeat, the status and the end time.
@@ -8254,15 +8293,17 @@ by the next. [`EchoProcessor`](_autosummary/liaise.processor.html.md#liaise.proc
 | [`SCRUBBED_ENV_VARS`](_autosummary/liaise.processor.html.md#liaise.processor.SCRUBBED_ENV_VARS)     | with either set, claude bills that key instead of the subscription the operator logged in with.                                                                         |
 | [`CHILD_ENV_OVERRIDES`](_autosummary/liaise.processor.html.md#liaise.processor.CHILD_ENV_OVERRIDES)   | claude retries transient API errors, a bounded number of times, before it gives up and reports them.                                                                    |
 | [`DFLT_AUTH_CHECK`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_CHECK)       | `claude auth status`, which exits non-zero once the login is gone.                                                                                                      |
-| [`DFLT_AUTH_TIMEOUT_S`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.                                                         |
+| [`DFLT_AUTH_TIMEOUT_S`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_TIMEOUT_S)   | Seconds [`ClaudeHeadless.preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives each question it asks `claude`.                                               |
 | [`DISALLOWED_TOOLS_FLAG`](_autosummary/liaise.processor.html.md#liaise.processor.DISALLOWED_TOOLS_FLAG) | The `claude` flag that denies a run the tools (permission rules) that follow it.                                                                                        |
 | [`READ_ONLY_TOOLS`](_autosummary/liaise.processor.html.md#liaise.processor.READ_ONLY_TOOLS)       | files are read and searched, and nothing else is done.                                                                                                                  |
+| [`READ_ONLY_MIN_VERSION`](_autosummary/liaise.processor.html.md#liaise.processor.READ_ONLY_MIN_VERSION) | The first Claude Code that knows every flag of [`read_only_args()`](_autosummary/liaise.processor.html.md#liaise.processor.read_only_args).                                                       |
 | [`PROMPT_POINTER`](_autosummary/liaise.processor.html.md#liaise.processor.PROMPT_POINTER)        | The only instruction on the command line; the prompt itself stays in its file.                                                                                          |
 
 ### Functions
 
 | [`child_env`](_autosummary/liaise.processor.html.md#liaise.processor.child_env)(environ)      | The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](_autosummary/liaise.processor.html.md#liaise.processor.SCRUBBED_ENV_VARS), plus [`CHILD_ENV_OVERRIDES`](_autosummary/liaise.processor.html.md#liaise.processor.CHILD_ENV_OVERRIDES).   |
 |--------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`cli_version`](_autosummary/liaise.processor.html.md#liaise.processor.cli_version)(said)       | The version `claude --version` said, or None when it said none: the one before `(Claude Code)`, else one that starts a line, whatever else it says around.                                     |
 | [`read_only_args`](_autosummary/liaise.processor.html.md#liaise.processor.read_only_args)([tools]) | The `claude` flags of a run that only reads: a list of what it has, not of what it lacks.                                                                                                      |
 
 ### Classes
@@ -8298,8 +8339,8 @@ how long a graceful cancel waits after its interrupt before it may terminate, an
 `kill_grace_s` how long a run that was sent SIGTERM may go on before a cancel kills
 it (POSIX). `auth_check` is the arguments that ask `claude` whether its login
 still works ([`DFLT_AUTH_CHECK`](_autosummary/liaise.processor.html.md#liaise.processor.DFLT_AUTH_CHECK)), which [`preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives
-`auth_timeout_s` seconds to answer; None skips that check, for a `claude` without
-the command.
+`auth_timeout_s` seconds to answer, as it does `claude --version`; None skips that
+check, for a `claude` without the command.
 
 A run is spawned in its own process group (a new session on POSIX), so it outlives
 the tick that started it and a cancel reaches everything it started. Its environment
@@ -8345,7 +8386,9 @@ and that record’s files are not read.
 Whether `job` could start now. It starts no run.
 
 `config_error` without `runs_dir`, a runnable `claude_bin`, or `job.cwd`.
-Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
+Then, for a read-only job, `outdated_cli` when `claude --version` is older than
+[`READ_ONLY_MIN_VERSION`](_autosummary/liaise.processor.html.md#liaise.processor.READ_ONLY_MIN_VERSION), with both versions in `detail`: only such a job
+needs it, so other work goes on. Then `auth_expired` when `claude auth status` (`auth_check`) exits non-zero,
 so a login that has expired costs no run. A check that cannot be run, or does not
 answer within `auth_timeout_s`, tells nothing: preflight passes, and the run’s
 own classification has the last word.
@@ -8409,7 +8452,7 @@ status`, which exits non-zero once the login is gone.
 
 ### liaise.processor.DFLT_AUTH_TIMEOUT_S *= 15.0*
 
-Seconds [`ClaudeHeadless.preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives that check to answer.
+Seconds [`ClaudeHeadless.preflight()`](_autosummary/liaise.processor.html.md#liaise.processor.ClaudeHeadless.preflight) gives each question it asks `claude`.
 
 ### liaise.processor.DFLT_GRACE_S *= 15.0*
 
@@ -8514,6 +8557,10 @@ With `persist=False`, as in a dry run, the processor writes nothing of its own.
 * **Return type:**
   [`RunRecord`](_autosummary/liaise.model.html.md#liaise.model.RunRecord)
 
+### liaise.processor.READ_ONLY_MIN_VERSION *= (2, 1, 248)*
+
+The first Claude Code that knows every flag of [`read_only_args()`](_autosummary/liaise.processor.html.md#liaise.processor.read_only_args).
+
 ### liaise.processor.READ_ONLY_TOOLS *= 'Read,Grep,Glob'*
 
 files are read and searched, and nothing else is done.
@@ -8550,6 +8597,22 @@ The environment a run gets: `environ` without [`SCRUBBED_ENV_VARS`](_autosummary
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### liaise.processor.cli_version(said)
+
+The version `claude --version` said, or None when it said none: the one before
+`(Claude Code)`, else one that starts a line, whatever else it says around. The highest
+of several, since a `claude` that is good must not be taken for an old one.
+
+```pycon
+>>> cli_version("2.1.248 (Claude Code)"), cli_version("no such option")
+((2, 1, 248), None)
+>>> cli_version("A new version is there: 2.1.300\nv2.1.200-beta.1 (Claude Code)")
+(2, 1, 200)
+```
+
+* **Return type:**
+  [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]]
 
 ### liaise.processor.read_only_args(tools='Read,Grep,Glob')
 
@@ -9639,11 +9702,14 @@ Who the operator is recorded as when they post a held verdict.
 
 The `detail["event"]` of the `message` entry a review case opens with.
 
-### *class* liaise.review.Posted(sent, outbound=None, decision=None, lines=(), notice=None, cause=None)
+### *class* liaise.review.Posted(sent, outbound=None, decision=None, lines=(), notice=None, cause=None, reason=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What [`post_verdict()`](_autosummary/liaise.review.html.md#liaise.review.post_verdict) did: sent, held as a draft, or failed; and what to say.
+
+`reason` is why it is a draft, in the words the draft has; `cause` is what the
+operator’s notification (`notice`) may say of it.
 
 ### liaise.review.REVIEWED_COMMIT_LINE *= 'Reviewed commit: \`{sha}\`.'*
 
@@ -9864,7 +9930,7 @@ The message goes to the case’s reporter on the pull request, with `purpose`
 `review`; the audience is asked of the channel now. A verdict the gate holds back
 is kept on the case as a draft carrying its `verdict`, `event` and `head_sha`
 (`liaise review post` releases it), with a `gate` entry and `NOTICE_DIVERTED`
-to say. One that passes is posted through `github.post_review` with the gate’s text
+to say, or `NOTICE_EFFECTS_HELD` when only a hold keeps it. One that passes is posted through `github.post_review` with the gate’s text
 (the mention added) and the verdict’s event, and recorded as sent; a post GitHub
 refuses becomes a draft too. A dry run judges and posts nothing. `approval` is the
 operator’s, when they release a held verdict. It records on `ledger` and sends
@@ -11089,6 +11155,7 @@ tell a running tick from a finished or an interrupted one. [`status_lines()`](_a
 | [`RUN_DEPLOY_FAILED`](_autosummary/liaise.tick.html.md#liaise.tick.RUN_DEPLOY_FAILED)        | ...and a deploy that failed, the tail of its output the entry's text, which `liaise case show` prints and no notification carries.                                             |
 | [`PLAN_TEXT_CHARS`](_autosummary/liaise.tick.html.md#liaise.tick.PLAN_TEXT_CHARS)          | How many characters of a message a plan line shows.                                                                                                                            |
 | [`DEPLOY_OUTPUT_TAIL_CHARS`](_autosummary/liaise.tick.html.md#liaise.tick.DEPLOY_OUTPUT_TAIL_CHARS) | How many of a failed deploy's last output characters its `run` entry keeps.                                                                                                    |
+| [`PREFLIGHT_FAILED`](_autosummary/liaise.tick.html.md#liaise.tick.PREFLIGHT_FAILED)         | The `event` of the note a case gets when preflight says what there is to do.                                                                                                   |
 | [`WorkspaceFactory`](_autosummary/liaise.tick.html.md#liaise.tick.WorkspaceFactory)         | the workspace seam (see [`liaise.workspace.workspace_for()`](_autosummary/liaise.workspace.html.md#liaise.workspace.workspace_for)).                                     |
 | [`Triage`](_autosummary/liaise.tick.html.md#liaise.tick.Triage)                   | the triage seam (#19).                                                                                                                                                         |
 | [`OWN_MESSAGE_PROVENANCE`](_autosummary/liaise.tick.html.md#liaise.tick.OWN_MESSAGE_PROVENANCE)   | a fixed text no run wrote, so nothing a run read is in it.                                                                                                                     |
@@ -11224,6 +11291,10 @@ a rate limit, a login, an exception) counts nothing, and the case waits for the 
 ### liaise.tick.PLAN_TEXT_CHARS *= 72*
 
 How many characters of a message a plan line shows.
+
+### liaise.tick.PREFLIGHT_FAILED *= 'preflight-failed'*
+
+The `event` of the note a case gets when preflight says what there is to do.
 
 ### liaise.tick.PROCESSOR_SCOPE *= 'processor'*
 
@@ -12038,7 +12109,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 07:00 UTC** from commit 301d83d on branch main, for **liaise 0.1.33** (from pyproject.toml).
+This documentation was built on **2026-12-24 07:59 UTC** from commit 7418b37 on branch main, for **liaise 0.1.34** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12047,7 +12118,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 301d83df35e9b8acaeae8fe628df9a03cb2bcd72 |
+| Commit              | 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12058,9 +12129,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/liaise                                                             |
-| Run          | 51531368801                                                                   |
+| Run          | 51540609595                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 301d83df35e9b8acaeae8fe628df9a03cb2bcd72 (in the history of the built commit) |
+| Event commit | 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2 (in the history of the built commit) |
 
 ## Tools
 
@@ -12085,13 +12156,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.33, the same as the documented version.
+Latest release: 0.1.34, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 301d83df35e9b8acaeae8fe628df9a03cb2bcd72
+git checkout 7418b3713e15cb81aa64a7d19bc810c8f9dcaff2
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

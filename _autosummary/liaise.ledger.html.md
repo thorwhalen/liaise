@@ -17,6 +17,7 @@ cursor__<encoded ref>               a channel cursor (see Ledger.cursors)
 counter__cases                      the last case number handed out
 daily__<subject>__<YYYY-MM-DD>      that day's dispatches, as 0.0.x kept them
 budget_notified__<subject>__<day>   when the operator heard that day's cap was reached
+preflight_notified__<error>__<day>  when the operator heard that preflight answers it
 issue_check__<case_id>              an IssueCheck: the tick's reads of the case's issue state
 message__<message_id>               an OutboundMessage: one sent or held outside any case
 hook_pending__<key>                 what the Claude Code hook asked about, until the tool ran
@@ -221,6 +222,13 @@ Record that the operator was told, `at`, that `subject` reached its cap on `day`
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
+#### mark_preflight_notified(error, day, `*`, at)
+
+Record that the operator was told, `at`, that preflight answers `error` on `day`.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### mark_seen(delivery_id, `*`, channel, kind, at)
 
 Record the event with `delivery_id` as taken in, so [`seen()`](#liaise.ledger.Ledger.seen) dedupes it.
@@ -271,6 +279,13 @@ The pending ask under `key`, removed; None when there is none.
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
+
+#### preflight_notified(error, day)
+
+Whether the operator has been told on `day` that preflight answers `error`.
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 #### runs(`*`, status=None)
 
