@@ -4,11 +4,36 @@ from __future__ import annotations
 
 import os
 import platform
+import tempfile
 import stat
 import sys
 from pathlib import Path
 
 import pytest
+
+#: Settings of the machine that a test must not inherit.
+_OWN_PREFIXES = ("PUBCHECK_", "PUBLIC_TEXT_GUARD_", "CORRESPOND_", "ACQUAINT_", "LIAISE_", "GH_")
+
+
+def _leave_this_machine() -> None:
+    """An empty home before any module of liaise is imported: some default paths are
+    computed at import, and a fixture comes too late for those."""
+    for name in list(os.environ):
+        if name.startswith(_OWN_PREFIXES) or name.startswith("GITHUB_") and name.endswith("TOKEN"):
+            del os.environ[name]
+    home = tempfile.mkdtemp(prefix="liaise-test-home-")
+    os.environ["HOME"] = os.environ["USERPROFILE"] = home
+    for name, sub in (
+        ("XDG_CONFIG_HOME", ".config"),
+        ("XDG_DATA_HOME", ".local/share"),
+        ("XDG_STATE_HOME", ".local/state"),
+        ("XDG_CACHE_HOME", ".cache"),
+        ("GH_CONFIG_DIR", ".config/gh"),
+    ):
+        os.environ[name] = os.path.join(home, *sub.split("/"))
+
+
+_leave_this_machine()
 
 
 @pytest.fixture(autouse=True)

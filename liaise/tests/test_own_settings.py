@@ -21,3 +21,13 @@ def test_home_is_a_temporary_folder_and_gh_cannot_act(tmp_path_factory):
     if os.name != "nt":
         done = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True)
         assert done.returncode != 0 and "no gh under test" in done.stderr
+
+
+def test_the_default_paths_computed_at_import_are_not_this_machines():
+    import tempfile
+
+    from liaise import config, schedule
+
+    for path in (config.DFLT_CONFIG_ROOT, schedule.DFLT_LAUNCHD_LOG_DIR, schedule.DFLT_SYSTEMD_DIR):
+        assert path.resolve().is_relative_to(Path(tempfile.gettempdir()).resolve())
+        assert "liaise-test-home-" in str(path)
