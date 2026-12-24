@@ -17,7 +17,8 @@ from liaise.processor import (
 )
 from liaise.review import ReviewPolicy
 from liaise.tests._fake_claude import argv_log, fake_claude
-from liaise.tests.test_review import LIB, NOW, _subject, world  # noqa: F401  (a fixture)
+from liaise.tests.test_review import LIB, NOW, SLUG, _subject, world  # noqa: F401  (a fixture)
+from liaise.tick import status_lines
 
 
 def _argv(job, tmp_path, mode="fresh"):
@@ -179,6 +180,8 @@ def test_a_claude_that_is_too_old_holds_nothing_and_is_told_once_a_day(world):  
     assert len(told()) == 1, "one for all the reviews that wait"
     notes = lambda: [e.text for c in world.ledger.cases() for e in c.entries if e.kind == "note"]  # noqa: E731
     assert notes() == [old.detail] * 2, "each has the version needed"
+    status = status_lines({SLUG: world.subject}, world.store, global_config=world.config, now=NOW)
+    assert "digest notes: 0" in status, "they are no run's notes"
 
     world.tick(NOW + timedelta(minutes=30))
     assert len(world.processor.preflights) == 2, "asked again after an hour, not at each tick"
@@ -206,3 +209,11 @@ def test_an_error_that_holds_the_processor_is_told_for_each_new_hold(world):  # 
     assert unhold(world.ledger, "processor")
     world.tick(NOW + timedelta(hours=3))
     assert len(told()) == 2
+
+
+def test_an_error_of_one_case_is_told_for_each_case(world):  # noqa: F811
+    world.processor = EchoProcessor(health=Health(ok=False, error="needs_human", detail="do this"))
+    world.pull(7)
+    world.pull(8)
+    world.tick()
+    assert len([t for t, _, _ in world.notes if "needs_human" in t]) == 2

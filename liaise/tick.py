@@ -3097,7 +3097,10 @@ class _Tick:
         if health.detail is not None:
             self._note_preflight(case, health)
         action = ERROR_ACTIONS.get(health.error)
-        if health.detail is not None and action is not None and not action.auto_hold:
+        waits = action is not None and action.state is None and not action.auto_hold
+        if (
+            health.detail is not None and waits
+        ):  # not an error of this one case, nor a hold
             day = self.now.date()
             told = self.ledger.preflight_notified(health.error, day)
             if not told:  # once a day, over all the cases that wait
