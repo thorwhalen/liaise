@@ -20,6 +20,7 @@ from typing import Iterable, Mapping, Optional
 
 ERROR_CLASSES = (
     "config_error",
+    "outdated_cli",
     "auth_expired",
     "quota_exhausted",
     "rate_limited",
@@ -204,6 +205,10 @@ class ErrorAction:
 
 ERROR_ACTIONS: Mapping[str, ErrorAction] = {
     "config_error": ErrorAction("needs-owner", auto_hold="processor", notify=True),
+    # only one kind of run needs the newer version, so nothing else waits for it
+    "outdated_cli": ErrorAction(
+        None, notify=True, counts=False, defer=timedelta(hours=1)
+    ),
     "auth_expired": ErrorAction(
         "intake", auto_hold="processor", notify=True, counts=False
     ),

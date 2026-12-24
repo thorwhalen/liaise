@@ -1402,7 +1402,7 @@ class ReviewStep:
                 cause=f"{review.verdict}{stale}{noted}",
             )
         elif posted.outbound is not None:
-            tick._record_diversion(posted.outbound, posted.cause or "")
+            tick._record_diversion(posted.outbound, posted.reason or "")
 
     # ---- merging ----
 
@@ -1497,7 +1497,11 @@ class ReviewStep:
 
 @dataclass(frozen=True)
 class Posted:
-    """What :func:`post_verdict` did: sent, held as a draft, or failed; and what to say."""
+    """What :func:`post_verdict` did: sent, held as a draft, or failed; and what to say.
+
+    ``reason`` is why it is a draft, in the words the draft has; ``cause`` is what the
+    operator's notification (``notice``) may say of it.
+    """
 
     sent: bool
     outbound: Optional[Outbound] = None
@@ -1505,6 +1509,7 @@ class Posted:
     lines: tuple[str, ...] = ()
     notice: Optional[str] = None
     cause: Optional[str] = None
+    reason: Optional[str] = None
 
 
 def post_verdict(
@@ -1537,7 +1542,7 @@ def post_verdict(
     ``review``; the audience is asked of the channel now. A verdict the gate holds back
     is kept on the case as a draft carrying its ``verdict``, ``event`` and ``head_sha``
     (``liaise review post`` releases it), with a ``gate`` entry and :data:`NOTICE_DIVERTED`
-    to say. One that passes is posted through ``github.post_review`` with the gate's text
+    to say, or :data:`NOTICE_EFFECTS_HELD` when only a hold keeps it. One that passes is posted through ``github.post_review`` with the gate's text
     (the mention added) and the verdict's event, and recorded as sent; a post GitHub
     refuses becomes a draft too. A dry run judges and posts nothing. ``approval`` is the
     operator's, when they release a held verdict. It records on ``ledger`` and sends
@@ -1601,7 +1606,13 @@ def post_verdict(
                     detail={**detail, **extra},
                 ),
             )
-        words = _held_words(reason=reason, head=head, notes=notes, extra=extra)
+        words = _held_words(
+            reason=reason,
+            cause=decision.diverted_by,
+            head=head,
+            notes=notes,
+            extra=extra,
+        )
         return Posted(False, outbound=outbound, decision=decision, **words)
 
     if decision.send is None:
@@ -1654,15 +1665,24 @@ def post_verdict(
 
 
 def _held_words(
-    *, reason: str, head: str, notes: tuple[str, ...], extra: Mapping[str, Any]
+    *,
+    reason: str,
+    cause: Optional[str],
+    head: str,
+    notes: tuple[str, ...],
+    extra: Mapping[str, Any],
 ) -> dict[str, Any]:
     if extra.get("decision") == "divert":
         return {
             "lines": (f"{head}: diverted ({reason}), kept as a draft", *notes),
             "notice": NOTICE_DIVERTED,
-            "cause": reason,
+            "cause": cause,
+            "reason": reason,
         }
-    return {"lines": (f"{head}: not posted ({reason}), kept as a draft", *notes)}
+    return {
+        "lines": (f"{head}: not posted ({reason}), kept as a draft", *notes),
+        "reason": reason,
+    }
 
 
 # ---- the operator's commands ----

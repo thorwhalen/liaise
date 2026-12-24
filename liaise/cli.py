@@ -1761,7 +1761,8 @@ def review_post(
     once you answer ``y``. Your answer is an approval bound to that text and that
     audience, recorded with ``--justification``. The case then moves to the verdict's
     state, and its label follows on the next tick. ``--dry-run`` judges and shows, asks
-    nothing and posts nothing. A verdict the gate diverts again exits 2.
+    nothing and posts nothing. A verdict the gate diverts again exits 2. While a hold keeps
+    the case's effects waiting nothing is posted: ``liaise unhold`` it first.
     """
     config_root = _root(root)
     global_config = load_global_config(config_root)
@@ -1809,7 +1810,7 @@ def review_post(
         lines.append("gate: passed")
     lines += [f"  note: {note}" for note in decision.notes] if decision else []
     if not shown.sent:
-        lines += [f"not posted: {shown.cause or 'the gate holds it back'}"]
+        lines += [f"not posted: {shown.reason or 'the gate holds it back'}"]
         raise cw.CommandError("\n".join(lines), code=DIVERTED_EXIT_CODE)
     text = shown.outbound.text if shown.outbound else draft.get("text", "")
     lines += [
@@ -1829,7 +1830,7 @@ def review_post(
         )
     if not posted.sent:
         raise cw.CommandError(
-            f"not posted: {posted.cause or 'the gate holds it back'}",
+            f"not posted: {posted.reason or 'the gate holds it back'}",
             code=DIVERTED_EXIT_CODE,
         )
     return f"posted {draft.get('event')} on {ref}; {case.id} is now {ledger.get_case(case.id).state}"

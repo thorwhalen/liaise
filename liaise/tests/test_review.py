@@ -552,6 +552,16 @@ def test_a_verdict_waits_as_a_draft_while_a_hold_keeps_effects_waiting(world, mo
     assert world.case().state == ("pr-approved" if posted else "pr-reviewing")
 
 
+def test_the_tick_s_report_gives_the_draft_s_reason_and_the_notification_only_the_kind_of_hold(world):
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    hold(world.ledger, "person:pat", mode="block", now=NOW)
+    report = world.tick(LATER)
+    assert [d.reason for d in report.diverted] == [d["reason"] for d in world.case().drafts] == ["held: person:pat"]
+    assert not any("person:pat" in text for note in world.notes for text in note[:2])
+
+
 @pytest.mark.parametrize("scope", ["person:pat", "checkout"])
 def test_a_verdict_kept_by_a_hold_is_told_without_the_scope_and_posted_after_the_unhold(world, scope):
     scope = f"checkout:{world.workspace}" if scope == "checkout" else scope
@@ -630,6 +640,9 @@ def test_in_draft_mode_the_verdict_waits_for_the_owner_who_posts_it(world):
     assert (index, draft["event"], draft["verdict"], draft["head_sha"]) == (0, "REQUEST_CHANGES", "changes", SHA_A)
     assert "draft reply mode" in draft["reason"]
     assert (report.diverted[0].reason, [t for t, _, _ in world.notes]) == (draft["reason"], [f"liaise: a draft for {CASE_1} waits for you"])
+
+    (body,) = world.bodies()
+    assert "cause: outbound_policy" in body and draft["reason"] not in body  # a reason can name a person
 
     # the owner reads it and releases it: judged with their approval of what they saw
     shown, approval = release_review_draft(
