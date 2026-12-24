@@ -228,3 +228,20 @@ def test_the_reset_is_read_under_the_name_claude_writes_and_the_old_one(key):
 def test_a_reset_already_past_waits_the_usual_while_not_no_time_at_all():
     limit = {"status": "rejected", "resetsAt": int((T0 - timedelta(minutes=1)).timestamp())}
     assert defer_until("quota_exhausted", now=T0, rate_limit=limit) == T0 + DFLT_QUOTA_DEFER
+
+
+def test_the_first_name_left_empty_does_not_hide_the_other():
+    assert reset_time({"resetsAt": None, "resets_at": int(T0.timestamp())}) == T0
+
+
+@pytest.mark.parametrize("raw", [1e12, 1e17, -1e18, float("nan"), float("inf"), "soon", {}, "", True, 253402300799])
+def test_a_reset_that_is_no_time_or_too_far_away_waits_the_usual_while(raw):
+    limit = {"status": "rejected", "resetsAt": raw}
+    assert defer_until("quota_exhausted", now=T0, rate_limit=limit) == T0 + DFLT_QUOTA_DEFER
+
+
+def test_the_reset_of_a_window_that_did_not_refuse_the_run_is_not_waited_for():
+    """`quota_exhausted` can also come from a billing error, beside a window that still allows runs."""
+    weekly = int((T0 + timedelta(days=6)).timestamp())
+    limit = {"status": "allowed_warning", "rateLimitType": "seven_day", "resetsAt": weekly}
+    assert defer_until("quota_exhausted", now=T0, rate_limit=limit) == T0 + DFLT_QUOTA_DEFER

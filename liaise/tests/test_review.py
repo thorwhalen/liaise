@@ -61,6 +61,7 @@ from liaise.subjects import (
     Workspace,
     load_subject,
 )
+from liaise.holds import hold, unhold
 from liaise.testing import FakeGitHubChannel, demo_registry
 from liaise.tests._fake_claude import fake_claude
 from liaise.tick import run_once
@@ -525,6 +526,44 @@ def test_a_review_over_quota_waits_for_the_reset_and_the_owner_hears_once(world)
     assert len([title for title, _, _ in world.notes if "quota_exhausted" in title]) == 1
     assert world.tick(reset - timedelta(minutes=1)).dispatched == ()
     assert _run_id(CASE_1, 2) in world.tick(reset + timedelta(minutes=1)).dispatched
+
+
+def test_the_owner_hears_once_even_when_a_run_ends_after_the_reset(world):
+    reset = LATER + timedelta(minutes=2)
+    limit = {"status": "rejected", "resetsAt": int(reset.timestamp())}
+    world.processor = EchoProcessor(default=RunResult(run_id="", error="quota_exhausted", rate_limit=limit))
+    world.pull()
+    world.pull(8, sha=SHA_B)
+    for minutes in (0, 5, 10):  # the second one is collected 3 minutes after the reset
+        world.tick(NOW + timedelta(minutes=minutes))
+    assert world.case("example-app-2").defer_until > reset
+    assert len([title for title, _, _ in world.notes if "quota_exhausted" in title]) == 1
+
+
+@pytest.mark.parametrize("mode, posted", [("block", []), ("cancel", []), ("drain", ["APPROVE"])])
+def test_a_verdict_waits_as_a_draft_while_a_hold_keeps_effects_waiting(world, mode, posted):
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    hold(world.ledger, "subject:example-app", mode=mode, now=NOW)
+    world.tick(LATER)
+    assert [event for _, _, _, event in world.labeler.reviews] == posted
+    assert [d["reason"] for d in world.case().drafts] == ([] if posted else ["held: subject:example-app"])
+
+
+def test_nothing_is_merged_while_a_hold_keeps_effects_waiting(world):
+    world.subject = _subject(world.workspace, review=ReviewPolicy(authors=("pat",), merge="squash", veto_minutes=1))
+    world.processor = EchoProcessor(results={CASE_1: APPROVED})
+    world.pull()
+    world.tick()
+    world.tick(LATER)
+    assert world.case().state == "pr-approved"
+    hold(world.ledger, "global", mode="block", now=LATER)
+    waiting = world.tick(LATER + timedelta(minutes=5))
+    assert world.labeler.merges == [] and any("not yet: held: global" in line for line in waiting.plan_lines)
+    unhold(world.ledger, "global")
+    world.tick(LATER + timedelta(minutes=10))
+    assert world.labeler.merges == [(REPO, 7, "squash", SHA_A)]
 
 
 def test_a_verdict_read_from_a_real_run_is_posted(world):

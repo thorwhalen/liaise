@@ -90,6 +90,7 @@ from liaise.config import ConfigError, GlobalConfig
 from liaise.detect import key_source
 from liaise.errors import ERROR_ACTIONS, classify_delivery_failure
 from liaise.errors import defer_until as defer_for_error
+from liaise.errors import reset_time
 from liaise.gate import (
     DELAY,
     DFLT_OUTBOUND_FILTERS,
@@ -1520,7 +1521,8 @@ class _Tick:
             defer = defer_for_error(
                 error, now=self.now, attempt=attempt, rate_limit=result.rate_limit
             )
-        quota_notified = error == _QUOTA_EXHAUSTED and self._quota_notified(defer)
+        reset = reset_time(result.rate_limit) if error == _QUOTA_EXHAUSTED else None
+        quota_notified = self._quota_notified(reset)
         detail = {
             "event": RUN_COLLECTED,
             "run_id": run.run_id,
@@ -1529,6 +1531,8 @@ class _Tick:
         }
         if defer is not None:
             detail["defer_until"] = defer.isoformat()
+        if reset is not None:
+            detail["quota_resets_at"] = reset.isoformat()
         self._entry(case.id, "run", text=result.summary or None, detail=detail)
         self.say(
             f"  run {run.run_id} ({case.id}): collected, "
@@ -1562,7 +1566,7 @@ class _Tick:
         return any(
             entry.kind == "run"
             and entry.detail.get("error") == _QUOTA_EXHAUSTED
-            and entry.detail.get("defer_until") == stamp
+            and entry.detail.get("quota_resets_at") == stamp
             for case in self.ledger.cases()
             for entry in case.entries
         )

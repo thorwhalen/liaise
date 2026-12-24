@@ -695,6 +695,19 @@ def _seed_running_case(world, number, *, started_at=NOW) -> str:
 # ---- an expired login: one notification per probe interval, not one per tick ----
 
 
+def test_cases_over_quota_wait_for_the_reset_and_the_owner_hears_once(world):
+    reset = NOW + timedelta(hours=3)
+    limit = {"status": "rejected", "resetsAt": int(reset.timestamp())}
+    world.processor = EchoProcessor(default=RunResult(run_id="", error="quota_exhausted", rate_limit=limit))
+    world.issue()
+    world.issue(13)
+    for minutes in range(0, 180, 20):  # every tick until the reset
+        world.tick(NOW + timedelta(minutes=minutes))
+    assert [world.case(c).defer_until for c in (CASE_1, "example-app-2")] == [reset, reset]
+    assert len([title for title in world.titles() if "quota_exhausted" in title]) == 1
+    assert world.tick(reset + timedelta(minutes=1)).dispatched
+
+
 def test_an_expired_login_preflight_cannot_see_notifies_once_per_probe_interval(world):
     world.processor = EchoProcessor(default=RunResult(run_id="", error="auth_expired"))
     world.issue()

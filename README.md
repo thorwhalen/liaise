@@ -207,7 +207,7 @@ When a run plans no state of its own, its case moves to `needs-partner` if a mes
 | `budget_exceeded` | the run's turn or spend limit | `needs-owner` | none | yes | yes |
 | `timed_out` | past `timeout_minutes`, the first tick to see it stops it; a run that ignores the stop is killed a minute later (macOS and Linux), and given up if it still runs 10 minutes after that first stop | `needs-owner` | none | yes | yes |
 | `crashed` | no result, an error result, a processor method that raised, or a checkout lock that could not be released | `needs-owner` | none | yes | yes |
-| `needs_human` | no valid outcomes (for a review, no valid verdict), or denied permissions | `needs-owner` | none | yes | yes |
+| `needs_human` | no valid outcomes (for a review, no valid verdict), or a failed run that was denied permissions | `needs-owner` | none | yes | yes |
 | `workspace_conflict` | before a start: the checkout is busy | unchanged, deferred 10 minutes | none | no | no |
 | `effect_blocked` | a deploy refused for CI minutes, billing or a 403 | `needs-owner` | `effect:deploy` | yes | the run already counted |
 
@@ -219,7 +219,7 @@ When a run plans no state of its own, its case moves to `needs-partner` if a mes
 
 A hold stops work in one scope until `liaise unhold`. The scopes are `global`, `processor`, `subject:<slug>`, `person:<id>`, `repo:<owner/repo>`, `checkout:<path>` and `effect:<kind>` (such as `effect:deploy`); when several apply, the most specific one is reported. The mode says what stops:
 
-| Mode | New runs | Runs in flight | Their effects (messages, deploys) |
+| Mode | New runs | Runs in flight | Their effects (messages, reviews, merges, deploys) |
 |---|---|---|---|
 | `block` (the default) | none start | go on, and are collected | wait, kept on the case as drafts |
 | `drain` | none start | go on | go out as usual |

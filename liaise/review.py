@@ -55,6 +55,7 @@ from urllib.parse import quote
 from liaise.config import ConfigError
 from liaise.errors import ERROR_ACTIONS
 from liaise.errors import defer_until as defer_for_error
+from liaise.errors import reset_time
 from liaise.gate import (
     DFLT_OUTBOUND_FILTERS,
     GateContext,
@@ -79,6 +80,7 @@ from liaise.model import (
     PULL_KIND,
     Approval,
     Case,
+    Hold,
     LedgerEntry,
     RunRecord,
     RunResult,
@@ -91,7 +93,7 @@ from liaise.notify import (
     NOTICE_RUN_LOST,
     NOTICE_SEND_FAILED,
 )
-from liaise.outcomes import make_draft
+from liaise.outcomes import HELD_REASON_PREFIX, make_draft
 from liaise.policy import Provenance
 from liaise.processor import FRESH, RUNNING, Job
 from liaise.projection import github_issue, github_repos, hold_label
@@ -904,7 +906,8 @@ class ReviewStep:
             defer = defer_for_error(
                 error, now=tick.now, attempt=attempt, rate_limit=result.rate_limit
             )
-        quota_notified = error == "quota_exhausted" and tick._quota_notified(defer)
+        reset = reset_time(result.rate_limit) if error == "quota_exhausted" else None
+        quota_notified = tick._quota_notified(reset)
         detail = {
             "event": RUN_COLLECTED,
             "run_id": run.run_id,
@@ -914,6 +917,8 @@ class ReviewStep:
         }
         if defer is not None:
             detail["defer_until"] = defer.isoformat()
+        if reset is not None:
+            detail["quota_resets_at"] = reset.isoformat()
         tick._entry(case.id, "run", text=result.summary or None, detail=detail)
         tick.say(
             f"  run {run.run_id} ({case.id}): review collected, {error or 'no error'}"
@@ -1369,6 +1374,7 @@ class ReviewStep:
             dry_run=tick.dry_run,
             actor=REVIEW_ACTOR,
             stale_head=stale_head,
+            waits_for=tick._effect_hold(subject, case),
         )
         tick.touched[case.id] = None
         for line in posted.lines:
@@ -1406,6 +1412,10 @@ class ReviewStep:
         if policy.merge != MERGE_SQUASH:
             return
         label = f"  merge {pull.ref} ({case.id})"
+        waits_for = tick._effect_hold(subject, case)
+        if waits_for is not None:
+            tick.say(f"{label}: not yet: {HELD_REASON_PREFIX}{waits_for.scope}")
+            return
         try:
             fresh = tick.labeler.get_pull(pull.repo, pull.number)
         except GitHubError as error:
@@ -1513,11 +1523,14 @@ def post_verdict(
     actor: str = REVIEW_ACTOR,
     approval: Optional[Approval] = None,
     stale_head: Optional[str] = None,
+    waits_for: Optional[Hold] = None,
 ) -> Posted:
     """Put ``review``'s body through the gate and, when it passes, post it as a pull-request review.
 
     ``stale_head`` is the pull request's current head when ``head_sha`` is no longer it:
     the body then says so and goes out as a ``COMMENT``, never as the verdict's event.
+    ``waits_for`` is the hold that keeps this case's effects waiting, if there is one: the
+    verdict is then kept as a draft, whatever the gate says.
 
     The message goes to the case's reporter on the pull request, with ``purpose``
     ``review``; the audience is asked of the channel now. A verdict the gate holds back
@@ -1592,6 +1605,9 @@ def post_verdict(
 
     if decision.send is None:
         reason = decision.diverted or "held by the gate"
+        return held(reason, extra={"decision": "divert", "reason": reason})
+    if waits_for is not None:
+        reason = f"{HELD_REASON_PREFIX}{waits_for.scope}"
         return held(reason, extra={"decision": "divert", "reason": reason})
     passed = decision.send
     if not dry_run:
