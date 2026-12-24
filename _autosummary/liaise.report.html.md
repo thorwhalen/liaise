@@ -29,8 +29,8 @@ pasted anywhere. What it counts (discussion 32 §5.7 and §7):
 - **shadow**: the judged messages of subjects in `policy.mode = "shadow"`. Shadow mode
   enforces like `enforce` (liaise #51: nothing sends that the policy holds back); beside
   each verdict the gate records what liaise 0.1 would have decided ([`liaise.legacy`](liaise.legacy.html.md#module-liaise.legacy)).
-  **Compared** counts the shadow messages that carry that counterfactual; \*\*shadow
-  agreement\*\* is the share of them where the policy and 0.1 are in the same flow class
+  **Compared** counts the shadow messages that carry that counterfactual; **shadow
+  agreement** is the share of them where the policy and 0.1 are in the same flow class
   ([`liaise.legacy.flow_class()`](liaise.legacy.html.md#liaise.legacy.flow_class): sent, or held back), and a **missed finding** is one
   0.1 would have sent where the policy found severity [`MISSED_SEVERITY`](#liaise.report.MISSED_SEVERITY) or above in a
   concern it would not release on a click (a finding routed `approve`, such as a link to an

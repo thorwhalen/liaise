@@ -1,4 +1,4 @@
-> built 2026-12-23 15:14 UTC from 36c2dca (main) · liaise 0.1.31. Details: build_info.json
+> built 2026-12-24 04:50 UTC from e096c47 (main) · liaise 0.1.32. Details: build_info.json
 
 # index.html.md
 
@@ -9327,8 +9327,8 @@ pasted anywhere. What it counts (discussion 32 §5.7 and §7):
 - **shadow**: the judged messages of subjects in `policy.mode = "shadow"`. Shadow mode
   enforces like `enforce` (liaise #51: nothing sends that the policy holds back); beside
   each verdict the gate records what liaise 0.1 would have decided ([`liaise.legacy`](_autosummary/liaise.legacy.html.md#module-liaise.legacy)).
-  **Compared** counts the shadow messages that carry that counterfactual; \*\*shadow
-  agreement\*\* is the share of them where the policy and 0.1 are in the same flow class
+  **Compared** counts the shadow messages that carry that counterfactual; **shadow
+  agreement** is the share of them where the policy and 0.1 are in the same flow class
   ([`liaise.legacy.flow_class()`](_autosummary/liaise.legacy.html.md#liaise.legacy.flow_class): sent, or held back), and a **missed finding** is one
   0.1 would have sent where the policy found severity [`MISSED_SEVERITY`](_autosummary/liaise.report.html.md#liaise.report.MISSED_SEVERITY) or above in a
   concern it would not release on a click (a finding routed `approve`, such as a link to an
@@ -12006,7 +12006,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 15:14 UTC** from commit 36c2dca on branch main, for **liaise 0.1.31** (from pyproject.toml).
+This documentation was built on **2026-12-24 04:50 UTC** from commit e096c47 on branch main, for **liaise 0.1.32** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -12015,7 +12015,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 36c2dca52dc908602e966c8ff8565c49c9cd5784 |
+| Commit              | e096c47640c6a6ca51c9d89c4328f6d7dad9aa60 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -12026,15 +12026,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/liaise                                                             |
-| Run          | 51365382928                                                                   |
+| Run          | 51512196367                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 36c2dca52dc908602e966c8ff8565c49c9cd5784 (in the history of the built commit) |
+| Event commit | e096c47640c6a6ca51c9d89c4328f6d7dad9aa60 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.27  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -12053,14 +12053,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.31, the same as the documented version.
+Latest release: 0.1.32, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/liaise && cd liaise
-git checkout 36c2dca52dc908602e966c8ff8565c49c9cd5784
-pip install "epythet==0.2.27"
+git checkout e096c47640c6a6ca51c9d89c4328f6d7dad9aa60
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:14:06Z",
+  "built_at": "2026-12-24T04:50:47Z",
   "package": {
     "name": "liaise",
-    "version": "0.1.31",
+    "version": "0.1.32",
     "display_name": "liaise",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "36c2dca52dc908602e966c8ff8565c49c9cd5784",
-    "short_commit": "36c2dca",
+    "commit": "e096c47640c6a6ca51c9d89c4328f6d7dad9aa60",
+    "short_commit": "e096c47",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/liaise",
-    "commit_url": "https://github.com/thorwhalen/liaise/commit/36c2dca52dc908602e966c8ff8565c49c9cd5784",
+    "commit_url": "https://github.com/thorwhalen/liaise/commit/e096c47640c6a6ca51c9d89c4328f6d7dad9aa60",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/liaise",
-    "sha": "36c2dca52dc908602e966c8ff8565c49c9cd5784",
+    "sha": "e096c47640c6a6ca51c9d89c4328f6d7dad9aa60",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51365382928",
-    "run_url": "https://github.com/thorwhalen/liaise/actions/runs/51365382928",
+    "run_id": "51512196367",
+    "run_url": "https://github.com/thorwhalen/liaise/actions/runs/51512196367",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.27",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.31",
+    "latest": "0.1.32",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/liaise && cd liaise\ngit checkout 36c2dca52dc908602e966c8ff8565c49c9cd5784\npip install \"epythet==0.2.27\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/liaise && cd liaise\ngit checkout e096c47640c6a6ca51c9d89c4328f6d7dad9aa60\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

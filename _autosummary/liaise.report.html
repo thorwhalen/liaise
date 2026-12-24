@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=d71dfaa1"></script>
+    <script src="../_static/documentation_options.js?v=e0e570cb"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.31" />
+  <meta name="docsearch:version" content="0.1.32" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -449,8 +449,8 @@ plus the false diverts);</p></li>
 <li><p><strong>shadow</strong>: the judged messages of subjects in <code class="docutils literal notranslate"><span class="pre">policy.mode</span> <span class="pre">=</span> <span class="pre">&quot;shadow&quot;</span></code>. Shadow mode
 enforces like <code class="docutils literal notranslate"><span class="pre">enforce</span></code> (liaise #51: nothing sends that the policy holds back); beside
 each verdict the gate records what liaise 0.1 would have decided (<a class="reference internal" href="liaise.legacy.html#module-liaise.legacy" title="liaise.legacy"><code class="xref py py-mod docutils literal notranslate"><span class="pre">liaise.legacy</span></code></a>).
-<strong>Compared</strong> counts the shadow messages that carry that counterfactual; **shadow
-agreement** is the share of them where the policy and 0.1 are in the same flow class
+<strong>Compared</strong> counts the shadow messages that carry that counterfactual; <strong>shadow
+agreement</strong> is the share of them where the policy and 0.1 are in the same flow class
 (<a class="reference internal" href="liaise.legacy.html#liaise.legacy.flow_class" title="liaise.legacy.flow_class"><code class="xref py py-func docutils literal notranslate"><span class="pre">liaise.legacy.flow_class()</span></code></a>: sent, or held back), and a <strong>missed finding</strong> is one
 0.1 would have sent where the policy found severity <a class="reference internal" href="#liaise.report.MISSED_SEVERITY" title="liaise.report.MISSED_SEVERITY"><code class="xref py py-data docutils literal notranslate"><span class="pre">MISSED_SEVERITY</span></code></a> or above in a
 concern it would not release on a click (a finding routed <code class="docutils literal notranslate"><span class="pre">approve</span></code>, such as a link to an
