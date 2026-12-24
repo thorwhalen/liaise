@@ -167,25 +167,29 @@ def read_only_args(tools: str = READ_ONLY_TOOLS) -> list[str]:
     ]
 
 
-_VERSION = r"(\d{1,6}(?:\.\d{1,6}){1,3})(?![\d.]*\d)"
+_VERSION = r"v?(\d{1,6}(?:\.\d{1,6}){1,3})(?![\d.]*\d)"
+_VERSION_NAMED = re.compile(
+    rf"(?<![\w.+-]){_VERSION}(?:[-+][\w.+-]*)? \(Claude Code\)"  # with -beta.1 or +build
+)
+_VERSION_FIRST = re.compile(rf"^[ \t]*(?:Claude Code )?{_VERSION}", re.MULTILINE)
+_TERMINAL_CODES = re.compile(r"\x1b\[[\d;?]*[A-Za-z]")
 #: Bytes read of what ``claude --version`` says.
 _VERSION_SAID_AT_MOST = 10_000
 
 
 def cli_version(said: str) -> Optional[tuple[int, ...]]:
     """The version ``claude --version`` said, or None when it said none: the one before
-    ``(Claude Code)``, else one that starts a line, whatever else it says around.
+    ``(Claude Code)``, else one that starts a line, whatever else it says around. The highest
+    of several, since a ``claude`` that is good must not be taken for an old one.
 
     >>> cli_version("2.1.248 (Claude Code)"), cli_version("no such option")
     ((2, 1, 248), None)
-    >>> cli_version("A new version is there: 2.1.300\\n2.1.200 (Claude Code)")
+    >>> cli_version("A new version is there: 2.1.300\\nv2.1.200-beta.1 (Claude Code)")
     (2, 1, 200)
     """
-    said = re.sub(r"\x1b\[[\d;]*m", "", said)  # colours
-    found = re.search(rf"\b{_VERSION} \(Claude Code\)", said) or re.search(
-        rf"^\s*(?:Claude Code )?v?{_VERSION}", said, re.MULTILINE
-    )
-    return tuple(map(int, found[1].split("."))) if found else None
+    said = _TERMINAL_CODES.sub("", said)
+    found = _VERSION_NAMED.findall(said) or _VERSION_FIRST.findall(said)
+    return max((tuple(map(int, v.split("."))) for v in found), default=None)
 
 
 @runtime_checkable
@@ -338,6 +342,8 @@ class ClaudeHeadless:
                 said = out.read(_VERSION_SAID_AT_MOST)
         except OSError:  # no folder for it, or no room
             return None
+        if len(said) == _VERSION_SAID_AT_MOST:  # its last line may be cut
+            said = said.rpartition(b"\n")[0]
         return cli_version(said.decode("utf-8", errors="replace"))
 
     def _ask(

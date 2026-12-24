@@ -997,7 +997,7 @@ def status_lines(
             (case.id, entry)
             for case in cases
             for entry in case.entries
-            if entry.kind == "note"
+            if entry.kind == "note" and entry.detail.get("event") != PREFLIGHT_FAILED
         ),
         key=lambda pair: pair[1].at,
         reverse=True,
@@ -3096,6 +3096,8 @@ class _Tick:
         told = False
         if health.detail is not None:
             self._note_preflight(case, health)
+        action = ERROR_ACTIONS.get(health.error)
+        if health.detail is not None and action is not None and not action.auto_hold:
             day = self.now.date()
             told = self.ledger.preflight_notified(health.error, day)
             if not told:  # once a day, over all the cases that wait

@@ -14,6 +14,7 @@ flat string with no "/", since ``dol.Jsons`` would read one as a subdirectory::
     counter__cases                      the last case number handed out
     daily__<subject>__<YYYY-MM-DD>      that day's dispatches, as 0.0.x kept them
     budget_notified__<subject>__<day>   when the operator heard that day's cap was reached
+    preflight_notified__<error>__<day>  when the operator heard that preflight answers it
     issue_check__<case_id>              an IssueCheck: the tick's reads of the case's issue state
     message__<message_id>               an OutboundMessage: one sent or held outside any case
     hook_pending__<key>                 what the Claude Code hook asked about, until the tool ran

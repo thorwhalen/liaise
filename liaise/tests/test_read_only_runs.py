@@ -1,7 +1,6 @@
 """What a read-only run is started with: the tools it has are listed, and there is no shell."""
 
 import json
-import re
 import tempfile
 from datetime import timedelta
 
@@ -115,18 +114,34 @@ def _asked(tmp_path, *, read_only=True, **fake):
     return processor.preflight(job)
 
 
-@pytest.mark.parametrize("version", ["2.1.247 (Claude Code)", "2.0.999", "1.9", "v2.1.99", "Claude Code 2.1.200", "\x1b[1m2.1.200\x1b[0m (Claude Code)"])
-def test_a_read_only_run_needs_a_claude_that_knows_its_flags(tmp_path, version):
-    health = _asked(tmp_path, version=version)
+@pytest.mark.parametrize(
+    "said, version",
+    [
+        ("2.1.247 (Claude Code)", "2.1.247"),
+        ("v2.1.99 (Claude Code)", "2.1.99"),
+        ("2.0.999", "2.0.999"),
+        ("1.9", "1.9"),
+        ("v2.1.99", "2.1.99"),
+        ("Claude Code 2.1.200", "2.1.200"),
+        ("\x1b[1m2.1.200\x1b[0m (Claude Code)", "2.1.200"),
+        ("A new version is there: 2.1.300\n2.1.200 (Claude Code)", "2.1.200"),
+    ],
+)
+def test_a_read_only_run_needs_a_claude_that_knows_its_flags(tmp_path, said, version):
+    health = _asked(tmp_path, version=said)
     assert (health.ok, health.error) == (False, "outdated_cli")
-    assert "2.1.248 or later" in health.detail
-    assert re.search(r"this is [\d.]+:", health.detail)[0][8:-1] in version
+    assert "2.1.248 or later" in health.detail and f"this is {version}:" in health.detail
     assert not (tmp_path / "runs").exists(), "nothing is started"
 
 
-@pytest.mark.parametrize("version", ["2.1.248 (Claude Code)", "2.1.1000", "2.2", "3.0.0-beta.1", "", "a build of mine", "9" * 6000 + ".1"])
-def test_one_that_is_new_enough_or_does_not_say_passes(tmp_path, version):
-    assert _asked(tmp_path, version=version) == Health(ok=True)
+@pytest.mark.parametrize(
+    "said",
+    ["2.1.248 (Claude Code)", "v2.1.300 (Claude Code)", "2.1.300-beta.1.2 (Claude Code)", "2.1.300+build.1.0 (Claude Code)",
+     "\x1b[?25l2.1.300 (Claude Code)", "Updated from 2.1.200 (Claude Code) to 2.1.300 (Claude Code)", "2.1.1000", "2.2",
+     "3.0.0-beta.1", "", "a build of mine", "9" * 6000 + ".1", "x" * 9_996 + "\n2.1.300 (Claude Code)", "\n" * 9_990],
+)  # fmt: skip
+def test_one_that_is_new_enough_or_does_not_say_passes(tmp_path, said):
+    assert _asked(tmp_path, version=said) == Health(ok=True)
 
 
 def test_any_other_run_is_not_asked_the_version(tmp_path):
@@ -136,11 +151,6 @@ def test_any_other_run_is_not_asked_the_version(tmp_path):
 
 def test_an_expired_login_is_still_seen(tmp_path):
     assert _asked(tmp_path, auth="auth_expired").error == "auth_expired"
-
-
-def test_a_notice_of_a_newer_version_is_not_the_version(tmp_path):
-    said = "A new version is there: 2.1.300\n2.1.200 (Claude Code)"
-    assert "this is 2.1.200:" in _asked(tmp_path, version=said).detail
 
 
 @pytest.mark.parametrize("read_only", [True, False])
@@ -182,3 +192,17 @@ def test_a_claude_that_is_too_old_holds_nothing_and_is_told_once_a_day(world):  
     for hours in (28, 29, 30):  # one run at a time
         world.tick(NOW + timedelta(hours=hours))
     assert len(world.processor.jobs) == 2, "nothing was used up while they waited"
+
+
+def test_an_error_that_holds_the_processor_is_told_for_each_new_hold(world):  # noqa: F811
+    from liaise.holds import unhold
+
+    gone = Health(ok=False, error="auth_expired", detail="log in again")
+    world.processor = EchoProcessor(health=gone)
+    world.pull(7)
+    told = lambda: [t for t, _, _ in world.notes if "auth_expired" in t]  # noqa: E731
+    world.tick()
+    assert len(told()) == 1 and [h.scope for h in world.ledger.holds()] == ["processor"]
+    assert unhold(world.ledger, "processor")
+    world.tick(NOW + timedelta(hours=3))
+    assert len(told()) == 2
