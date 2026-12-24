@@ -21,6 +21,8 @@ says, whatever the scenario (see :data:`AUTH_SCENARIOS`):
 - ``auth_ok``: logged in, exit 0.
 - ``auth_expired``: the login is gone, exit 1.
 
+Asked `claude --version`, it says `version`.
+
 The script records the argv it received as JSON in `<path>.argv.json`, so tests can assert
 on flags: `--json-schema`, `--session-id`, `--resume`, `--permission-mode`, `auth status`.
 """
@@ -54,6 +56,9 @@ def emit(event):
     sys.stdout.write(json.dumps(event) + "\\n")
     sys.stdout.flush()
 
+if sys.argv[1:] == ["--version"]:
+    print(CONFIG["version"])
+    sys.exit(0)
 if sys.argv[1:3] == ["auth", "status"]:
     logged_in = CONFIG["auth"] == "auth_ok"
     emit({{"loggedIn": logged_in}})
@@ -103,6 +108,7 @@ def fake_claude(
     sleep_s: float = 30.0,
     resets_at: int = 1767272400,
     auth: str = "auth_ok",
+    version: str = "2.1.248 (Claude Code)",
 ) -> Path:
     """Write a fake `claude` for `scenario` at `path`; return the runnable path.
 
@@ -126,6 +132,7 @@ def fake_claude(
             "sleep_s": sleep_s,
             "resets_at": resets_at,
             "auth": auth,
+            "version": version,
         }
     )
     body = _SCRIPT.format(config=config, argv_log=str(argv_log(path)))

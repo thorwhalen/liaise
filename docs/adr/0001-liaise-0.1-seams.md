@@ -78,6 +78,7 @@ A synchronous run held the tick for as long as it ran. A detached run lets one t
 0.0.x handed every failed run to the owner. A quota reset or an overloaded API is not the owner's problem and must not use up the daily cap, while an expired login must stop every run rather than fail each one. One table maps each class to its next state, auto-hold, notification, deferral and whether it counts:
 
 - `config_error` holds the processor.
+- `outdated_cli` (added 2026-12-24) defers a read-only run for an hour and holds nothing: only that kind of run needs the newer `claude`.
 - `auth_expired` goes back to `intake`, holds the processor until preflight passes again, and does not count.
 - `quota_exhausted` defers until the reset.
 - `rate_limited` and `unavailable` defer for minutes and stay silent.

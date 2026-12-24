@@ -2,8 +2,8 @@
 
 A :class:`Processor` has six verbs, each with its default in :class:`ClaudeHeadless`:
 
-- ``preflight(job)``: whether work could start now: the command, the checkout, and whether
-  the login still works. It never starts any.
+- ``preflight(job)``: whether work could start now: the command (and, for a read-only job,
+  its version), the checkout, and whether the login still works. It never starts any.
 - ``start(job)`` and ``resume(session_id, job)``: spawn a detached run and return its
   :class:`~liaise.model.RunRecord` at once. Both are idempotent on ``job.run_id``.
 - ``status(run)``: never blocks. It refreshes the heartbeat, the status and the end time.
@@ -30,10 +30,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import uuid
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
@@ -83,13 +85,15 @@ CHILD_ENV_OVERRIDES = MappingProxyType({"CLAUDE_CODE_MAX_RETRIES": "3"})
 #: The arguments that ask ``claude`` whether its login still works: ``claude auth
 #: status``, which exits non-zero once the login is gone.
 DFLT_AUTH_CHECK = ("auth", "status")
-#: Seconds :meth:`ClaudeHeadless.preflight` gives that check to answer.
+#: Seconds :meth:`ClaudeHeadless.preflight` gives each question it asks ``claude``.
 DFLT_AUTH_TIMEOUT_S = 15.0
 
 #: The ``claude`` flag that denies a run the tools (permission rules) that follow it.
 DISALLOWED_TOOLS_FLAG = "--disallowedTools"
 #: The tools of a read-only run: files are read and searched, and nothing else is done.
 READ_ONLY_TOOLS = "Read,Grep,Glob"
+#: The first Claude Code that knows every flag of :func:`read_only_args`.
+READ_ONLY_MIN_VERSION = (2, 1, 248)
 PROMPT_FILE = "prompt.md"
 STREAM_FILE = "stream.jsonl"
 STDERR_FILE = "stderr.log"
@@ -101,6 +105,7 @@ _SESSION_FLAGS = MappingProxyType({FRESH: "--session-id", RESUME: "--resume"})
 _CONFIG_ERROR = "config_error"
 _TIMED_OUT = "timed_out"
 _AUTH_EXPIRED = "auth_expired"
+_OUTDATED_CLI = "outdated_cli"
 #: record.json keys beyond the RunRecord's own fields.
 _CANCEL_REQUESTED_AT = "cancel_requested_at"
 _CANCEL_SIGNAL = "cancel_signal"
@@ -160,6 +165,16 @@ def read_only_args(tools: str = READ_ONLY_TOOLS) -> list[str]:
         "--permission-mode",
         "dontAsk",
     ]
+
+
+def cli_version(said: str) -> Optional[tuple[int, ...]]:
+    """The version ``claude --version`` said, or None when it said none.
+
+    >>> cli_version("2.1.248 (Claude Code)"), cli_version("no such option")
+    ((2, 1, 248), None)
+    """
+    found = re.match(r"\s*v?(\d+(?:\.\d+)+)", said)
+    return tuple(map(int, found[1].split("."))) if found else None
 
 
 @runtime_checkable
@@ -225,8 +240,8 @@ class ClaudeHeadless:
     ``kill_grace_s`` how long a run that was sent SIGTERM may go on before a cancel kills
     it (POSIX). ``auth_check`` is the arguments that ask ``claude`` whether its login
     still works (:data:`DFLT_AUTH_CHECK`), which :meth:`preflight` gives
-    ``auth_timeout_s`` seconds to answer; None skips that check, for a ``claude`` without
-    the command.
+    ``auth_timeout_s`` seconds to answer, as it does ``claude --version``; None skips that
+    check, for a ``claude`` without the command.
 
     A run is spawned in its own process group (a new session on POSIX), so it outlives
     the tick that started it and a cancel reaches everything it started. Its environment
@@ -263,7 +278,9 @@ class ClaudeHeadless:
         """Whether ``job`` could start now. It starts no run.
 
         ``config_error`` without ``runs_dir``, a runnable ``claude_bin``, or ``job.cwd``.
-        Then ``auth_expired`` when ``claude auth status`` (``auth_check``) exits non-zero,
+        Then, for a read-only job, ``outdated_cli`` when ``claude --version`` is older than
+        :data:`READ_ONLY_MIN_VERSION`, with both versions in ``detail``: only such a job
+        needs it, so other work goes on. Then ``auth_expired`` when ``claude auth status`` (``auth_check``) exits non-zero,
         so a login that has expired costs no run. A check that cannot be run, or does not
         answer within ``auth_timeout_s``, tells nothing: preflight passes, and the run's
         own classification has the last word.
@@ -275,29 +292,51 @@ class ClaudeHeadless:
             or not Path(job.cwd).expanduser().is_dir()
         ):
             return Health(ok=False, error=_CONFIG_ERROR)
+        if job.read_only and (version := self._version(claude)) is not None:
+            if version < READ_ONLY_MIN_VERSION:
+                has, needs = (
+                    ".".join(map(str, v)) for v in (version, READ_ONLY_MIN_VERSION)
+                )
+                return Health(
+                    ok=False,
+                    error=_OUTDATED_CLI,
+                    detail=f"a read-only run needs Claude Code {needs} or later, and this is {has}: update it",
+                )
         if self.auth_check and self._login_expired(claude):
             return Health(ok=False, error=_AUTH_EXPIRED)
         return Health(ok=True)
 
     def _login_expired(self, claude: str) -> bool:
-        """Whether ``claude <auth_check>`` says the login is gone, by exiting non-zero.
+        """Whether ``claude <auth_check>`` says the login is gone, by exiting non-zero."""
+        return self._ask(claude, *self.auth_check)[0] not in (0, None)
 
-        Its output is not read, so it goes nowhere: a pipe could keep the wait going past
-        the timeout on Windows, where the child of a ``.cmd`` shim holds it open.
+    def _version(self, claude: str) -> Optional[tuple[int, ...]]:
+        """The version of ``claude``, or None when it does not say."""
+        code, said = self._ask(claude, "--version")
+        return cli_version(said) if code == 0 else None
+
+    def _ask(self, claude: str, *args: str) -> tuple[Optional[int], str]:
+        """``claude <args>``'s exit code and output; no code when it cannot be run, or does
+        not answer in ``auth_timeout_s``.
+
+        The output goes through a file: a pipe could keep the wait going past the timeout on
+        Windows, where the child of a ``.cmd`` shim holds it open.
         """
-        try:
-            done = subprocess.run(
-                [claude, *self.auth_check],
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                env=child_env(os.environ),
-                timeout=self.auth_timeout_s,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            return False
-        return done.returncode != 0
+        with tempfile.TemporaryFile() as out:
+            try:
+                done = subprocess.run(
+                    [claude, *args],
+                    stdin=subprocess.DEVNULL,
+                    stdout=out,
+                    stderr=subprocess.DEVNULL,
+                    env=child_env(os.environ),
+                    timeout=self.auth_timeout_s,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                return None, ""
+            out.seek(0)
+            return done.returncode, out.read().decode("utf-8", errors="replace")
 
     def start(self, job: Job) -> RunRecord:
         """Spawn ``job`` in a new session (``--session-id``) and return its record at once.

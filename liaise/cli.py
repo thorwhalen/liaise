@@ -1761,7 +1761,8 @@ def review_post(
     once you answer ``y``. Your answer is an approval bound to that text and that
     audience, recorded with ``--justification``. The case then moves to the verdict's
     state, and its label follows on the next tick. ``--dry-run`` judges and shows, asks
-    nothing and posts nothing. A verdict the gate diverts again exits 2.
+    nothing and posts nothing. A verdict the gate diverts again exits 2. While a hold keeps
+    the case's effects waiting nothing is posted: ``liaise unhold`` it first.
     """
     config_root = _root(root)
     global_config = load_global_config(config_root)

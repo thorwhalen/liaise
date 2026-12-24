@@ -397,11 +397,16 @@ class Hold(_Record):
 
 @dataclass(frozen=True)
 class Health(_Record):
-    """Whether a processor can take work now, and if not, until when or why."""
+    """Whether a processor can take work now, and if not, until when or why.
+
+    ``error`` is one of :data:`liaise.errors.ERROR_CLASSES`; ``detail`` says it in words
+    when there is something to do about it (which version is needed).
+    """
 
     ok: bool
     defer_until: Optional[datetime] = None
     error: Optional[str] = None
+    detail: Optional[str] = None
 
 
 @dataclass(frozen=True)

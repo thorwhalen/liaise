@@ -1,10 +1,22 @@
 """What a read-only run is started with: the tools it has are listed, and there is no shell."""
 
+import json
+from datetime import timedelta
+
 import pytest
 
-from liaise.processor import ClaudeHeadless, Job, read_only_args
+from liaise.model import Health
+from liaise.processor import (
+    READ_ONLY_MIN_VERSION,
+    ClaudeHeadless,
+    EchoProcessor,
+    Job,
+    cli_version,
+    read_only_args,
+)
 from liaise.review import ReviewPolicy
-from liaise.tests.test_review import LIB, _subject, world  # noqa: F401  (a fixture)
+from liaise.tests._fake_claude import argv_log, fake_claude
+from liaise.tests.test_review import LIB, NOW, _subject, world  # noqa: F401  (a fixture)
 
 
 def _argv(job, tmp_path, mode="fresh"):
@@ -88,3 +100,65 @@ def test_without_a_checkout_a_review_is_read_only_and_works_from_the_diff(world)
     assert job.read_only
     assert "Do not approve what the diff alone cannot settle" in job.prompt
     assert "`gh`" not in job.prompt.split("## The pull request")[1]
+
+
+# ---- a claude that is too old for them ----
+
+
+def _asked(tmp_path, *, read_only=True, **fake):
+    """What preflight says of a job, with a claude that answers as ``fake`` says."""
+    claude = fake_claude(tmp_path / "claude", **fake)
+    processor = ClaudeHeadless(claude_bin=claude, runs_dir=tmp_path / "runs")
+    job = Job("r", "c", "s", "p", str(tmp_path), "auto", 5, {}, read_only=read_only)
+    return processor.preflight(job)
+
+
+@pytest.mark.parametrize("version", ["2.1.247 (Claude Code)", "2.0.999", "1.9", "v2.1.99"])
+def test_a_read_only_run_needs_a_claude_that_knows_its_flags(tmp_path, version):
+    health = _asked(tmp_path, version=version)
+    assert (health.ok, health.error) == (False, "outdated_cli")
+    assert "2.1.248 or later" in health.detail
+    assert f"this is {version.split()[0].lstrip('v')}:" in health.detail
+    assert not (tmp_path / "runs").exists(), "nothing is started"
+
+
+@pytest.mark.parametrize("version", ["2.1.248 (Claude Code)", "2.1.1000", "2.2", "3.0.0-beta.1", "", "a build of mine"])
+def test_one_that_is_new_enough_or_does_not_say_passes(tmp_path, version):
+    assert _asked(tmp_path, version=version) == Health(ok=True)
+
+
+def test_any_other_run_is_not_asked_the_version(tmp_path):
+    assert _asked(tmp_path, read_only=False, version="1.0.0") == Health(ok=True)
+    assert json.loads(argv_log(tmp_path / "claude").read_text()) == ["auth", "status"]
+
+
+def test_an_expired_login_is_still_seen(tmp_path):
+    assert _asked(tmp_path, auth="auth_expired").error == "auth_expired"
+
+
+def test_the_version_needed_is_a_version():
+    assert cli_version(".".join(map(str, READ_ONLY_MIN_VERSION))) == READ_ONLY_MIN_VERSION
+
+
+def test_a_claude_that_is_too_old_holds_nothing_and_is_told_once_a_day(world):  # noqa: F811
+    old = Health(ok=False, error="outdated_cli", detail="it needs 2.1.248, and this is 2.0.0")
+    world.processor = EchoProcessor(health=old)
+    world.pull(7)
+    world.pull(8)
+    report = world.tick()
+    assert not world.processor.jobs and not list(world.ledger.holds())
+    assert any(old.detail in line for line in report.plan_lines)
+    told = lambda: [t for t, _, _ in world.notes if "outdated_cli" in t]  # noqa: E731
+    assert len(told()) == 1, "one for all the reviews that wait"
+
+    world.tick(NOW + timedelta(minutes=30))
+    assert len(world.processor.preflights) == 2, "asked again after an hour, not at each tick"
+    world.tick(NOW + timedelta(hours=2))
+    assert len(world.processor.preflights) == 4 and len(told()) == 1
+    world.tick(NOW + timedelta(hours=26))
+    assert len(told()) == 2
+
+    world.processor = EchoProcessor()
+    for hours in (28, 29, 30):  # one run at a time
+        world.tick(NOW + timedelta(hours=hours))
+    assert len(world.processor.jobs) == 2, "nothing was used up while they waited"

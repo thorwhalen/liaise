@@ -309,6 +309,10 @@ _NEEDS_HUMAN = "needs_human"
 _QUOTA_EXHAUSTED = "quota_exhausted"
 _TIMED_OUT = "timed_out"
 _WORKSPACE_CONFLICT = "workspace_conflict"
+#: The ``event`` of the note a case gets when preflight says what there is to do.
+PREFLIGHT_FAILED = "preflight-failed"
+#: How often the operator is told the same thing preflight says, over all cases.
+PREFLIGHT_TOLD_EVERY = timedelta(days=1)
 _REPLY_KIND = "reply"
 
 #: ``(subject, *, lock_dir, sessions_dir, own_pids) -> SharedCheckout | None``: the
@@ -3086,12 +3090,38 @@ class _Tick:
             if health.defer_until is not None:
                 self._defer(case.id, health.defer_until)
             return
-        self.say(f"{label}: preflight: {health.error}")
+        why = f" ({health.detail})" if health.detail else ""
+        self.say(f"{label}: preflight: {health.error}{why}")
         defer = health.defer_until
         if defer is None and health.error in ERROR_ACTIONS:
             defer = defer_for_error(health.error, now=self.now)
+        told = health.detail is not None and self._told_of_preflight(health)
+        if health.detail is not None and not told:
+            self._entry(
+                case.id,
+                "note",
+                text=health.detail,
+                detail={"event": PREFLIGHT_FAILED, "error": health.error},
+            )
         self._apply_error(
-            subject, case.id, health.error, source="preflight", defer=defer
+            subject,
+            case.id,
+            health.error,
+            source="preflight",
+            defer=defer,
+            notify_operator=not told,
+        )
+
+    def _told_of_preflight(self, health: Any) -> bool:
+        """Whether a case has this same answer of preflight from the last day, so the operator heard."""
+        return any(
+            entry.kind == "note"
+            and entry.detail.get("event") == PREFLIGHT_FAILED
+            and entry.detail.get("error") == health.error
+            and entry.text == health.detail
+            and self.now - entry.at < PREFLIGHT_TOLD_EVERY
+            for case in self.ledger.cases()
+            for entry in case.entries
         )
 
     def _start_failed(
