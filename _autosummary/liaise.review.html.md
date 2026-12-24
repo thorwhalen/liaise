@@ -370,12 +370,14 @@ ValueError: the review result is not valid: verdict 'maybe' is not one of: appro
 * **Return type:**
   [`Review`](#liaise.review.Review)
 
-### liaise.review.post_verdict(subject, case, review, \*, head_sha, ledger, github, now, provenance, registry=None, outbound_filters=(<function outside_a_case>, <function outbound_policy>, <function writing_card>, <function deslop>, <function notify_recipient>), fingerprint_key=None, dry_run=False, actor='liaise', approval=None, stale_head=None)
+### liaise.review.post_verdict(subject, case, review, \*, head_sha, ledger, github, now, provenance, registry=None, outbound_filters=(<function outside_a_case>, <function outbound_policy>, <function writing_card>, <function deslop>, <function notify_recipient>), fingerprint_key=None, dry_run=False, actor='liaise', approval=None, stale_head=None, waits_for=None)
 
 Put `review`’s body through the gate and, when it passes, post it as a pull-request review.
 
 `stale_head` is the pull request’s current head when `head_sha` is no longer it:
 the body then says so and goes out as a `COMMENT`, never as the verdict’s event.
+`waits_for` is the hold that keeps this case’s effects waiting, if there is one: the
+verdict is then kept as a draft, whatever the gate says.
 
 The message goes to the case’s reporter on the pull request, with `purpose`
 `review`; the audience is asked of the channel now. A verdict the gate holds back
@@ -415,7 +417,8 @@ The draft is one of [`review_drafts()`](#liaise.review.review_drafts). Its summa
 from the case’s `review` entry for the draft’s head commit, so what is posted is
 what the reviewer wrote, and the audience is asked of the channel now. A draft of a
 commit that is no longer the pull request’s head raises `ValueError`, posting
-nothing: the next tick prunes it and reviews the new head.
+nothing: the next tick prunes it and reviews the new head. So does a hold that keeps
+the case’s effects waiting: it is lifted first.
 
 `approve_shown` is how a caller that shows the operator a decision and asks them
 releases it, as `liaise case send-draft` does: the verdict is judged once as it

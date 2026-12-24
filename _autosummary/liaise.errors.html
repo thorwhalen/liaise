@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -435,6 +435,9 @@ the tick consults it and decides nothing about error classes on its own.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.errors.DFLT_QUOTA_DEFER" title="liaise.errors.DFLT_QUOTA_DEFER"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_QUOTA_DEFER</span></code></a></p></td>
 <td><p>Fallbacks and caps for deferrals, named rather than inlined.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.errors.QUOTA_DEFER_CAP" title="liaise.errors.QUOTA_DEFER_CAP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QUOTA_DEFER_CAP</span></code></a></p></td>
+<td><p>a reset further away than this is no reset.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -454,7 +457,7 @@ the tick consults it and decides nothing about error classes on its own.</p>
 <td><p>Read stream-JSON lines: the final <code class="code docutils literal notranslate"><span class="pre">result</span></code> event, the last rate-limit info, retry errors.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#liaise.errors.reset_time" title="liaise.errors.reset_time"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reset_time</span></code></a>(rate_limit)</p></td>
-<td><p>When a rejected quota resets, from <code class="code docutils literal notranslate"><span class="pre">rate_limit_info.resets_at</span></code> (epoch or ISO), if given.</p></td>
+<td><p>When a rejected quota resets (epoch or ISO), if the run's <code class="code docutils literal notranslate"><span class="pre">rate_limit_info</span></code> says.</p></td>
 </tr>
 </tbody>
 </table>
@@ -486,6 +489,17 @@ the tick consults it and decides nothing about error classes on its own.</p>
 case dispatchable again (its session id stays, so the next dispatch resumes).
 <code class="code docutils literal notranslate"><span class="pre">counts</span></code> is whether the run counts against the daily dispatch cap.</p>
 <dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="liaise.errors.QUOTA_DEFER_CAP">
+<span class="sig-prename descclassname"><span class="pre">liaise.errors.</span></span><span class="sig-name descname"><span class="pre">QUOTA_DEFER_CAP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">datetime.timedelta(days=8)</span></span><a class="headerlink" href="#liaise.errors.QUOTA_DEFER_CAP" title="Link to this definition">#</a></dt>
+<dd><p>a reset further away than this is no reset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The longest usage window is a week</p>
+</dd>
 </dl>
 </dd></dl>
 
@@ -525,6 +539,9 @@ case dispatchable again (its session id stays, so the next dispatch resumes).
 <dt class="sig sig-object py" id="liaise.errors.defer_until">
 <span class="sig-prename descclassname"><span class="pre">liaise.errors.</span></span><span class="sig-name descname"><span class="pre">defer_until</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attempt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/errors.html#defer_until"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.errors.defer_until" title="Link to this definition">#</a></dt>
 <dd><p>When a case whose run ended in <code class="code docutils literal notranslate"><span class="pre">error</span></code> may be dispatched again, or None for no deferral.</p>
+<p>A quota waits for its reset. One that is not known, already past, or further away than
+<a class="reference internal" href="#liaise.errors.QUOTA_DEFER_CAP" title="liaise.errors.QUOTA_DEFER_CAP"><code class="xref py py-data docutils literal notranslate"><span class="pre">QUOTA_DEFER_CAP</span></code></a> waits <a class="reference internal" href="#liaise.errors.DFLT_QUOTA_DEFER" title="liaise.errors.DFLT_QUOTA_DEFER"><code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_QUOTA_DEFER</span></code></a> instead: a wrong time neither
+means a retry on every tick nor parks a case for good.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">datetime</span></code></a>]</span></p>
@@ -548,7 +565,9 @@ by a kill must still yield whatever came before it.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="liaise.errors.reset_time">
 <span class="sig-prename descclassname"><span class="pre">liaise.errors.</span></span><span class="sig-name descname"><span class="pre">reset_time</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/errors.html#reset_time"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.errors.reset_time" title="Link to this definition">#</a></dt>
-<dd><p>When a rejected quota resets, from <code class="code docutils literal notranslate"><span class="pre">rate_limit_info.resets_at</span></code> (epoch or ISO), if given.</p>
+<dd><p>When a rejected quota resets (epoch or ISO), if the run’s <code class="code docutils literal notranslate"><span class="pre">rate_limit_info</span></code> says.</p>
+<p>Claude Code writes <code class="code docutils literal notranslate"><span class="pre">resetsAt</span></code>; <code class="code docutils literal notranslate"><span class="pre">resets_at</span></code> is read too. The reset of a window that is
+not the one that refused the run (its <code class="code docutils literal notranslate"><span class="pre">status</span></code> is not <code class="code docutils literal notranslate"><span class="pre">rejected</span></code>) is None.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.datetime" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">datetime</span></code></a>]</span></p>
@@ -607,6 +626,7 @@ by a kill must still yield whatever came before it.</p>
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.DFLT_QUOTA_DEFER"><code class="docutils literal notranslate"><span class="pre">DFLT_QUOTA_DEFER</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.ErrorAction"><code class="docutils literal notranslate"><span class="pre">ErrorAction</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.QUOTA_DEFER_CAP"><code class="docutils literal notranslate"><span class="pre">QUOTA_DEFER_CAP</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.StreamSummary"><code class="docutils literal notranslate"><span class="pre">StreamSummary</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.classify"><code class="docutils literal notranslate"><span class="pre">classify()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.errors.classify_delivery_failure"><code class="docutils literal notranslate"><span class="pre">classify_delivery_failure()</span></code></a></li>

@@ -53,6 +53,7 @@ Everything goes through a [`Ledger`](liaise.ledger.html.md#liaise.ledger.Ledger)
 | [`blocking_hold`](#liaise.holds.blocking_hold)(ledger, scopes, \*, for_)            | The most specific hold on one of `scopes` that stops `for_`, or None.                                                                                              |
 | [`canonical_scope`](#liaise.holds.canonical_scope)(scope)                             | `scope` as holds are stored and matched: validated, a checkout path resolved, and a repository lower-cased, since GitHub's names ignore case as its references do. |
 | [`hold`](#liaise.holds.hold)(ledger, scope, \*[, mode, reason, ...])       | Put a `mode` hold on `scope`, replacing any hold already there, and return it.                                                                                     |
+| [`hold_kinds`](#liaise.holds.hold_kinds)(scopes)                                 | The kinds of hold `scopes` are (`subject hold`), as a notification may name them.                                                                                  |
 | [`parse_scope`](#liaise.holds.parse_scope)(scope)                                 | `(kind, value)` for a hold scope; the value is None for `global` and `processor`.                                                                                  |
 | [`release_auto_holds`](#liaise.holds.release_auto_holds)(ledger, scope)                  | Lift the tick's own hold on `scope` and return what was lifted; an operator's stays.                                                                               |
 | [`scopes_for`](#liaise.holds.scopes_for)(\*[, subject, person, repo, ...])       | The scopes a piece of work falls under, most specific first and `global` last.                                                                                     |
@@ -166,6 +167,15 @@ mode outside `HOLD_MODES`.
 
 * **Return type:**
   [`Hold`](liaise.model.html.md#liaise.model.Hold)
+
+### liaise.holds.hold_kinds(scopes)
+
+The kinds of hold `scopes` are (`subject hold`), as a notification may name them.
+
+Never a scope’s value, which for a `checkout:` hold is a local path.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### liaise.holds.parse_scope(scope)
 

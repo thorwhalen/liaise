@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="_static/documentation_options.js?v=449df4d2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -605,9 +605,9 @@
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">quota_exhausted</span></code></p></td>
 <td><p>the account’s usage limit is reached</p></td>
-<td><p>back to <code class="docutils literal notranslate"><span class="pre">intake</span></code> until the quota resets</p></td>
+<td><p>back to <code class="docutils literal notranslate"><span class="pre">intake</span></code> until the quota resets (30 minutes when the run does not say when)</p></td>
 <td><p>none</p></td>
-<td><p>once per reset</p></td>
+<td><p>once per reset, or each time when the run does not say when</p></td>
 <td><p>no</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rate_limited</span></code></p></td>
@@ -653,7 +653,7 @@
 <td><p>yes</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">needs_human</span></code></p></td>
-<td><p>no valid outcomes, or denied permissions</p></td>
+<td><p>no valid outcomes (for a review, no valid verdict), or a failed run that was denied permissions</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">needs-owner</span></code></p></td>
 <td><p>none</p></td>
 <td><p>yes</p></td>
@@ -687,7 +687,7 @@
 <tr class="row-odd"><th class="head"><p>Mode</p></th>
 <th class="head"><p>New runs</p></th>
 <th class="head"><p>Runs in flight</p></th>
-<th class="head"><p>Their effects (messages, deploys)</p></th>
+<th class="head"><p>Their effects (messages, reviews, merges, deploys)</p></th>
 </tr>
 </thead>
 <tbody>
@@ -716,7 +716,7 @@
 <span class="n">liaise</span> <span class="n">unhold</span> <span class="n">subject</span><span class="p">:</span><span class="n">example</span><span class="o">-</span><span class="n">app</span>
 </pre></div>
 </div>
-<p>Notifications to you always go out, whatever the mode. A case whose effects waited goes to <code class="docutils literal notranslate"><span class="pre">needs-owner</span></code>, and its drafts stay for you: unhold does not send them. <code class="docutils literal notranslate"><span class="pre">liaise</span></code> also holds scopes itself, recorded as set by <code class="docutils literal notranslate"><span class="pre">auto:&lt;class&gt;</span></code>: <code class="docutils literal notranslate"><span class="pre">processor</span></code> after <code class="docutils literal notranslate"><span class="pre">config_error</span></code> or <code class="docutils literal notranslate"><span class="pre">auth_expired</span></code>, and <code class="docutils literal notranslate"><span class="pre">effect:deploy</span></code> after <code class="docutils literal notranslate"><span class="pre">effect_blocked</span></code>. It lifts its own <code class="docutils literal notranslate"><span class="pre">processor</span></code> hold once preflight passes again, probing every 30 minutes; <code class="docutils literal notranslate"><span class="pre">effect:deploy</span></code> stays until you unhold it. It never replaces or lifts a hold you set.</p>
+<p>Notifications to you always go out, whatever the mode. A case whose effects waited goes to <code class="docutils literal notranslate"><span class="pre">needs-owner</span></code>, and its drafts stay for you: unhold does not send them. A review’s verdict waits as a draft too, its pull request staying <code class="docutils literal notranslate"><span class="pre">pr-reviewing</span></code>; a merge just waits, and happens on a tick after the unhold. <code class="docutils literal notranslate"><span class="pre">liaise</span></code> also holds scopes itself, recorded as set by <code class="docutils literal notranslate"><span class="pre">auto:&lt;class&gt;</span></code>: <code class="docutils literal notranslate"><span class="pre">processor</span></code> after <code class="docutils literal notranslate"><span class="pre">config_error</span></code> or <code class="docutils literal notranslate"><span class="pre">auth_expired</span></code>, and <code class="docutils literal notranslate"><span class="pre">effect:deploy</span></code> after <code class="docutils literal notranslate"><span class="pre">effect_blocked</span></code>. It lifts its own <code class="docutils literal notranslate"><span class="pre">processor</span></code> hold once preflight passes again, probing every 30 minutes; <code class="docutils literal notranslate"><span class="pre">effect:deploy</span></code> stays until you unhold it. It never replaces or lifts a hold you set.</p>
 </section>
 <section id="the-workspace">
 <h3>The workspace<a class="headerlink" href="#the-workspace" title="Link to this heading">#</a></h3>
@@ -799,7 +799,7 @@
 </table>
 </div>
 <p><strong>What you see.</strong> A notification per review (<code class="docutils literal notranslate"><span class="pre">example-app-3</span> <span class="pre">reviewed</span></code>, with the verdict and whether the reviewer left a note for you), one per merge, and one per merge that failed; never the text. <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">show</span> <span class="pre">example/app</span> <span class="pre">7</span></code> prints each review of the pull request with its findings and the note for you, then the case. The verdict goes through the outbound gate like every message, so with the defaults (draft reply mode, and the tainted-run rule on a public repository) it waits for you as a draft, the pull request stays <code class="docutils literal notranslate"><span class="pre">pr-reviewing</span></code>, and <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">post</span> <span class="pre">example/app</span> <span class="pre">7</span></code> posts it once you have read it at a terminal; <code class="docutils literal notranslate"><span class="pre">reply_modes</span> <span class="pre">=</span> <span class="pre">{</span> <span class="pre">pat</span> <span class="pre">=</span> <span class="pre">&quot;direct&quot;</span> <span class="pre">}</span></code> and <code class="docutils literal notranslate"><span class="pre">tainted_runs</span> <span class="pre">=</span> <span class="pre">&quot;send&quot;</span></code> let verdicts on a trusted partner’s pull requests post by themselves. A review that crashed or timed out, or could not start (a brief that cannot be read), is yours (<code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">show</span></code> has it), told once, and that commit is not reviewed again; a rate limit or an outage retries, without counting.</p>
-<p><strong>Merging.</strong> With <code class="docutils literal notranslate"><span class="pre">merge</span> <span class="pre">=</span> <span class="pre">&quot;squash&quot;</span></code>, a pull request is merged on a later tick, once all of these hold: the review of its current head commit said <code class="docutils literal notranslate"><span class="pre">approve</span></code> (the label alone never merges: <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">case</span> <span class="pre">set-state</span> <span class="pre">...</span> <span class="pre">pr-approved</span></code> moves the label, not the verdict), at least one check ran and every one concluded success (a repository with no checks at all must say <code class="docutils literal notranslate"><span class="pre">require_checks</span> <span class="pre">=</span> <span class="pre">false</span></code>; a stale, pending or failed check blocks), it is not a draft, GitHub finds it mergeable, <code class="docutils literal notranslate"><span class="pre">veto_minutes</span></code> have passed since the approval was <em>posted</em> (a verdict held as a draft for hours starts its window when you post it), and <code class="docutils literal notranslate"><span class="pre">liaise:hold</span></code> is not on it. The merge is bound to that commit, so a push in between fails it rather than merging what was not reviewed. A merge that fails is a notification, recorded on the case, and not retried for that commit.</p>
+<p><strong>Merging.</strong> With <code class="docutils literal notranslate"><span class="pre">merge</span> <span class="pre">=</span> <span class="pre">&quot;squash&quot;</span></code>, a pull request is merged on a later tick, once all of these hold: the review of its current head commit said <code class="docutils literal notranslate"><span class="pre">approve</span></code> (the label alone never merges: <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">case</span> <span class="pre">set-state</span> <span class="pre">...</span> <span class="pre">pr-approved</span></code> moves the label, not the verdict), at least one check ran and every one concluded success (a repository with no checks at all must say <code class="docutils literal notranslate"><span class="pre">require_checks</span> <span class="pre">=</span> <span class="pre">false</span></code>; a stale, pending or failed check blocks), it is not a draft, GitHub finds it mergeable, <code class="docutils literal notranslate"><span class="pre">veto_minutes</span></code> have passed since the approval was <em>posted</em> (a verdict held as a draft for hours starts its window when you post it), <code class="docutils literal notranslate"><span class="pre">liaise:hold</span></code> is not on it, and no <code class="docutils literal notranslate"><span class="pre">block</span></code> or <code class="docutils literal notranslate"><span class="pre">cancel</span></code> hold applies. The merge is bound to that commit, so a push in between fails it rather than merging what was not reviewed. A merge that fails is a notification, recorded on the case, and not retried for that commit.</p>
 </section>
 </section>
 <section id="commands">
@@ -821,7 +821,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">hook</span> <span class="pre">install</span> <span class="pre">|</span> <span class="pre">uninstall</span> <span class="pre">|</span> <span class="pre">status</span> <span class="pre">[--settings</span> <span class="pre">FILE]</span></code>: add or remove a Claude Code PreToolUse hook and a PostToolUse hook (<code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">vet</span> <span class="pre">--hook</span></code>) in <code class="docutils literal notranslate"><span class="pre">~/.claude/settings.json</span></code>. They vet every <code class="docutils literal notranslate"><span class="pre">gh</span></code> or <code class="docutils literal notranslate"><span class="pre">correspond</span></code> write a session makes: a block is denied and anything for you is asked, with the reasons. The hook never answers allow, so your own permission rules still decide the rest. What it cannot read is asked, and a yes to an ask is recorded as an override. Installing is your choice, per machine.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">list</span> <span class="pre">[--subject</span> <span class="pre">SLUG]</span></code>: each reviewed subject’s open pull requests by its partners, with their review state, checks and head commit. It reads GitHub and changes nothing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">show</span> <span class="pre">REPO</span> <span class="pre">NUMBER</span></code>: every review of one pull request (verdict, summary, findings, the note for you), the verdicts held for you, then its case. It changes nothing.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">post</span> <span class="pre">REPO</span> <span class="pre">NUMBER</span> <span class="pre">[--justification</span> <span class="pre">TEXT]</span> <span class="pre">[--dry-run]</span></code>: post a verdict the gate held for you, once you confirm it at a terminal; the case moves to the verdict’s state. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> shows and asks nothing.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">review</span> <span class="pre">post</span> <span class="pre">REPO</span> <span class="pre">NUMBER</span> <span class="pre">[--justification</span> <span class="pre">TEXT]</span> <span class="pre">[--dry-run]</span></code>: post a verdict the gate held for you, once you confirm it at a terminal; the case moves to the verdict’s state. It refuses while a hold keeps the verdict waiting. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> shows and asks nothing.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">subject</span> <span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">subject</span> <span class="pre">show</span> <span class="pre">SLUG</span></code>: each subject as <code class="docutils literal notranslate"><span class="pre">liaise</span></code> reads it, defaults applied, with any binding that could never match.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">chat</span> <span class="pre">run</span> <span class="pre">SLUG</span> <span class="pre">[--once]</span> <span class="pre">[--dry-run]</span></code>: run a chat subject (see <a class="reference internal" href="#the-chat-loop">The chat loop</a>) until interrupted; <code class="docutils literal notranslate"><span class="pre">--once</span></code> makes one pass. <code class="docutils literal notranslate"><span class="pre">--dry-run</span></code> posts nothing and logs what it would post.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">chat</span> <span class="pre">log</span> <span class="pre">SLUG</span> <span class="pre">[--last</span> <span class="pre">N]</span> <span class="pre">[--kind</span> <span class="pre">KIND...]</span> <span class="pre">[--json]</span></code> and <code class="docutils literal notranslate"><span class="pre">liaise</span> <span class="pre">chat</span> <span class="pre">show</span> <span class="pre">SLUG</span></code>: a chat subject’s audit log, and the subject as <code class="docutils literal notranslate"><span class="pre">liaise</span></code> reads it. They change nothing.</p></li>
@@ -886,7 +886,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 04:50 UTC from <a href="https://github.com/thorwhalen/liaise/commit/e096c47640c6a6ca51c9d89c4328f6d7dad9aa60">e096c47</a> (main) · liaise 0.1.32 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 07:00 UTC from <a href="https://github.com/thorwhalen/liaise/commit/301d83df35e9b8acaeae8fe628df9a03cb2bcd72">301d83d</a> (main) · liaise 0.1.33 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

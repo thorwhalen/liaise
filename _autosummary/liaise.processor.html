@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -584,7 +584,9 @@ and only the request is recorded.</p>
 <span class="sig-name descname"><span class="pre">collect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timed_out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">persist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/processor.html#ClaudeHeadless.collect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.processor.ClaudeHeadless.collect" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">run</span></code>’s result, or None while it is running. Never raises on a bad stream.</p>
 <p>The outcomes are the last <code class="docutils literal notranslate"><span class="pre">result</span></code> event’s <code class="docutils literal notranslate"><span class="pre">structured_output.outcomes</span></code>; if
-any of them is malformed the run has no outcomes. The error class comes from
+any of them is malformed the run has no outcomes. A structured output of another
+shape (a review’s verdict) is not judged here: it is handed on in <code class="docutils literal notranslate"><span class="pre">structured</span></code>
+for whoever asked for that shape. The error class comes from
 <a class="reference internal" href="liaise.errors.html#liaise.errors.classify" title="liaise.errors.classify"><code class="xref py py-func docutils literal notranslate"><span class="pre">liaise.errors.classify()</span></code></a>, given <code class="docutils literal notranslate"><span class="pre">stderr.log</span></code> and <code class="docutils literal notranslate"><span class="pre">timed_out</span></code> (which the
 tick sets for a run it cancelled for passing its wall clock). <code class="docutils literal notranslate"><span class="pre">persist</span></code> is as
 for <a class="reference internal" href="#liaise.processor.ClaudeHeadless.status" title="liaise.processor.ClaudeHeadless.status"><code class="xref py py-meth docutils literal notranslate"><span class="pre">status()</span></code></a>. A run whose id names another case’s record is <code class="docutils literal notranslate"><span class="pre">config_error</span></code>,

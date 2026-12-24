@@ -116,7 +116,9 @@ and only the request is recorded.
 `run`’s result, or None while it is running. Never raises on a bad stream.
 
 The outcomes are the last `result` event’s `structured_output.outcomes`; if
-any of them is malformed the run has no outcomes. The error class comes from
+any of them is malformed the run has no outcomes. A structured output of another
+shape (a review’s verdict) is not judged here: it is handed on in `structured`
+for whoever asked for that shape. The error class comes from
 [`liaise.errors.classify()`](liaise.errors.html.md#liaise.errors.classify), given `stderr.log` and `timed_out` (which the
 tick sets for a run it cancelled for passing its wall clock). `persist` is as
 for [`status()`](#liaise.processor.ClaudeHeadless.status). A run whose id names another case’s record is `config_error`,

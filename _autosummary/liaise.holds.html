@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -489,16 +489,19 @@ holds apply it gets the most specific one, the narrowest reason there is.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#liaise.holds.hold" title="liaise.holds.hold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hold</span></code></a>(ledger, scope, *[, mode, reason, ...])</p></td>
 <td><p>Put a <code class="docutils literal notranslate"><span class="pre">mode</span></code> hold on <code class="docutils literal notranslate"><span class="pre">scope</span></code>, replacing any hold already there, and return it.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.holds.parse_scope" title="liaise.holds.parse_scope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_scope</span></code></a>(scope)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.holds.hold_kinds" title="liaise.holds.hold_kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hold_kinds</span></code></a>(scopes)</p></td>
+<td><p>The kinds of hold <code class="docutils literal notranslate"><span class="pre">scopes</span></code> are (<code class="docutils literal notranslate"><span class="pre">subject</span> <span class="pre">hold</span></code>), as a notification may name them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.holds.parse_scope" title="liaise.holds.parse_scope"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_scope</span></code></a>(scope)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(kind,</span> <span class="pre">value)</span></code> for a hold scope; the value is None for <code class="docutils literal notranslate"><span class="pre">global</span></code> and <code class="docutils literal notranslate"><span class="pre">processor</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.holds.release_auto_holds" title="liaise.holds.release_auto_holds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">release_auto_holds</span></code></a>(ledger, scope)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.holds.release_auto_holds" title="liaise.holds.release_auto_holds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">release_auto_holds</span></code></a>(ledger, scope)</p></td>
 <td><p>Lift the tick's own hold on <code class="docutils literal notranslate"><span class="pre">scope</span></code> and return what was lifted; an operator's stays.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.holds.scopes_for" title="liaise.holds.scopes_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scopes_for</span></code></a>(*[, subject, person, repo, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#liaise.holds.scopes_for" title="liaise.holds.scopes_for"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scopes_for</span></code></a>(*[, subject, person, repo, ...])</p></td>
 <td><p>The scopes a piece of work falls under, most specific first and <code class="docutils literal notranslate"><span class="pre">global</span></code> last.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#liaise.holds.unhold" title="liaise.holds.unhold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unhold</span></code></a>(ledger, scope)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#liaise.holds.unhold" title="liaise.holds.unhold"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unhold</span></code></a>(ledger, scope)</p></td>
 <td><p>Lift the hold on <code class="docutils literal notranslate"><span class="pre">scope</span></code>, whoever set it; True when there was one.</p></td>
 </tr>
 </tbody>
@@ -654,6 +657,18 @@ mode outside <code class="docutils literal notranslate"><span class="pre">HOLD_M
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="liaise.holds.hold_kinds">
+<span class="sig-prename descclassname"><span class="pre">liaise.holds.</span></span><span class="sig-name descname"><span class="pre">hold_kinds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scopes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/holds.html#hold_kinds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.holds.hold_kinds" title="Link to this definition">#</a></dt>
+<dd><p>The kinds of hold <code class="docutils literal notranslate"><span class="pre">scopes</span></code> are (<code class="docutils literal notranslate"><span class="pre">subject</span> <span class="pre">hold</span></code>), as a notification may name them.</p>
+<p>Never a scope’s value, which for a <code class="docutils literal notranslate"><span class="pre">checkout:</span></code> hold is a local path.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="liaise.holds.parse_scope">
 <span class="sig-prename descclassname"><span class="pre">liaise.holds.</span></span><span class="sig-name descname"><span class="pre">parse_scope</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/liaise/holds.html#parse_scope"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#liaise.holds.parse_scope" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">(kind,</span> <span class="pre">value)</span></code> for a hold scope; the value is None for <code class="docutils literal notranslate"><span class="pre">global</span></code> and <code class="docutils literal notranslate"><span class="pre">processor</span></code>.</p>
@@ -779,6 +794,7 @@ effect the processor has no part in), plus <code class="docutils literal notrans
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.blocking_hold"><code class="docutils literal notranslate"><span class="pre">blocking_hold()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.canonical_scope"><code class="docutils literal notranslate"><span class="pre">canonical_scope()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.hold"><code class="docutils literal notranslate"><span class="pre">hold()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.hold_kinds"><code class="docutils literal notranslate"><span class="pre">hold_kinds()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.parse_scope"><code class="docutils literal notranslate"><span class="pre">parse_scope()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.release_auto_holds"><code class="docutils literal notranslate"><span class="pre">release_auto_holds()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#liaise.holds.scopes_for"><code class="docutils literal notranslate"><span class="pre">scopes_for()</span></code></a></li>

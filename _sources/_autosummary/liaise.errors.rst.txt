@@ -9,6 +9,7 @@ liaise.errors
    .. autosummary::
    
       DFLT_QUOTA_DEFER
+      QUOTA_DEFER_CAP
    
    .. rubric:: Functions
 

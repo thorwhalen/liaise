@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -804,6 +804,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.detect</span><span class="w"> </span><span class="kn">import</span> <span class="n">key_source</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERROR_ACTIONS</span><span class="p">,</span> <span class="n">classify_delivery_failure</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">defer_until</span> <span class="k">as</span> <span class="n">defer_for_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">reset_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.gate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DELAY</span><span class="p">,</span>
     <span class="n">DFLT_OUTBOUND_FILTERS</span><span class="p">,</span>
@@ -816,6 +817,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">AUTO_SET_BY_PREFIX</span><span class="p">,</span>
     <span class="n">auto_hold</span><span class="p">,</span>
     <span class="n">blocking_hold</span><span class="p">,</span>
+    <span class="n">hold_kinds</span><span class="p">,</span>
     <span class="n">release_auto_holds</span><span class="p">,</span>
     <span class="n">scopes_for</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1193,15 +1195,6 @@ window.runMermaid = runMermaid;</script>
     <span class="n">marks</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">case</span><span class="o">.</span><span class="n">entries</span> <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"run"</span><span class="p">]</span>
     <span class="n">states</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span><span class="o">.</span><span class="n">detail</span><span class="p">[</span><span class="s2">"closed"</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">marks</span> <span class="k">if</span> <span class="s2">"closed"</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">detail</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">states</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">states</span> <span class="k">else</span> <span class="kc">None</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_hold_kinds</span><span class="p">(</span><span class="n">scopes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The kinds of hold ``scopes`` are (``subject hold``), as a notification may name them.</span>
-
-<span class="sd">    Never a scope's value, which for a ``checkout:`` hold is a local path.</span>
-<span class="sd">    """</span>
-    <span class="n">kinds</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">scope</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s1">':'</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> hold"</span> <span class="k">for</span> <span class="n">scope</span> <span class="ow">in</span> <span class="n">scopes</span><span class="p">)</span>
-    <span class="k">return</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">kinds</span><span class="p">))</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_auto</span><span class="p">(</span><span class="n">found</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Hold</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -2264,7 +2257,8 @@ window.runMermaid = runMermaid;</script>
             <span class="n">defer</span> <span class="o">=</span> <span class="n">defer_for_error</span><span class="p">(</span>
                 <span class="n">error</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">now</span><span class="p">,</span> <span class="n">attempt</span><span class="o">=</span><span class="n">attempt</span><span class="p">,</span> <span class="n">rate_limit</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">rate_limit</span>
             <span class="p">)</span>
-        <span class="n">quota_notified</span> <span class="o">=</span> <span class="n">error</span> <span class="o">==</span> <span class="n">_QUOTA_EXHAUSTED</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quota_notified</span><span class="p">(</span><span class="n">defer</span><span class="p">)</span>
+        <span class="n">reset</span> <span class="o">=</span> <span class="n">reset_time</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rate_limit</span><span class="p">)</span> <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="n">_QUOTA_EXHAUSTED</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">quota_notified</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_quota_notified</span><span class="p">(</span><span class="n">reset</span><span class="p">)</span>
         <span class="n">detail</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"event"</span><span class="p">:</span> <span class="n">RUN_COLLECTED</span><span class="p">,</span>
             <span class="s2">"run_id"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span>
@@ -2273,6 +2267,8 @@ window.runMermaid = runMermaid;</script>
         <span class="p">}</span>
         <span class="k">if</span> <span class="n">defer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">detail</span><span class="p">[</span><span class="s2">"defer_until"</span><span class="p">]</span> <span class="o">=</span> <span class="n">defer</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">reset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">detail</span><span class="p">[</span><span class="s2">"quota_resets_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">reset</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_entry</span><span class="p">(</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="n">detail</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">say</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"  run </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">): collected, "</span>
@@ -2306,7 +2302,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
             <span class="n">entry</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"run"</span>
             <span class="ow">and</span> <span class="n">entry</span><span class="o">.</span><span class="n">detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="o">==</span> <span class="n">_QUOTA_EXHAUSTED</span>
-            <span class="ow">and</span> <span class="n">entry</span><span class="o">.</span><span class="n">detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"defer_until"</span><span class="p">)</span> <span class="o">==</span> <span class="n">stamp</span>
+            <span class="ow">and</span> <span class="n">entry</span><span class="o">.</span><span class="n">detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"quota_resets_at"</span><span class="p">)</span> <span class="o">==</span> <span class="n">stamp</span>
             <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">ledger</span><span class="o">.</span><span class="n">cases</span><span class="p">()</span>
             <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">case</span><span class="o">.</span><span class="n">entries</span>
         <span class="p">)</span>
@@ -2481,7 +2477,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">NOTICE_EFFECTS_HELD</span><span class="p">,</span>
                 <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="o">.</span><span class="n">slug</span><span class="p">,</span>
                 <span class="n">case_ids</span><span class="o">=</span><span class="p">(</span><span class="n">case_id</span><span class="p">,),</span>
-                <span class="n">cause</span><span class="o">=</span><span class="n">_hold_kinds</span><span class="p">(</span><span class="n">held</span><span class="p">),</span>
+                <span class="n">cause</span><span class="o">=</span><span class="n">hold_kinds</span><span class="p">(</span><span class="n">held</span><span class="p">),</span>
             <span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">final</span><span class="p">,</span> <span class="n">_DeliveryGroup</span><span class="p">):</span>
             <span class="k">pass</span>  <span class="c1"># its deploy decides the state</span>
@@ -2928,7 +2924,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">NOTICE_EFFECTS_HELD</span><span class="p">,</span>
                     <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="o">.</span><span class="n">slug</span><span class="p">,</span>
                     <span class="n">case_ids</span><span class="o">=</span><span class="p">(</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="p">,),</span>
-                    <span class="n">cause</span><span class="o">=</span><span class="n">_hold_kinds</span><span class="p">((</span><span class="n">hold</span><span class="o">.</span><span class="n">scope</span><span class="p">,)),</span>
+                    <span class="n">cause</span><span class="o">=</span><span class="n">hold_kinds</span><span class="p">((</span><span class="n">hold</span><span class="o">.</span><span class="n">scope</span><span class="p">,)),</span>
                 <span class="p">)</span>
             <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">action</span><span class="p">,</span> <span class="n">StoreDraft</span><span class="p">):</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_add_draft</span><span class="p">(</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">action</span><span class="o">.</span><span class="n">draft</span><span class="p">,</span> <span class="s2">"outcome"</span><span class="p">:</span> <span class="n">purpose</span><span class="p">})</span>

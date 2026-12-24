@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1178,7 +1178,9 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""``run``'s result, or None while it is running. Never raises on a bad stream.</span>
 
 <span class="sd">        The outcomes are the last ``result`` event's ``structured_output.outcomes``; if</span>
-<span class="sd">        any of them is malformed the run has no outcomes. The error class comes from</span>
+<span class="sd">        any of them is malformed the run has no outcomes. A structured output of another</span>
+<span class="sd">        shape (a review's verdict) is not judged here: it is handed on in ``structured``</span>
+<span class="sd">        for whoever asked for that shape. The error class comes from</span>
 <span class="sd">        :func:`liaise.errors.classify`, given ``stderr.log`` and ``timed_out`` (which the</span>
 <span class="sd">        tick sets for a run it cancelled for passing its wall clock). ``persist`` is as</span>
 <span class="sd">        for :meth:`status`. A run whose id names another case's record is ``config_error``,</span>
@@ -1601,6 +1603,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">result</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">result</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="n">structured</span> <span class="o">=</span> <span class="n">_structured_output</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
     <span class="n">outcomes</span> <span class="o">=</span> <span class="n">_valid_outcomes</span><span class="p">(</span><span class="n">structured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"outcomes"</span><span class="p">))</span>
+    <span class="n">other_shape</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">structured</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"outcomes"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">structured</span>
     <span class="k">return</span> <span class="n">RunResult</span><span class="p">(</span>
         <span class="n">run_id</span><span class="o">=</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span>
         <span class="n">outcomes</span><span class="o">=</span><span class="n">outcomes</span> <span class="ow">or</span> <span class="p">(),</span>
@@ -1611,10 +1614,11 @@ window.runMermaid = runMermaid;</script>
             <span class="n">summary</span><span class="p">,</span>
             <span class="n">stderr_text</span><span class="o">=</span><span class="n">stderr_text</span><span class="p">,</span>
             <span class="n">timed_out</span><span class="o">=</span><span class="n">timed_out</span><span class="p">,</span>
-            <span class="n">has_outcomes</span><span class="o">=</span><span class="n">outcomes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">has_outcomes</span><span class="o">=</span><span class="n">outcomes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">other_shape</span><span class="p">,</span>
         <span class="p">),</span>
         <span class="n">session_id</span><span class="o">=</span><span class="n">_string</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_id"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">run</span><span class="o">.</span><span class="n">session_id</span><span class="p">,</span>
         <span class="n">summary</span><span class="o">=</span><span class="n">_string</span><span class="p">(</span><span class="n">structured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"summary"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">_string</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"result"</span><span class="p">)),</span>
+        <span class="n">structured</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">structured</span><span class="p">),</span>
     <span class="p">)</span>
 
 

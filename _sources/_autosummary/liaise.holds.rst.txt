@@ -23,6 +23,7 @@ liaise.holds
       blocking_hold
       canonical_scope
       hold
+      hold_kinds
       parse_scope
       release_auto_holds
       scopes_for

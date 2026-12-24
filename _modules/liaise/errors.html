@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -775,6 +775,8 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: Fallbacks and caps for deferrals, named rather than inlined.</span>
 <span class="n">DFLT_QUOTA_DEFER</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 <span class="n">RATE_LIMITED_DEFER_CAP</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">minutes</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="c1">#: The longest usage window is a week: a reset further away than this is no reset.</span>
+<span class="n">QUOTA_DEFER_CAP</span> <span class="o">=</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="StreamSummary">
@@ -952,16 +954,21 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="reset_time">
 <a class="viewcode-back" href="../../_autosummary/liaise.errors.html#liaise.errors.reset_time">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">reset_time</span><span class="p">(</span><span class="n">rate_limit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""When a rejected quota resets, from `rate_limit_info.resets_at` (epoch or ISO), if given."""</span>
-    <span class="n">raw</span> <span class="o">=</span> <span class="p">(</span><span class="n">rate_limit</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"resets_at"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""When a rejected quota resets (epoch or ISO), if the run's `rate_limit_info` says.</span>
+
+<span class="sd">    Claude Code writes `resetsAt`; `resets_at` is read too. The reset of a window that is</span>
+<span class="sd">    not the one that refused the run (its `status` is not `rejected`) is None.</span>
+<span class="sd">    """</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="n">rate_limit</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"resets_at"</span><span class="p">)</span> <span class="k">if</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"resetsAt"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">info</span><span class="p">[</span><span class="s2">"resetsAt"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">raw</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"rejected"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"rejected"</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
-        <span class="n">seconds</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">/</span> <span class="mi">1000</span> <span class="k">if</span> <span class="n">raw</span> <span class="o">&gt;</span> <span class="mf">1e12</span> <span class="k">else</span> <span class="n">raw</span>  <span class="c1"># tolerate milliseconds</span>
-        <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+            <span class="n">seconds</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">/</span> <span class="mi">1000</span> <span class="k">if</span> <span class="n">raw</span> <span class="o">&gt;=</span> <span class="mf">1e12</span> <span class="k">else</span> <span class="n">raw</span>  <span class="c1"># tolerate milliseconds</span>
+            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">seconds</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
         <span class="n">stamp</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="s2">"+00:00"</span><span class="p">))</span>
-    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>  <span class="c1"># no date, or none a clock can show</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="n">stamp</span> <span class="k">if</span> <span class="n">stamp</span><span class="o">.</span><span class="n">tzinfo</span> <span class="k">else</span> <span class="n">stamp</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span></div>
 
@@ -976,9 +983,16 @@ window.runMermaid = runMermaid;</script>
     <span class="n">attempt</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">rate_limit</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""When a case whose run ended in `error` may be dispatched again, or None for no deferral."""</span>
+<span class="w">    </span><span class="sd">"""When a case whose run ended in `error` may be dispatched again, or None for no deferral.</span>
+
+<span class="sd">    A quota waits for its reset. One that is not known, already past, or further away than</span>
+<span class="sd">    :data:`QUOTA_DEFER_CAP` waits :data:`DFLT_QUOTA_DEFER` instead: a wrong time neither</span>
+<span class="sd">    means a retry on every tick nor parks a case for good.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"quota_exhausted"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">reset_time</span><span class="p">(</span><span class="n">rate_limit</span><span class="p">)</span> <span class="ow">or</span> <span class="n">now</span> <span class="o">+</span> <span class="n">DFLT_QUOTA_DEFER</span>
+        <span class="n">reset</span> <span class="o">=</span> <span class="n">reset_time</span><span class="p">(</span><span class="n">rate_limit</span><span class="p">)</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="n">reset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">&lt;</span> <span class="n">reset</span> <span class="o">&lt;=</span> <span class="n">now</span> <span class="o">+</span> <span class="n">QUOTA_DEFER_CAP</span>
+        <span class="k">return</span> <span class="n">reset</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="n">now</span> <span class="o">+</span> <span class="n">DFLT_QUOTA_DEFER</span>
     <span class="n">base</span> <span class="o">=</span> <span class="n">ERROR_ACTIONS</span><span class="p">[</span><span class="n">error</span><span class="p">]</span><span class="o">.</span><span class="n">defer</span>
     <span class="k">if</span> <span class="n">base</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>

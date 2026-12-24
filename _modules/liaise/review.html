@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -769,6 +769,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">ERROR_ACTIONS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">defer_until</span> <span class="k">as</span> <span class="n">defer_for_error</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">reset_time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.gate</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DFLT_OUTBOUND_FILTERS</span><span class="p">,</span>
     <span class="n">GateContext</span><span class="p">,</span>
@@ -786,26 +787,28 @@ window.runMermaid = runMermaid;</script>
     <span class="n">GitHubError</span><span class="p">,</span>
     <span class="n">Pull</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.holds</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_SET_BY</span><span class="p">,</span> <span class="n">blocking_hold</span><span class="p">,</span> <span class="n">scopes_for</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.holds</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_SET_BY</span><span class="p">,</span> <span class="n">blocking_hold</span><span class="p">,</span> <span class="n">hold_kinds</span><span class="p">,</span> <span class="n">scopes_for</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.ledger</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ledger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.model</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">PR_STATES</span><span class="p">,</span>
     <span class="n">PULL_KIND</span><span class="p">,</span>
     <span class="n">Approval</span><span class="p">,</span>
     <span class="n">Case</span><span class="p">,</span>
+    <span class="n">Hold</span><span class="p">,</span>
     <span class="n">LedgerEntry</span><span class="p">,</span>
     <span class="n">RunRecord</span><span class="p">,</span>
     <span class="n">RunResult</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.notify</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">NOTICE_DIVERTED</span><span class="p">,</span>
+    <span class="n">NOTICE_EFFECTS_HELD</span><span class="p">,</span>
     <span class="n">NOTICE_MERGE_FAILED</span><span class="p">,</span>
     <span class="n">NOTICE_PR_MERGED</span><span class="p">,</span>
     <span class="n">NOTICE_REVIEW_POSTED</span><span class="p">,</span>
     <span class="n">NOTICE_RUN_LOST</span><span class="p">,</span>
     <span class="n">NOTICE_SEND_FAILED</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.outcomes</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_draft</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">liaise.outcomes</span><span class="w"> </span><span class="kn">import</span> <span class="n">HELD_REASON_PREFIX</span><span class="p">,</span> <span class="n">make_draft</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.policy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provenance</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.processor</span><span class="w"> </span><span class="kn">import</span> <span class="n">FRESH</span><span class="p">,</span> <span class="n">RUNNING</span><span class="p">,</span> <span class="n">Job</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">liaise.projection</span><span class="w"> </span><span class="kn">import</span> <span class="n">github_issue</span><span class="p">,</span> <span class="n">github_repos</span><span class="p">,</span> <span class="n">hold_label</span>
@@ -1685,6 +1688,14 @@ window.runMermaid = runMermaid;</script>
             <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">problem</span><span class="p">:</span>
                 <span class="n">tick</span><span class="o">.</span><span class="n">problem</span><span class="p">(</span><span class="sa">f</span><span class="s2">"run </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">error</span> <span class="o">=</span> <span class="s2">"needs_human"</span>
+        <span class="n">defer</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">ERROR_ACTIONS</span><span class="p">:</span>
+            <span class="n">attempt</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">attempts_for</span><span class="p">(</span><span class="n">case</span><span class="p">,</span> <span class="n">head_sha</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+            <span class="n">defer</span> <span class="o">=</span> <span class="n">defer_for_error</span><span class="p">(</span>
+                <span class="n">error</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">tick</span><span class="o">.</span><span class="n">now</span><span class="p">,</span> <span class="n">attempt</span><span class="o">=</span><span class="n">attempt</span><span class="p">,</span> <span class="n">rate_limit</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">rate_limit</span>
+            <span class="p">)</span>
+        <span class="n">reset</span> <span class="o">=</span> <span class="n">reset_time</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">rate_limit</span><span class="p">)</span> <span class="k">if</span> <span class="n">error</span> <span class="o">==</span> <span class="s2">"quota_exhausted"</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">quota_notified</span> <span class="o">=</span> <span class="n">tick</span><span class="o">.</span><span class="n">_quota_notified</span><span class="p">(</span><span class="n">reset</span><span class="p">)</span>
         <span class="n">detail</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"event"</span><span class="p">:</span> <span class="n">RUN_COLLECTED</span><span class="p">,</span>
             <span class="s2">"run_id"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span>
@@ -1692,19 +1703,15 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"error"</span><span class="p">:</span> <span class="n">error</span><span class="p">,</span>
             <span class="s2">"cost_usd"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">cost_usd</span><span class="p">,</span>
         <span class="p">}</span>
+        <span class="k">if</span> <span class="n">defer</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">detail</span><span class="p">[</span><span class="s2">"defer_until"</span><span class="p">]</span> <span class="o">=</span> <span class="n">defer</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">reset</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">detail</span><span class="p">[</span><span class="s2">"quota_resets_at"</span><span class="p">]</span> <span class="o">=</span> <span class="n">reset</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
         <span class="n">tick</span><span class="o">.</span><span class="n">_entry</span><span class="p">(</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="s2">"run"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="n">detail</span><span class="p">)</span>
         <span class="n">tick</span><span class="o">.</span><span class="n">say</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"  run </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">): review collected, </span><span class="si">{</span><span class="n">error</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'no error'</span><span class="si">}</span><span class="s2">"</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">attempt</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">attempts_for</span><span class="p">(</span><span class="n">case</span><span class="p">,</span> <span class="n">head_sha</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-            <span class="n">defer</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">defer_for_error</span><span class="p">(</span>
-                    <span class="n">error</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">tick</span><span class="o">.</span><span class="n">now</span><span class="p">,</span> <span class="n">attempt</span><span class="o">=</span><span class="n">attempt</span><span class="p">,</span> <span class="n">rate_limit</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">rate_limit</span>
-                <span class="p">)</span>
-                <span class="k">if</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">ERROR_ACTIONS</span>
-                <span class="k">else</span> <span class="kc">None</span>
-            <span class="p">)</span>
             <span class="n">tick</span><span class="o">.</span><span class="n">_apply_error</span><span class="p">(</span>
                 <span class="n">subject</span><span class="p">,</span>
                 <span class="k">case</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
@@ -1712,6 +1719,7 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">"run </span><span class="si">{</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="n">defer</span><span class="o">=</span><span class="n">defer</span><span class="p">,</span>
                 <span class="n">uncount_run</span><span class="o">=</span><span class="n">run</span><span class="o">.</span><span class="n">run_id</span><span class="p">,</span>
+                <span class="n">notify_operator</span><span class="o">=</span><span class="ow">not</span> <span class="n">quota_notified</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="k">return</span>
         <span class="k">assert</span> <span class="n">review</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
@@ -2155,6 +2163,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">dry_run</span><span class="o">=</span><span class="n">tick</span><span class="o">.</span><span class="n">dry_run</span><span class="p">,</span>
             <span class="n">actor</span><span class="o">=</span><span class="n">REVIEW_ACTOR</span><span class="p">,</span>
             <span class="n">stale_head</span><span class="o">=</span><span class="n">stale_head</span><span class="p">,</span>
+            <span class="n">waits_for</span><span class="o">=</span><span class="n">tick</span><span class="o">.</span><span class="n">_effect_hold</span><span class="p">(</span><span class="n">subject</span><span class="p">,</span> <span class="n">case</span><span class="p">),</span>
         <span class="p">)</span>
         <span class="n">tick</span><span class="o">.</span><span class="n">touched</span><span class="p">[</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">posted</span><span class="o">.</span><span class="n">lines</span><span class="p">:</span>
@@ -2192,6 +2201,10 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">policy</span><span class="o">.</span><span class="n">merge</span> <span class="o">!=</span> <span class="n">MERGE_SQUASH</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"  merge </span><span class="si">{</span><span class="n">pull</span><span class="o">.</span><span class="n">ref</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="n">waits_for</span> <span class="o">=</span> <span class="n">tick</span><span class="o">.</span><span class="n">_effect_hold</span><span class="p">(</span><span class="n">subject</span><span class="p">,</span> <span class="n">case</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">waits_for</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">tick</span><span class="o">.</span><span class="n">say</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: not yet: </span><span class="si">{</span><span class="n">HELD_REASON_PREFIX</span><span class="si">}{</span><span class="n">waits_for</span><span class="o">.</span><span class="n">scope</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">fresh</span> <span class="o">=</span> <span class="n">tick</span><span class="o">.</span><span class="n">labeler</span><span class="o">.</span><span class="n">get_pull</span><span class="p">(</span><span class="n">pull</span><span class="o">.</span><span class="n">repo</span><span class="p">,</span> <span class="n">pull</span><span class="o">.</span><span class="n">number</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">GitHubError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
@@ -2305,11 +2318,14 @@ window.runMermaid = runMermaid;</script>
     <span class="n">actor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">REVIEW_ACTOR</span><span class="p">,</span>
     <span class="n">approval</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Approval</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">stale_head</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">waits_for</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Hold</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Posted</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Put ``review``'s body through the gate and, when it passes, post it as a pull-request review.</span>
 
 <span class="sd">    ``stale_head`` is the pull request's current head when ``head_sha`` is no longer it:</span>
 <span class="sd">    the body then says so and goes out as a ``COMMENT``, never as the verdict's event.</span>
+<span class="sd">    ``waits_for`` is the hold that keeps this case's effects waiting, if there is one: the</span>
+<span class="sd">    verdict is then kept as a draft, whatever the gate says.</span>
 
 <span class="sd">    The message goes to the case's reporter on the pull request, with ``purpose``</span>
 <span class="sd">    ``review``; the audience is asked of the channel now. A verdict the gate holds back</span>
@@ -2385,6 +2401,12 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">decision</span><span class="o">.</span><span class="n">send</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">reason</span> <span class="o">=</span> <span class="n">decision</span><span class="o">.</span><span class="n">diverted</span> <span class="ow">or</span> <span class="s2">"held by the gate"</span>
         <span class="k">return</span> <span class="n">held</span><span class="p">(</span><span class="n">reason</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"decision"</span><span class="p">:</span> <span class="s2">"divert"</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">})</span>
+    <span class="k">if</span> <span class="n">waits_for</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">HELD_REASON_PREFIX</span><span class="si">}{</span><span class="n">waits_for</span><span class="o">.</span><span class="n">scope</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">posted</span> <span class="o">=</span> <span class="n">held</span><span class="p">(</span><span class="n">reason</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="p">{</span><span class="s2">"decision"</span><span class="p">:</span> <span class="s2">"divert"</span><span class="p">,</span> <span class="s2">"reason"</span><span class="p">:</span> <span class="n">reason</span><span class="p">})</span>
+        <span class="c1"># what is told names the kind of hold only: a scope can hold a path or a person</span>
+        <span class="n">kinds</span> <span class="o">=</span> <span class="n">hold_kinds</span><span class="p">((</span><span class="n">waits_for</span><span class="o">.</span><span class="n">scope</span><span class="p">,))</span>
+        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">posted</span><span class="p">,</span> <span class="n">notice</span><span class="o">=</span><span class="n">NOTICE_EFFECTS_HELD</span><span class="p">,</span> <span class="n">cause</span><span class="o">=</span><span class="n">kinds</span><span class="p">)</span>
     <span class="n">passed</span> <span class="o">=</span> <span class="n">decision</span><span class="o">.</span><span class="n">send</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">dry_run</span><span class="p">:</span>
         <span class="n">issue</span> <span class="o">=</span> <span class="n">github_issue</span><span class="p">(</span><span class="n">ref</span><span class="p">)</span>
@@ -2477,7 +2499,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    from the case's ``review`` entry for the draft's head commit, so what is posted is</span>
 <span class="sd">    what the reviewer wrote, and the audience is asked of the channel now. A draft of a</span>
 <span class="sd">    commit that is no longer the pull request's head raises ``ValueError``, posting</span>
-<span class="sd">    nothing: the next tick prunes it and reviews the new head.</span>
+<span class="sd">    nothing: the next tick prunes it and reviews the new head. So does a hold that keeps</span>
+<span class="sd">    the case's effects waiting: it is lifted first.</span>
 
 <span class="sd">    ``approve_shown`` is how a caller that shows the operator a decision and asks them</span>
 <span class="sd">    releases it, as ``liaise case send-draft`` does: the verdict is judged once as it</span>
@@ -2507,6 +2530,21 @@ window.runMermaid = runMermaid;</script>
             <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: the held verdict is of head </span><span class="si">{</span><span class="n">head_sha</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span><span class="si">}</span><span class="s2">, and the pull "</span>
             <span class="sa">f</span><span class="s2">"request's head is now </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">current</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'?'</span><span class="p">)[:</span><span class="mi">8</span><span class="p">]</span><span class="si">}</span><span class="s2">; it is not posted, and the "</span>
             <span class="sa">f</span><span class="s2">"next tick takes it off the case and reviews the new head"</span>
+        <span class="p">)</span>
+
+    <span class="n">repo</span> <span class="o">=</span> <span class="n">issue</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">issue</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">scopes</span> <span class="o">=</span> <span class="n">scopes_for</span><span class="p">(</span>
+        <span class="n">subject</span><span class="o">=</span><span class="n">subject</span><span class="o">.</span><span class="n">slug</span><span class="p">,</span>
+        <span class="n">person</span><span class="o">=</span><span class="n">case</span><span class="o">.</span><span class="n">reporter</span><span class="p">,</span>
+        <span class="n">repo</span><span class="o">=</span><span class="n">repo</span><span class="p">,</span>
+        <span class="n">checkout</span><span class="o">=</span><span class="n">subject</span><span class="o">.</span><span class="n">workspace</span><span class="o">.</span><span class="n">path</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">processor</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">hold</span> <span class="o">=</span> <span class="n">blocking_hold</span><span class="p">(</span><span class="n">ledger</span><span class="p">,</span> <span class="n">scopes</span><span class="p">,</span> <span class="n">for_</span><span class="o">=</span><span class="s2">"effect"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hold</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">case</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">: the verdict was not posted: the hold on </span><span class="si">{</span><span class="n">hold</span><span class="o">.</span><span class="n">scope</span><span class="si">}</span><span class="s2"> "</span>
+            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">hold</span><span class="o">.</span><span class="n">mode</span><span class="si">}</span><span class="s2">) keeps it waiting; liaise unhold </span><span class="si">{</span><span class="n">hold</span><span class="o">.</span><span class="n">scope</span><span class="si">}</span><span class="s2"> first"</span>
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">judge</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">approval</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Approval</span><span class="p">],</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Posted</span><span class="p">:</span>
